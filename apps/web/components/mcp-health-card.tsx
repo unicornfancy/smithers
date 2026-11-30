@@ -6,7 +6,10 @@ import {
   CircleAlert,
 } from "lucide-react";
 
-import type { SourceHealth } from "@smithers/mcp-client";
+import { readAuthFlags } from "@smithers/mcp-client";
+import type { AuthGateLabel, SourceHealth } from "@smithers/mcp-client";
+
+import { McpReconnectButton } from "@/components/mcp-reconnect-button";
 
 import {
   Card,
@@ -29,7 +32,11 @@ import { getMcpClient } from "@/lib/server/mcp";
 export async function McpHealthCard() {
   const mcp = await getMcpClient();
   const rows = mcp.health();
-  const issues = mcp.hasIssues();
+  const authFlags = readAuthFlags();
+  const flagged = (Object.keys(authFlags) as AuthGateLabel[]).filter(
+    (k) => authFlags[k],
+  );
+  const issues = mcp.hasIssues() || flagged.length > 0;
   const isMock = mcp.config.mock;
 
   return (
@@ -60,6 +67,31 @@ export async function McpHealthCard() {
         </p>
       </CardHeader>
       <CardContent>
+        {flagged.length > 0 ? (
+          <div className="mb-3 space-y-2">
+            {flagged.map((label) => {
+              const flag = authFlags[label]!;
+              return (
+                <div
+                  key={label}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2"
+                >
+                  <div className="min-w-0 text-xs leading-snug">
+                    <p className="font-medium">
+                      {label} needs reauthentication
+                    </p>
+                    <p className="text-muted-foreground">
+                      Background syncs for this source are paused (since{" "}
+                      {flag.marked_at.slice(0, 16).replace("T", " ")}).
+                      Reconnect opens the login window.
+                    </p>
+                  </div>
+                  <McpReconnectButton source={label} />
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm italic">
             No MCP calls have been made yet this session. Visit /today or a

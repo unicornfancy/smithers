@@ -24,6 +24,16 @@ let cached: McpClient | null = null;
  * Defaults to mock for any source whose flag is off, so a fresh
  * clone with no MCPs configured Just Works.
  */
+/**
+ * Drop the cached client so the next getMcpClient() builds fresh
+ * transports. Used after a successful /settings reconnect — the old
+ * transports hold children that were killed when their source was
+ * flagged needs-reauth.
+ */
+export function resetMcpClient(): void {
+  cached = null;
+}
+
 export async function getMcpClient(): Promise<McpClient> {
   if (cached) return cached;
   const cfg = await loadConfig();

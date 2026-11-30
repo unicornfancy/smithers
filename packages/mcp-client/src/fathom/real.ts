@@ -32,6 +32,7 @@ export class RealFathomTransport implements FathomClient {
       label: "fathom",
       command: "npx",
       args: ["-y", "mcp-remote", "https://api.fathom.ai/mcp"],
+      authGate: "fathom",
     });
   }
 

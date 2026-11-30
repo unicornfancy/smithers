@@ -560,3 +560,53 @@ export async function renamePartnerSlugAction(input: {
     };
   }
 }
+
+/**
+ * User-initiated MCP reconnect (/settings → MCP health). This is the
+ * ONLY place an interactive OAuth flow is allowed to start: the child
+ * is spawned with interactiveAuth so the browser login may pop while
+ * the user is present, and we wait up to 3 minutes for them to finish.
+ */
+export async function reconnectMcpSourceAction(
+  source: "context-a8c" | "fathom",
+): Promise<
+  | { ok: true }
+  | { ok: false; reason: "error"; message: string }
+> {
+  const { clearNeedsReauth, markNeedsReauth, StdioMcpClient } = await import(
+    "@smithers/mcp-client"
+  );
+  const { resetMcpClient } = await import("@/lib/server/mcp");
+
+  const spawnSpec =
+    source === "context-a8c"
+      ? { command: "npx", args: ["-y", "@automattic/mcp-context-a8c"] }
+      : { command: "npx", args: ["-y", "mcp-remote", "https://api.fathom.ai/mcp"] };
+
+  // Clear first so the interactive child isn't gated, and so a
+  // success leaves a clean slate.
+  clearNeedsReauth(source);
+
+  const client = new StdioMcpClient({
+    label: `${source} (reconnect)`,
+    ...spawnSpec,
+    authGate: source,
+    interactiveAuth: true,
+  });
+  try {
+    // Connecting + listing tools proves the OAuth round-trip worked —
+    // an auth-pending child can't finish MCP initialization.
+    const c = await client.getClient();
+    await c.listTools();
+    resetMcpClient();
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "reconnect failed";
+    markNeedsReauth(source, `reconnect attempt failed: ${message.slice(0, 160)}`);
+    revalidatePath("/settings");
+    return { ok: false, reason: "error", message };
+  } finally {
+    await client.close().catch(() => {});
+  }
+}

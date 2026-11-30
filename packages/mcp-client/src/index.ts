@@ -145,3 +145,13 @@ export type {
   DriveFolderActivityQuery,
 } from "./google-drive/index";
 export { McpClientError } from "./isolation";
+export {
+  clearNeedsReauth,
+  markNeedsReauth,
+  needsReauth,
+  readAuthFlags,
+  McpNeedsReauthError,
+  type AuthFlag,
+  type AuthGateLabel,
+} from "./auth-state";
+export { StdioMcpClient } from "./stdio-mcp";

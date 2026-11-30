@@ -249,6 +249,7 @@ export class RealContextA8CTransport implements ContextA8CClient {
       label: "context-a8c",
       command: "npx",
       args: ["-y", "@automattic/mcp-context-a8c"],
+      authGate: "context-a8c",
     });
   }
 
