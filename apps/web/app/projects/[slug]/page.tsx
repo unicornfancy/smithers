@@ -31,13 +31,13 @@ import {
   CallNotesPanel,
   DraftsForProjectPanel,
   FollowUpsForProjectPanel,
-  MilestonesPanel,
   OpenItemsPanel,
   PartnerInfoPanel,
   PersonalNotesPanel,
   ProjectLogPanel,
 } from "@/components/workbench-panels";
-import { ForYouTodayPanel } from "@/components/for-you-today-panel";
+import { ProjectSummariesPanel } from "@/components/project-summaries-panel";
+import { listProjectSummaries } from "@/lib/server/project-summaries";
 import { getAgentRuntimeStatus } from "@/lib/server/agents";
 import { loadConfig } from "@/lib/server/config";
 import { listQaRuns } from "@/lib/server/kosh";
@@ -511,6 +511,15 @@ export default async function ProjectWorkbenchPage({
 
   const sections: SectionDef[] = [];
 
+  const summaries = await listProjectSummaries(detail.slug).catch(() => []);
+  if (summaries.length > 0) {
+    sections.push({
+      id: "summaries",
+      title: "Summaries",
+      node: <ProjectSummariesPanel summaries={summaries} />,
+    });
+  }
+
   sections.push({
     id: "needs-decision",
     title: "Needs decision",
@@ -521,25 +530,6 @@ export default async function ProjectWorkbenchPage({
       />
     ),
   });
-
-  sections.push({
-    id: "for-you-today",
-    title: "For you today",
-    node: (
-      <ForYouTodayPanel
-        project={detail}
-        apiKeyConfigured={agentStatus.configured}
-      />
-    ),
-  });
-
-  if (isPartner) {
-    sections.push({
-      id: "milestones",
-      title: "Milestones",
-      node: <MilestonesPanel deadlines={detail.deadlines} />,
-    });
-  }
 
   sections.push({
     id: "live-activity",

@@ -48,9 +48,8 @@ const TABS: TabSpec[] = [
  */
 const TAB_ORDER: Record<WorkbenchTabId, string[]> = {
   now: [
+    "summaries",
     "needs-decision",
-    "for-you-today",
-    "milestones",
     "project-status",
     "open-items",
     "follow-ups",
