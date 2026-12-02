@@ -1,0 +1,291 @@
+#!/usr/bin/env node
+// smithers — command-line front door to the running Smithers server, for
+// agents and humans. Talks to the loopback-only /api/agent routes, so every
+// write goes through the same vault helpers and QA queue as the web UI.
+// Output is JSON on stdout; errors are JSON on stderr with a non-zero exit.
+
+const BASE = (process.env.SMITHERS_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
+const QA_TYPES = ["functional-design", "performance", "a11y", "aeo"];
+const TERMINAL = new Set(["completed", "failed", "cancelled"]);
+
+const USAGE = `smithers <command>
+
+  projects [query]                     List projects (optionally filtered by name/slug/partner)
+  project <slug>                       Full context for one project (frontmatter, body, notes)
+  project create <name> --partner <slug> [--kind partner|team|personal] [--status <status>]
+                 [--slug <slug>] [--linear <url>] [--github <owner/repo|url>]
+                 [--staging <url>] [--production <url>] [--p2 <url>] [--figma <url>]
+                 [--drive <url>] [--slack <channel>] [--zendesk <id,id>] [--tags <a,b>] [--nda true]
+  project set <slug> [--status] [--partner] [--github] [--staging] [--production] [--p2]
+                     [--figma] [--drive] [--slack] [--hm-partner] [--hm-project]
+  task add <slug> <text> [--priority high|medium|low] [--due YYYY-MM-DD]
+  summary save <slug> <kind> --file <markdown> [--title <text>] [--sources <a,b>]
+                                       Save an agent summary to show on the project page
+  summary list <slug>
+  followup list
+  followup add <project name> <task> [--by YYYY-MM-DD] [--source <text>]
+  qa start <slug> [--target staging|production | --url <url>]
+                  [--type all|<comma list of ${QA_TYPES.join(",")}>] [--env <env>]
+  qa list <slug>                       Recent Kosh runs for a project
+  qa status <runId...>                 Status (and findings once completed)
+  qa wait <runId...> [--timeout <minutes>]   Block until every run finishes
+  qa cancel <runId>
+
+Server: ${BASE} (override with SMITHERS_URL). Start it with \`pnpm dev\` in ~/smithers.`;
+
+function fail(reason, message, extra = {}) {
+  process.stderr.write(JSON.stringify({ ok: false, reason, message, ...extra }, null, 2) + "\n");
+  process.exit(1);
+}
+
+function out(data) {
+  process.stdout.write(JSON.stringify(data, null, 2) + "\n");
+}
+
+/** Split argv into positionals and --flag value pairs. */
+function parseArgs(argv) {
+  const positional = [];
+  const flags = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith("--")) fail("bad-input", `--${key} needs a value`);
+      flags[key] = next;
+      i++;
+    } else {
+      positional.push(a);
+    }
+  }
+  return { positional, flags };
+}
+
+async function api(method, path, body) {
+  let res;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      headers: body ? { "content-type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    fail(
+      "server-unreachable",
+      `Could not reach Smithers at ${BASE}. Is the dev server running? (${err?.cause?.code ?? err?.message ?? err})`,
+    );
+  }
+  let json;
+  try {
+    json = await res.json();
+  } catch {
+    fail("bad-response", `${method} ${path} returned HTTP ${res.status} without JSON`);
+  }
+  if (!res.ok || json.ok === false) {
+    fail(json.reason ?? "error", json.message ?? `HTTP ${res.status}`, json.data ? { data: json.data } : {});
+  }
+  return json.data ?? null;
+}
+
+const enc = encodeURIComponent;
+
+async function runStatus(runId) {
+  const d = await api("GET", `/api/agent/qa/${enc(runId)}`);
+  const r = d.run;
+  return {
+    run_id: r.id,
+    project_slug: r.project_slug,
+    test_type: r.test_type,
+    target_url: r.target_url,
+    env: r.env,
+    status: r.status,
+    counts:
+      r.status === "completed"
+        ? { critical: r.counts_critical, high: r.counts_high, medium: r.counts_medium, low: r.counts_low }
+        : null,
+    failure_kind: r.failure_kind ?? null,
+    error_message: r.error_message ?? null,
+    report_page: BASE + d.page,
+    findings: d.findings,
+  };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+  if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") {
+    process.stdout.write(USAGE + "\n");
+    return;
+  }
+  const { positional, flags } = parseArgs(rest);
+
+  if (cmd === "projects") {
+    const all = await api("GET", "/api/agent/projects");
+    const q = positional.join(" ").toLowerCase().trim();
+    if (!q) return out(all);
+    const words = q.split(/\s+/);
+    return out(
+      all.filter((p) => {
+        const hay = `${p.slug} ${p.name} ${p.partner ?? ""}`.toLowerCase();
+        return words.every((w) => hay.includes(w));
+      }),
+    );
+  }
+
+  if (cmd === "project" && positional[0] === "create") {
+    const name = positional.slice(1).join(" ");
+    if (!name) fail("bad-input", 'Usage: smithers project create "<name>" --partner <slug> [--linear <url>] ...');
+    const created = await api("POST", "/api/agent/projects", {
+      name,
+      slug: flags.slug,
+      kind: flags.kind,
+      status: flags.status,
+      partner: flags.partner,
+      linear_url: flags.linear,
+      github: flags.github,
+      staging_url: flags.staging,
+      production_url: flags.production,
+      p2_url: flags.p2,
+      figma_url: flags.figma,
+      google_drive_url: flags.drive,
+      slack_channel: flags.slack,
+      zendesk_tickets: flags.zendesk ? flags.zendesk.split(",").map((t) => t.trim()) : undefined,
+      tags: flags.tags,
+      nda: flags.nda === "true",
+    });
+    return out({ ...created, page: BASE + created.page });
+  }
+
+  if (cmd === "project" && positional[0] === "set") {
+    const slug = positional[1];
+    const map = {
+      status: "status", partner: "partner", github: "github_repo", staging: "staging_url",
+      production: "production_url", figma: "figma_url", drive: "google_drive_url", p2: "p2_url",
+      slack: "slack_channel", "hm-partner": "hive_mind_partner_slug", "hm-project": "hive_mind_project_slug",
+    };
+    const patch = {};
+    for (const [flag, value] of Object.entries(flags)) {
+      if (!map[flag]) fail("bad-input", `Unknown field --${flag}. Fields: ${Object.keys(map).join(", ")}`);
+      patch[map[flag]] = value;
+    }
+    if (!slug || Object.keys(patch).length === 0) fail("bad-input", "Usage: smithers project set <slug> --staging <url> ...");
+    return out(await api("PATCH", `/api/agent/projects/${enc(slug)}`, patch));
+  }
+
+  if (cmd === "project") {
+    if (!positional[0]) fail("bad-input", "Usage: smithers project <slug>");
+    return out(await api("GET", `/api/agent/projects/${enc(positional[0])}`));
+  }
+
+  if (cmd === "task" && positional[0] === "add") {
+    const [, slug, ...text] = positional;
+    if (!slug || text.length === 0) fail("bad-input", "Usage: smithers task add <slug> <text>");
+    return out(
+      await api("POST", `/api/agent/projects/${enc(slug)}/tasks`, {
+        text: text.join(" "),
+        priority: flags.priority,
+        due_date: flags.due,
+      }),
+    );
+  }
+
+  if (cmd === "summary") {
+    const [sub, slug, kind] = positional;
+    if (sub === "list" && slug) return out(await api("GET", `/api/agent/projects/${enc(slug)}/summaries`));
+    if (sub === "save" && slug && kind) {
+      if (!flags.file) fail("bad-input", "Pass --file <markdown file> with the summary text");
+      const { readFile } = await import("node:fs/promises");
+      const body = await readFile(flags.file, "utf8").catch((e) => fail("bad-input", `Cannot read ${flags.file}: ${e.message}`));
+      const saved = await api("PUT", `/api/agent/projects/${enc(slug)}/summaries`, {
+        kind,
+        title: flags.title,
+        body,
+        sources: flags.sources ? flags.sources.split(",").map((t) => t.trim()) : [],
+      });
+      return out({ ...saved, page: BASE + saved.page });
+    }
+    fail("bad-input", "Usage: smithers summary save <slug> <kind> --file <path> [--title <text>] [--sources <a,b>] | summary list <slug>");
+  }
+
+  if (cmd === "followup") {
+    if (positional[0] === "list") return out(await api("GET", "/api/agent/follow-ups"));
+    if (positional[0] === "add") {
+      const [, project, ...task] = positional;
+      if (!project || task.length === 0) {
+        fail("bad-input", 'Usage: smithers followup add "<project name>" <task>');
+      }
+      return out(
+        await api("POST", "/api/agent/follow-ups", {
+          project,
+          task: task.join(" "),
+          follow_up_by: flags.by,
+          source: flags.source,
+        }),
+      );
+    }
+  }
+
+  if (cmd === "qa") {
+    const sub = positional[0];
+    if (sub === "start") {
+      const slug = positional[1];
+      if (!slug) fail("bad-input", "Usage: smithers qa start <slug> --target staging|production | --url <url>");
+      if (!flags.url && !flags.target) fail("bad-input", "Pass --target staging|production or --url <url>");
+      const type = flags.type ?? "all";
+      return out(
+        await api("POST", "/api/agent/qa", {
+          project_slug: slug,
+          target_url: flags.url,
+          target: flags.target,
+          env: flags.env,
+          types: type === "all" ? "all" : type.split(",").map((t) => t.trim()),
+        }),
+      );
+    }
+    if (sub === "list") {
+      if (!positional[1]) fail("bad-input", "Usage: smithers qa list <slug>");
+      return out(await api("GET", `/api/agent/qa?project=${enc(positional[1])}`));
+    }
+    if (sub === "status") {
+      const ids = positional.slice(1);
+      if (ids.length === 0) fail("bad-input", "Usage: smithers qa status <runId...>");
+      const results = [];
+      for (const id of ids) results.push(await runStatus(id));
+      return out(results);
+    }
+    if (sub === "wait") {
+      const ids = positional.slice(1);
+      if (ids.length === 0) fail("bad-input", "Usage: smithers qa wait <runId...>");
+      const minutes = Number(flags.timeout ?? 60);
+      if (!Number.isFinite(minutes) || minutes <= 0) fail("bad-input", "--timeout is minutes, e.g. 45");
+      const deadline = Date.now() + minutes * 60_000;
+      let last = "";
+      for (;;) {
+        const results = [];
+        for (const id of ids) results.push(await runStatus(id));
+        const line = results.map((r) => `${r.test_type}:${r.status}`).join(" ");
+        if (line !== last) {
+          process.stderr.write(`[${new Date().toLocaleTimeString()}] ${line}\n`);
+          last = line;
+        }
+        if (results.every((r) => TERMINAL.has(r.status))) return out(results);
+        if (Date.now() > deadline) {
+          fail("timeout", `Runs still in progress after ${minutes} min`, {
+            data: results.map(({ findings, ...r }) => r),
+          });
+        }
+        await sleep(15_000);
+      }
+    }
+    if (sub === "cancel") {
+      if (!positional[1]) fail("bad-input", "Usage: smithers qa cancel <runId>");
+      await api("DELETE", `/api/agent/qa/${enc(positional[1])}`);
+      return out({ cancelled: positional[1] });
+    }
+  }
+
+  fail("unknown-command", `Unknown command: ${[cmd, ...positional].join(" ")}\n\n${USAGE}`);
+}
+
+main();

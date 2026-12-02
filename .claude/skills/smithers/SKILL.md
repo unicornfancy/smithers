@@ -1,0 +1,109 @@
+---
+name: smithers
+description: Work with Katie's Smithers project system from any session — look up a project, add an open item or follow-up, or run Kosh QA audits on a project site. Use when asked to "run kosh on <project>", "QA the staging site for <partner>", "what's the staging URL for <project>", "add an open item to <project>", or "add a follow-up for <partner>".
+---
+
+# Smithers
+
+Smithers is Katie's local project workbench. Project data lives as markdown in her vault (`~/Documents/A8C Claude`). Use the CLI below rather than editing vault files by hand: it goes through the same atomic write helpers and QA queue as the web UI, so the UI stays in step.
+
+```
+~/smithers/bin/smithers <command>
+```
+
+Output is JSON. Errors are JSON on stderr with `reason` and `message`, and a non-zero exit.
+
+If the reason is `server-unreachable`, the local server is down. Tell Katie; it normally runs under launchd (`com.smithers.dev`) and logs to `~/.smithers/dev-server.log`. Do not start a second copy.
+
+## Find the project first
+
+Katie names projects loosely ("Acme", "the bakery site"). Resolve to a slug before anything else:
+
+```
+smithers projects acme
+```
+
+- One match: use it.
+- Several matches (phases of the same partner are common): prefer the one whose `status` is `hot` or `active` and whose name fits what she said. If two still fit, ask which.
+- No match: say so and show the closest names. Do not guess a slug.
+
+`smithers project <slug>` returns everything about one project: links (staging, production, GitHub, Linear, P2, Figma, Drive), Zendesk tickets, the body with open items, and sibling notes.
+
+To correct a saved link or status when Katie gives a new value:
+
+```
+smithers project set <slug> --staging https://example.wpcomstaging.com/ --github owner/repo
+```
+
+Fields: `--status --partner --github --staging --production --p2 --figma --drive --slack --hm-partner --hm-project`. An empty value clears the field. Names and slugs are changed in the web UI only.
+
+## Run Kosh on a project site
+
+Kosh is the team's QA suite: `functional-design`, `performance`, `a11y`, `aeo`. Each run takes several minutes and they run one at a time, so all four can take the better part of an hour.
+
+1. Resolve the project and pick the URL.
+   - "staging" or "production" in the request: use `--target staging|production`, which reads the saved URL.
+   - A URL in the request: use `--url <url>`.
+   - Neither: ask which. Do not default to production.
+2. Confirm the URL with Katie before queuing: show the exact address and which field it came from, and wait for her yes. Saved URLs go stale, and WordPress.com staging sites often refuse automated visitors (a 403 or a coming-soon page), in which case she needs to supply a Share Link URL instead. Skip this only when she gave the URL herself in the same request.
+3. Queue the runs. Default is all four types; narrow with `--type` when she asks for one ("just accessibility" is `a11y`).
+
+   ```
+   smithers qa start <slug> --target staging
+   smithers qa start <slug> --url https://example.com --type a11y,performance
+   ```
+
+4. Tell her the runs are queued, with the `report_page` link, then wait in the background so she can keep working:
+
+   ```
+   smithers qa wait <runId> <runId> ... --timeout 90
+   ```
+
+   Run this as a background command. It prints progress to stderr and the final results to stdout.
+5. Report what came back, per test type: the counts, then the critical and high findings in a sentence each (issue, where, why it matters). Mention medium and low only as counts unless asked. Link each `report_page`.
+
+### When a run fails
+
+- `failure_kind` starting `gated:` (coming-soon, password, private): the site is not publicly reachable. Ask Katie for a Share Link URL and start again with `--url`.
+- `failure_kind` starting `unknown-command:`: her Kosh clone is older than the test type. Tell her to use Update Kosh in Smithers settings.
+- An error about the project not being linked to a Hive Mind partner: the run finished but the report could not be archived. Tell her which frontmatter field is missing (`hive_mind_partner_slug` or `partner`).
+- Anything else: quote `error_message` and stop. Do not retry on your own.
+
+### Side effects to know about
+
+- A completed run archives its report to Team51 Hive Mind under the partner's `Kosh Reports/` folder and commits it. That is shared with the team.
+- Never turn findings into GitHub issues without being asked. When asked, do it from the report page so Katie picks the findings.
+- `smithers qa cancel <runId>` stops a queued or running run.
+
+## Review a project's open GitHub issues
+
+For "where do the open tickets stand on <project>" or when Katie is picking a project back up:
+
+1. Get `github_repo` from `smithers project <slug>`.
+2. Read the open issues with their comments, and the open pull requests, since handoff notes usually live on draft PRs:
+
+   ```
+   gh issue list -R <repo> --state open --limit 200 --json number,title,labels,assignees,createdAt,updatedAt,author,body,comments
+   gh pr list -R <repo> --state open --json number,title,isDraft,author,updatedAt,headRefName
+   gh pr view <n> -R <repo> --json body,mergeable,statusCheckRollup
+   ```
+
+3. Read the threads, not just the titles. Then report, leading with what needs Katie: for each issue, where it stands, who has the next move, and what is blocking it. Group by state (ready to ship, waiting on partner, waiting on design or dev, stale) rather than by issue number. Call out anything with no owner.
+
+This is read-only. Do not comment on, label, assign or close issues unless asked.
+
+## Open items and follow-ups
+
+```
+smithers task add <slug> "Confirm DNS cutover date with partner" --priority high --due 2026-12-10
+smithers followup add "Acme Phase 2" "Waiting on product photos" --by 2026-12-09 --source "Zendesk 1234567"
+smithers followup list
+```
+
+- `task add` appends a checkbox to the project's open items. Hive Mind projects are read-only and return `hive-mind-project`.
+- `followup add` takes the project's display name, not the slug, because that is what the Follow-ups table shows.
+- Add only what Katie asked for. If you notice something that looks like it should be tracked, suggest it instead of writing it.
+
+## Not here yet
+
+Drafts, call notes, agendas and weekly updates still live only in the web UI at http://localhost:3000. Do not edit those vault files directly.

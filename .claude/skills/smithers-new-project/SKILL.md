@@ -1,0 +1,61 @@
+---
+name: smithers-new-project
+description: Set up a new project in Katie's Smithers vault from a Linear project, a Zendesk thread or an incoming P2 post. Use when asked to "set up a new project for <partner>", "add <project> to Smithers", "I've been assigned <project>", or "start Phase 2 of <partner>".
+---
+
+# Set up a new project
+
+Creates the local vault project that every other Smithers skill works from. See the `smithers` skill for the CLI basics. The vault write happens only after Katie has seen the proposal and said yes.
+
+## 1. Collect what she has
+
+She usually has a Linear project, a Zendesk thread, and sometimes an incoming P2 post. A name alone is enough to start.
+
+## 2. Check it is not already there
+
+```
+smithers projects <words from the name>
+```
+
+Also list `~/Team51-Hive-Mind/knowledge/partners/` for the partner. Earlier phases of the same partner are common: read the most recent one with `smithers project <slug>` and carry over its partner slug, GitHub repo, Slack channel and site URLs unless the new source says otherwise.
+
+## 3. Read the Linear project
+
+Use the claude.ai Linear connector, not context-a8c, which cannot see a project's links.
+
+- Find it with `list_projects` and a `query`. Linear matches the name literally, so "acme bakery" misses "AcmeBakery.org". If nothing comes back, try the words run together, then fall back to `list_projects` with `member: "me"` and match by eye.
+- Read it with `get_project` and `includeResources: true`. The links are the main source: P2, production, staging, GitHub repo, Drive, Figma, Zendesk. Labels are free text ("GH Repo", "Project P2"), so map them by URL host, not by label.
+- Completed projects for the same partner show up in the same search. Use the one that is in progress and say which ones you skipped.
+
+## 4. Fill gaps from other sources
+
+Linear is the source of truth for the repo and the working P2 post. Save what Linear links, even when the P2 post was written for an earlier phase.
+
+- GitHub repo not linked in Linear: leave it blank. You may list candidates from `gh search repos <name> --owner a8cteam51` for Katie to pick from, but never save one she has not chosen.
+- P2 links on `wpspecialprojectsp2.wordpress.com` are the old address. Save them as `team51projects.wordpress.com` with the same path; the old one redirects.
+- Zendesk: read the ticket with the context-a8c `zendesk` provider (`get-ticket`, `get-ticket-comments`). If it returns `invalid_token`, save the ticket number anyway and tell Katie to disconnect and reconnect Zendesk on the context-a8c page; it can show as connected while the token is dead.
+- Site URLs found in a description rather than a link are guesses. Mark them as such in the proposal.
+
+## 5. Show the proposal
+
+One block: name, slug, partner slug, status, and each link with where it came from. List what is still missing and ask only for those. Flag anything that disagrees between sources. Do not seed open items.
+
+Partner projects need a partner slug. Use the Hive Mind folder name when the partner exists there. When it does not, propose a slug and say that Kosh reports cannot be archived until the Hive Mind partner exists.
+
+## 6. Create it on her yes
+
+```
+smithers project create "<name>" --partner <slug> --linear <url> --github <owner/repo> \
+  --staging <url> --production <url> --p2 <url> --drive <url> --figma <url> \
+  --slack <channel> --zendesk <id,id> --status active
+```
+
+Returns the slug and the project page. `exists` means the name or slug is taken: stop and show her the existing project.
+
+## 7. Ask about the kickoffs
+
+Each is visible to the team, so ask about each one separately and skip any that already exist:
+
+- Hive Mind entry: `/add-partner` when the partner folder is missing, then `/add-project`.
+- Project P2: `/p2-linear-sync` kickoff. A team automation may take this over, so only run it when she asks.
+- Missing links on the Linear project: offer to add them with `save_project` and `links`. This is append-only; a wrong link has to be removed by hand in Linear, so show her the exact title and URL first.
