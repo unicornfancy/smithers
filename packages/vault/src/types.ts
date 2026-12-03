@@ -71,6 +71,10 @@ export interface ProjectFrontmatter {
   production_url?: string;
   /** Figma file or project URL — surfaced as a quick-link in the workbench header. */
   figma_url?: string;
+  /** Designs link that is not Figma (a Spacefast design space, a prototype). Header quick-link. */
+  designs_url?: string;
+  /** Kickoff notes: the P2 post, comment or doc that records the kickoff call. Header quick-link. */
+  kickoff_url?: string;
   /**
    * Google Drive folder URL for project assets. Surfaced as a chip in
    * the workbench header and (when the Drive MCP is reachable) mined
@@ -186,6 +190,10 @@ export interface Project {
   production_url?: string;
   /** Figma file or project URL — surfaced as a quick-link in the workbench header. */
   figma_url?: string;
+  /** Designs link that is not Figma (a Spacefast design space, a prototype). Header quick-link. */
+  designs_url?: string;
+  /** Kickoff notes: the P2 post, comment or doc that records the kickoff call. Header quick-link. */
+  kickoff_url?: string;
   /** Google Drive folder URL — header quick-link + activity ingestion. */
   google_drive_url?: string;
   linear_project_id?: string;

@@ -59,6 +59,8 @@ interface FormState {
   staging_url: string;
   production_url: string;
   figma_url: string;
+  designs_url: string;
+  kickoff_url: string;
   google_drive_url: string;
   linear_project_id: string;
   linear_project_slug: string;
@@ -83,6 +85,8 @@ function projectToFormState(p: Project): FormState {
     staging_url: p.staging_url ?? "",
     production_url: p.production_url ?? "",
     figma_url: p.figma_url ?? "",
+    designs_url: p.designs_url ?? "",
+    kickoff_url: p.kickoff_url ?? "",
     google_drive_url: p.google_drive_url ?? "",
     linear_project_id: p.linear_project_id ?? "",
     linear_project_slug: p.linear_project_slug ?? "",
@@ -115,6 +119,8 @@ function formStateToPatch(s: FormState, original: FormState) {
   diffString("staging_url");
   diffString("production_url");
   diffString("figma_url");
+  diffString("designs_url");
+  diffString("kickoff_url");
   diffString("google_drive_url");
   diffString("linear_project_id");
   diffString("linear_project_slug");
@@ -368,6 +374,20 @@ export function ProjectMetadataModal({ project }: Props) {
               <Input
                 value={state.figma_url}
                 onChange={(v) => update("figma_url", v)}
+                disabled={pending}
+              />
+            </Field>
+            <Field label="Designs URL">
+              <Input
+                value={state.designs_url}
+                onChange={(v) => update("designs_url", v)}
+                disabled={pending}
+              />
+            </Field>
+            <Field label="Kickoff notes URL">
+              <Input
+                value={state.kickoff_url}
+                onChange={(v) => update("kickoff_url", v)}
                 disabled={pending}
               />
             </Field>

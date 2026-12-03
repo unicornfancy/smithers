@@ -44,6 +44,8 @@ const SETTABLE = [
   "staging_url",
   "production_url",
   "figma_url",
+  "designs_url",
+  "kickoff_url",
   "google_drive_url",
   "p2_url",
   "slack_channel",

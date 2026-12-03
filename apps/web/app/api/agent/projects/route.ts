@@ -87,6 +87,10 @@ export async function POST(request: Request): Promise<Response> {
   if (production) frontmatter.production_url = production;
   const figma = stringField(body, "figma_url");
   if (figma) frontmatter.figma_url = figma;
+  const designs = stringField(body, "designs_url");
+  if (designs) frontmatter.designs_url = designs;
+  const kickoff = stringField(body, "kickoff_url");
+  if (kickoff) frontmatter.kickoff_url = kickoff;
   const drive = stringField(body, "google_drive_url");
   if (drive) frontmatter.google_drive_url = drive;
 

@@ -27,7 +27,7 @@ smithers projects acme
 - Several matches (phases of the same partner are common): prefer the one whose `status` is `hot` or `active` and whose name fits what she said. If two still fit, ask which.
 - No match: say so and show the closest names. Do not guess a slug.
 
-`smithers project <slug>` returns everything about one project: links (staging, production, GitHub, Linear, P2, Figma, Drive), the registry (contacts, team, reply thread, staging notes), Zendesk tickets, the body with open items, and sibling notes.
+`smithers project <slug>` returns everything about one project: links (staging, production, GitHub, Linear, P2, Figma, designs, kickoff notes, Drive), the registry (contacts, team, reply thread, staging notes), Zendesk tickets, the body with open items, and sibling notes.
 
 To correct a saved link or status when Katie gives a new value:
 
@@ -35,7 +35,7 @@ To correct a saved link or status when Katie gives a new value:
 smithers project set <slug> --staging https://example.wpcomstaging.com/ --github owner/repo
 ```
 
-Fields: `--status --partner --github --staging --production --p2 --figma --drive --slack --hm-partner --hm-project`. An empty value clears the field. Names and slugs are changed in the web UI only.
+Fields: `--status --partner --github --staging --production --p2 --figma --designs --kickoff --drive --slack --hm-partner --hm-project`. An empty value clears the field. Names and slugs are changed in the web UI only.
 
 ## The registry: read it first, fill it in as you go
 

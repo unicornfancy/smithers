@@ -25,8 +25,10 @@ Run the sources in parallel where you can. For each, collect records, people, an
 - `partner-knowledge.md` frontmatter `contacts`, plus the project folder (call transcripts, zendesk notes). Read-only.
 
 **Zendesk** (context-a8c `zendesk` provider)
-- Search by every known contact address: `requester:<email>`, then the bare address to catch tickets where they were cc'd. Include closed tickets; they show who else writes in.
+- Start from the linked ticket: its requester and organization. `type:ticket organization:<name>` returns the partner's whole history in one search, including tickets from other requesters in the org.
+- No organization: search by every known contact address: `requester:<email>`, then the bare address to catch tickets where they were cc'd. Include closed tickets; they show who else writes in.
 - For open and pending tickets: read the comments, note the assignee and the last public message.
+- User lookups by id often return nothing through the connector. Take names and addresses from the `via.source.from` field of a ticket's first comment, and list unresolved requester ids under "Need your call".
 - People: requesters, cc'd addresses (`/api/v2/tickets/{id}/email_ccs` via `generic-get`), and names in signatures.
 
 **Linear** (claude.ai connector for project links, as in `smithers-new-project`)
@@ -44,6 +46,10 @@ Run the sources in parallel where you can. For each, collect records, people, an
 **Calls**
 - Call notes in the vault and transcripts in the Hive Mind project folder, for names and roles.
 
+**Unknown requesters**
+- When a requester id will not resolve, open one of that requester's tickets with `get-ticket` and read `via.source.from`. Shared mailboxes show up this way: notification emails from the store or a contact form, sent from one partner address.
+- Read tickets that are not closed before asking Katie about them. Pending tickets are often already answered and only waiting to close.
+
 ## 3. Sort what you found
 
 | Kind | Goes to |
@@ -51,26 +57,28 @@ Run the sources in parallel where you can. For each, collect records, people, an
 | Partner-side people | `contacts` (ask first when inferred, see below) |
 | Our people and what they did | `team` |
 | Tickets from known contacts | `zendesk_tickets` |
-| Repo, staging, production, P2, Figma, Drive, Slack channel | `project set` fields |
+| Repo, staging, production, P2, Figma, designs (a Spacefast space or other non-Figma designs), kickoff notes, Drive, Slack channel | `project set` fields |
 | How to test on staging | `staging_notes` |
 | Open asks, stalled work, decisions pending | a `whats-open` summary, not the registry |
 
 The registry holds stable facts. Status belongs in summaries, which go stale and get refreshed.
 
-## 4. Show one proposal
+## 4. Save the facts, then show one proposal
 
-Group it so Katie can answer quickly:
+Create the project and save everything that comes from a system of record straight away; those facts do not need a yes. Hold back only what needs her call, and carry on filling the registry as she answers in conversation.
 
-- **Saving** - facts from systems of record, with the source of each.
-- **Need your call** - inferred people ("jo@example.com was cc'd on 12 closed tickets. Add as a partner contact?"), conflicts between sources, and which ticket is the reply thread. Offer your best guess for each.
+Group the proposal so Katie can answer quickly:
+
+- **Saved** - facts from systems of record, with the source of each.
+- **Need your call** - inferred people ("jo@example.com was cc'd on 12 closed tickets. Add as a partner contact?"), conflicts between sources, and which ticket is the reply thread. Offer your best guess for each, and link the records behind every question (the ticket, the thread, the issue) so she can check the context in one click. For tickets, give the last action date and who made it, so she is not asked to decide on something she has to go and read first.
 - **Not read** - sources that were unavailable, private, or too large, so she knows the gaps.
 - **Counts** - tickets, issues and threads found per source, so a thin result is visible.
 
 For a long history, do not read everything. Read open and recent records in full, list older ones by title, and say where you drew the line.
 
-## 5. Write it on her yes
+## 5. Finish the write-up
 
-Use the registry commands in the `smithers` skill. Then:
+Use the registry commands in the `smithers` skill for her answers. Then:
 
 - Save or refresh the summary with `smithers-whats-open`.
 - Offer, separately, to add confirmed partner contacts to the Hive Mind partner file. It is shared with the team, so only on her say-so.

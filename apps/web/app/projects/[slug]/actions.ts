@@ -634,6 +634,8 @@ export async function cloneProjectAction(
       github_repo?: string;
       staging_url?: string;
       figma_url?: string;
+      designs_url?: string;
+      kickoff_url?: string;
       google_drive_url?: string;
       // User-typed for the new phase
       linear_project_id?: string;
@@ -693,6 +695,8 @@ export async function cloneProjectAction(
         staging_url: input.frontmatter.staging_url,
         production_url: input.frontmatter.production_url,
         figma_url: input.frontmatter.figma_url,
+        designs_url: input.frontmatter.designs_url,
+        kickoff_url: input.frontmatter.kickoff_url,
         google_drive_url: input.frontmatter.google_drive_url,
         p2_url: input.frontmatter.p2_url,
         slack_channel: input.frontmatter.slack_channel,

@@ -218,6 +218,8 @@ async function projectFromFile(
     staging_url: fm.staging_url,
     production_url: fm.production_url,
     figma_url: fm.figma_url,
+    designs_url: fm.designs_url,
+    kickoff_url: fm.kickoff_url,
     google_drive_url: fm.google_drive_url,
     linear_project_id: fm.linear_project_id,
     linear_project_slug: fm.linear_project_slug,
@@ -583,6 +585,8 @@ export interface CloneProjectFrontmatter {
   staging_url?: string;
   production_url?: string;
   figma_url?: string;
+  designs_url?: string;
+  kickoff_url?: string;
   google_drive_url?: string;
   p2_url?: string;
   slack_channel?: string;
@@ -669,6 +673,8 @@ export async function cloneProjectForNewPhase(
     staging_url: nonEmpty(fm.staging_url),
     production_url: nonEmpty(fm.production_url),
     figma_url: nonEmpty(fm.figma_url),
+    designs_url: nonEmpty(fm.designs_url),
+    kickoff_url: nonEmpty(fm.kickoff_url),
     google_drive_url: nonEmpty(fm.google_drive_url),
     p2_url: nonEmpty(fm.p2_url),
     slack_channel: nonEmpty(fm.slack_channel),
@@ -952,6 +958,8 @@ export interface UpdateProjectFrontmatterPatch {
   staging_url?: string;
   production_url?: string;
   figma_url?: string;
+  designs_url?: string;
+  kickoff_url?: string;
   google_drive_url?: string;
   linear_project_id?: string;
   linear_project_slug?: string;

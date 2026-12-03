@@ -7,11 +7,13 @@ import {
   Clock,
   ExternalLink,
   Figma,
+  Flag,
   FolderOpen,
   Github,
   Hash,
   Inbox,
   KanbanSquare,
+  LayoutTemplate,
   LifeBuoy,
   Server,
   ShieldAlert,
@@ -278,6 +280,20 @@ function collectQuickLinks(p: Project): QuickLink[] {
       label: "Figma",
       href: p.figma_url,
       icon: <Figma className="size-3.5" />,
+    });
+  }
+  if (p.designs_url) {
+    out.push({
+      label: "Designs",
+      href: p.designs_url,
+      icon: <LayoutTemplate className="size-3.5" />,
+    });
+  }
+  if (p.kickoff_url) {
+    out.push({
+      label: "Kickoff",
+      href: p.kickoff_url,
+      icon: <Flag className="size-3.5" />,
     });
   }
   if (p.google_drive_url) {

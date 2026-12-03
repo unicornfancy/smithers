@@ -15,9 +15,10 @@ const USAGE = `smithers <command>
   project create <name> --partner <slug> [--kind partner|team|personal] [--status <status>]
                  [--slug <slug>] [--linear <url>] [--github <owner/repo|url>]
                  [--staging <url>] [--production <url>] [--p2 <url>] [--figma <url>]
+                 [--designs <url>] [--kickoff <url>]
                  [--drive <url>] [--slack <channel>] [--zendesk <id,id>] [--tags <a,b>] [--nda true]
   project set <slug> [--status] [--partner] [--github] [--staging] [--production] [--p2]
-                     [--figma] [--drive] [--slack] [--hm-partner] [--hm-project]
+                     [--figma] [--designs] [--kickoff] [--drive] [--slack] [--hm-partner] [--hm-project]
                      [--reply-thread <zendesk id>] [--staging-notes-file <markdown>]
   project contact add <slug> --email <email> [--name] [--role] [--source <where found>]
   project contact remove <slug> <email>
@@ -154,6 +155,8 @@ async function main() {
       production_url: flags.production,
       p2_url: flags.p2,
       figma_url: flags.figma,
+      designs_url: flags.designs,
+      kickoff_url: flags.kickoff,
       google_drive_url: flags.drive,
       slack_channel: flags.slack,
       zendesk_tickets: flags.zendesk ? flags.zendesk.split(",").map((t) => t.trim()) : undefined,
@@ -206,7 +209,7 @@ async function main() {
     const slug = positional[1];
     const map = {
       status: "status", partner: "partner", github: "github_repo", staging: "staging_url",
-      production: "production_url", figma: "figma_url", drive: "google_drive_url", p2: "p2_url",
+      production: "production_url", figma: "figma_url", designs: "designs_url", kickoff: "kickoff_url", drive: "google_drive_url", p2: "p2_url",
       slack: "slack_channel", "hm-partner": "hive_mind_partner_slug", "hm-project": "hive_mind_project_slug",
       "reply-thread": "reply_thread",
     };

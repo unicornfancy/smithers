@@ -14,6 +14,8 @@ priority: medium
 # staging_url: ""
 # production_url: ""
 # figma_url: ""
+# designs_url: ""
+# kickoff_url: ""
 # p2_url: ""
 # slack_channel: "#partner-channel"
 # linear_project_id: ""

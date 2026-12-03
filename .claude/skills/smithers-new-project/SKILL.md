@@ -48,7 +48,7 @@ Partner projects need a partner slug. Use the Hive Mind folder name when the par
 
 ```
 smithers project create "<name>" --partner <slug> --linear <url> --github <owner/repo> \
-  --staging <url> --production <url> --p2 <url> --drive <url> --figma <url> \
+  --staging <url> --production <url> --p2 <url> --drive <url> --figma <url> --designs <url> --kickoff <url> \
   --slack <channel> --zendesk <id,id> --status active
 ```
 
