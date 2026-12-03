@@ -12,8 +12,10 @@ import { vaultPaths } from "./paths";
 import { extractFirstHeading, slugify, withoutMdExt } from "./slug";
 import type {
   Project,
+  ProjectContact,
   ProjectFrontmatter,
   ProjectKind,
+  ProjectTeamMember,
   ProjectPriority,
   ProjectSource,
   ProjectStatus,
@@ -225,6 +227,10 @@ async function projectFromFile(
     fathom_excluded_recording_ids: normalizeStringArray(
       fm.fathom_excluded_recording_ids,
     ),
+    contacts: normalizeContacts(fm.contacts),
+    team: normalizeTeam(fm.team),
+    reply_thread: fm.reply_thread == null ? undefined : String(fm.reply_thread).trim() || undefined,
+    staging_notes: typeof fm.staging_notes === "string" ? fm.staging_notes.trim() || undefined : undefined,
     p2_url: fm.p2_url,
     slack_channel: fm.slack_channel,
     agenda_file: fm.agenda_file,
@@ -285,6 +291,54 @@ function normalizeZendeskTickets(raw: unknown): ZendeskTicketRef[] | undefined {
  * string scalar, comma-separated string, or array. Returns undefined
  * when nothing usable is present.
  */
+const cleanStr = (v: unknown): string | undefined => {
+  if (v == null) return undefined;
+  const s = String(v).trim();
+  return s || undefined;
+};
+
+/** Registry contacts: entries without an email are dropped, emails are lowercased and deduped. */
+export function normalizeContacts(raw: unknown): ProjectContact[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const out: ProjectContact[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Record<string, unknown>;
+    const email = cleanStr(o.email)?.toLowerCase();
+    if (!email || seen.has(email)) continue;
+    seen.add(email);
+    const c: ProjectContact = { email };
+    const name = cleanStr(o.name);
+    const role = cleanStr(o.role);
+    const source = cleanStr(o.source);
+    if (name) c.name = name;
+    if (role) c.role = role;
+    if (source) c.source = source;
+    out.push(c);
+  }
+  return out.length > 0 ? out : undefined;
+}
+
+/** Registry team: entries without a name are dropped. */
+export function normalizeTeam(raw: unknown): ProjectTeamMember[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: ProjectTeamMember[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Record<string, unknown>;
+    const name = cleanStr(o.name);
+    if (!name) continue;
+    const m: ProjectTeamMember = { name };
+    const role = cleanStr(o.role);
+    const handle = cleanStr(o.handle)?.replace(/^@/, "");
+    if (role) m.role = role;
+    if (handle) m.handle = handle;
+    out.push(m);
+  }
+  return out.length > 0 ? out : undefined;
+}
+
 function normalizeStringArray(raw: unknown): string[] | undefined {
   if (raw == null) return undefined;
   const items = Array.isArray(raw)
@@ -916,6 +970,13 @@ export interface UpdateProjectFrontmatterPatch {
   covering_for?: string;
   /** YYYY-MM-DD when coverage window expires; "" clears. */
   covering_until?: string;
+  /** Registry fields. Arrays replace the stored list; [] clears. */
+  contacts?: ProjectContact[];
+  team?: ProjectTeamMember[];
+  reply_thread?: string;
+  staging_notes?: string;
+  /** Bare ids or rich refs; replaces the stored list. */
+  zendesk_tickets?: Array<string | ZendeskTicketRef>;
 }
 
 export interface UpdateProjectFrontmatterResult {

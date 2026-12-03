@@ -40,6 +40,23 @@ export type ProjectStatus =
 export type ProjectPriority = "high" | "medium" | "low";
 
 /** Normalized project metadata from frontmatter (all fields optional except identity). */
+/** A partner-side person on a project. Email is the match key for ticket searches. */
+export interface ProjectContact {
+  email: string;
+  name?: string;
+  role?: string;
+  /** Where the contact was found ("zendesk cc", "hive-mind", "call 2026-04-07"). */
+  source?: string;
+}
+
+/** Someone on our side working on a project (designer, developer, covering TAM). */
+export interface ProjectTeamMember {
+  name: string;
+  role?: string;
+  /** Slack or GitHub handle, without the @. */
+  handle?: string;
+}
+
 export interface ProjectFrontmatter {
   project_id?: string;
   slug?: string;
@@ -98,6 +115,16 @@ export interface ProjectFrontmatter {
    * words.
    */
   fathom_excluded_recording_ids?: string[];
+  /**
+   * Registry fields agents read before working on a project, and fill in
+   * as they uncover facts. All live in the vault file.
+   */
+  contacts?: ProjectContact[];
+  team?: ProjectTeamMember[];
+  /** Zendesk ticket id the TAM confirmed as the thread partner replies go out on. */
+  reply_thread?: string;
+  /** Free-form markdown: how to test on staging (test event, payment, mail log, logins). */
+  staging_notes?: string;
   p2_url?: string;
 
   slack_channel?: string;
@@ -176,6 +203,11 @@ export interface Project {
   fathom_search_terms?: string[];
   /** See ProjectFrontmatter.fathom_excluded_recording_ids — same shape, always an array here. */
   fathom_excluded_recording_ids?: string[];
+  /** See ProjectFrontmatter: registry fields, normalized. */
+  contacts?: ProjectContact[];
+  team?: ProjectTeamMember[];
+  reply_thread?: string;
+  staging_notes?: string;
   p2_url?: string;
   slack_channel?: string;
   agenda_file?: string;

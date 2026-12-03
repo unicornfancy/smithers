@@ -5,6 +5,8 @@ description: Set up a new project in Katie's Smithers vault from a Linear projec
 
 # Set up a new project
 
+For a project that already has history (taken over from another TAM, or returned to after time away), use `smithers-onboard-project` after creating it.
+
 Creates the local vault project that every other Smithers skill works from. See the `smithers` skill for the CLI basics. The vault write happens only after Katie has seen the proposal and said yes.
 
 ## 1. Collect what she has
@@ -50,7 +52,7 @@ smithers project create "<name>" --partner <slug> --linear <url> --github <owner
   --slack <channel> --zendesk <id,id> --status active
 ```
 
-Returns the slug and the project page. `exists` means the name or slug is taken: stop and show her the existing project.
+Returns the slug and the project page. Then record what you already know in the registry (see the `smithers` skill): the partner contact who wrote in, our team from the Linear project, and the Zendesk ticket as `reply_thread` once Katie confirms it. `exists` means the name or slug is taken: stop and show her the existing project.
 
 ## 7. Ask about the kickoffs
 

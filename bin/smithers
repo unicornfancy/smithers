@@ -18,6 +18,12 @@ const USAGE = `smithers <command>
                  [--drive <url>] [--slack <channel>] [--zendesk <id,id>] [--tags <a,b>] [--nda true]
   project set <slug> [--status] [--partner] [--github] [--staging] [--production] [--p2]
                      [--figma] [--drive] [--slack] [--hm-partner] [--hm-project]
+                     [--reply-thread <zendesk id>] [--staging-notes-file <markdown>]
+  project contact add <slug> --email <email> [--name] [--role] [--source <where found>]
+  project contact remove <slug> <email>
+  project team add <slug> --name <name> [--role] [--handle]
+  project team remove <slug> <name>
+  project ticket add <slug> <zendesk id>
   task add <slug> <text> [--priority high|medium|low] [--due YYYY-MM-DD]
   summary save <slug> <kind> --file <markdown> [--title <text>] [--sources <a,b>]
                                        Save an agent summary to show on the project page
@@ -157,14 +163,58 @@ async function main() {
     return out({ ...created, page: BASE + created.page });
   }
 
+  if (cmd === "project" && ["contact", "team", "ticket"].includes(positional[0])) {
+    const [what, action, slug, target] = positional;
+    const usage = "Usage: smithers project contact|team add|remove <slug> ..., or project ticket add <slug> <id>";
+    if (!slug || !["add", "remove"].includes(action)) fail("bad-input", usage);
+    const current = await api("GET", `/api/agent/projects/${enc(slug)}`);
+    const same = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
+    let patch;
+    if (what === "contact") {
+      const list = current.contacts ?? [];
+      if (action === "add") {
+        if (!flags.email) fail("bad-input", "contact add needs --email");
+        const entry = { email: flags.email, name: flags.name, role: flags.role, source: flags.source };
+        const merged = { ...(list.find((c) => same(c.email, flags.email)) ?? {}) };
+        for (const [k, v] of Object.entries(entry)) if (v) merged[k] = v;
+        patch = { contacts: [...list.filter((c) => !same(c.email, flags.email)), merged] };
+      } else {
+        if (!target) fail("bad-input", "contact remove needs the email");
+        patch = { contacts: list.filter((c) => !same(c.email, target)) };
+      }
+    } else if (what === "team") {
+      const list = current.team ?? [];
+      if (action === "add") {
+        if (!flags.name) fail("bad-input", "team add needs --name");
+        const merged = { ...(list.find((m) => same(m.name, flags.name)) ?? {}) };
+        for (const [k, v] of Object.entries({ name: flags.name, role: flags.role, handle: flags.handle })) if (v) merged[k] = v;
+        patch = { team: [...list.filter((m) => !same(m.name, flags.name)), merged] };
+      } else {
+        if (!target) fail("bad-input", "team remove needs the name");
+        patch = { team: list.filter((m) => !same(m.name, target)) };
+      }
+    } else {
+      if (action !== "add" || !/^\d+$/.test(target ?? "")) fail("bad-input", "Usage: smithers project ticket add <slug> <zendesk id>");
+      const list = current.zendesk_tickets ?? [];
+      if (list.some((x) => same(typeof x === "string" ? x : x.id, target))) return out({ slug, changed: false, note: "already attached" });
+      patch = { zendesk_tickets: [...list, target] };
+    }
+    return out(await api("PATCH", `/api/agent/projects/${enc(slug)}`, patch));
+  }
+
   if (cmd === "project" && positional[0] === "set") {
     const slug = positional[1];
     const map = {
       status: "status", partner: "partner", github: "github_repo", staging: "staging_url",
       production: "production_url", figma: "figma_url", drive: "google_drive_url", p2: "p2_url",
       slack: "slack_channel", "hm-partner": "hive_mind_partner_slug", "hm-project": "hive_mind_project_slug",
+      "reply-thread": "reply_thread",
     };
     const patch = {};
+    if (flags["staging-notes-file"]) {
+      patch.staging_notes = (await import("node:fs")).readFileSync(flags["staging-notes-file"], "utf8");
+      delete flags["staging-notes-file"];
+    }
     for (const [flag, value] of Object.entries(flags)) {
       if (!map[flag]) fail("bad-input", `Unknown field --${flag}. Fields: ${Object.keys(map).join(", ")}`);
       patch[map[flag]] = value;

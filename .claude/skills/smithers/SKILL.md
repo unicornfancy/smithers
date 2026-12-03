@@ -27,7 +27,7 @@ smithers projects acme
 - Several matches (phases of the same partner are common): prefer the one whose `status` is `hot` or `active` and whose name fits what she said. If two still fit, ask which.
 - No match: say so and show the closest names. Do not guess a slug.
 
-`smithers project <slug>` returns everything about one project: links (staging, production, GitHub, Linear, P2, Figma, Drive), Zendesk tickets, the body with open items, and sibling notes.
+`smithers project <slug>` returns everything about one project: links (staging, production, GitHub, Linear, P2, Figma, Drive), the registry (contacts, team, reply thread, staging notes), Zendesk tickets, the body with open items, and sibling notes.
 
 To correct a saved link or status when Katie gives a new value:
 
@@ -36,6 +36,37 @@ smithers project set <slug> --staging https://example.wpcomstaging.com/ --github
 ```
 
 Fields: `--status --partner --github --staging --production --p2 --figma --drive --slack --hm-partner --hm-project`. An empty value clears the field. Names and slugs are changed in the web UI only.
+
+## The registry: read it first, fill it in as you go
+
+`smithers project <slug>` is the first lookup for any project task. Besides links it returns the registry, the facts an agent would otherwise have to rediscover:
+
+- `partner_contacts`: partner-side people from the Hive Mind partner file (read-only here).
+- `contacts`: partner-side people recorded on this project. Search Zendesk by every address in both lists, not just the requester of one ticket.
+- `team`: who on our side works on it (designer, developer, covering TAM).
+- `reply_thread`: the Zendesk ticket Katie confirmed for partner replies. `zendesk_tickets` lists every attached ticket.
+- `staging_notes`: how to test on staging (test content, payment, where emails land, known traps).
+
+When you uncover one of these facts while doing other work, record it. Do not leave it in the chat only.
+
+| Found | Do |
+| --- | --- |
+| A fact from a system of record (a ticket from a known contact, a repo, a staging detail you verified, who authored a PR or design) | Save it, and mention it in one line of your reply |
+| A person you are inferring (an address cc'd on partner email, a name in a call transcript, an unknown sender) | Ask Katie first: "X was cc'd on N tickets. Add as a partner contact?" Save on her yes |
+| Which ticket is the reply thread | Always confirmed by Katie, never assumed |
+| Something that contradicts what is saved | Show both and ask; do not overwrite |
+
+```
+smithers project contact add <slug> --email <email> --name "<name>" --role "<role>" --source "<where found>"
+smithers project team add <slug> --name "<name>" --role "<role>" --handle <handle>
+smithers project ticket add <slug> <zendesk id>
+smithers project set <slug> --reply-thread <zendesk id>
+smithers project set <slug> --staging-notes-file <markdown file>
+```
+
+`contact add` and `team add` merge into an existing entry with the same email or name. `--staging-notes-file` replaces the notes, so read the current `staging_notes` first and write back the full text. Keep notes to facts someone needs before testing; dated one-off findings belong in a summary.
+
+Partner contacts worth sharing with the team belong in the Hive Mind partner file too. That is a team-visible change, so offer it; do not do it unasked.
 
 ## Run Kosh on a project site
 
