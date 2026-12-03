@@ -57,7 +57,6 @@ export interface PaletteIndex {
  * Add new top-level pages here when they ship.
  */
 const STATIC_PAGES: Array<{ href: string; label: string; description: string }> = [
-  { href: "/today", label: "Today", description: "Daily focus + signals" },
   { href: "/projects", label: "Projects", description: "All vault + HM projects" },
   { href: "/calls", label: "Calls", description: "Fathom recordings + analysis" },
   { href: "/drafts", label: "Drafts", description: "P2 + reply drafts" },
