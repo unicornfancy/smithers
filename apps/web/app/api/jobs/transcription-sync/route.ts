@@ -9,8 +9,8 @@ export const runtime = "nodejs";
 
 /**
  * Manual + scheduled trigger for the transcription-sync job. Warms the
- * configured provider's recordings cache so /calls and /today's Recent
- * Calls panel show new meetings without an explicit fetch.
+ * configured provider's recordings cache so /calls shows new meetings
+ * without an explicit fetch.
  *
  * The legacy `/api/jobs/fathom-sync` endpoint forwards here for
  * compatibility with already-installed crontabs / launchd plists.

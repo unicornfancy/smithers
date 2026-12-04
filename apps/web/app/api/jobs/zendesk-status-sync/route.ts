@@ -11,8 +11,8 @@ export const runtime = "nodejs";
  * Manual + scheduled trigger for the Zendesk status sync. Re-polls
  * Zendesk for every attached ticket across all partner/team projects
  * and writes fresh status/subject/priority/updated_at into project
- * frontmatter — so /today's "Waiting on you" card doesn't surface
- * tickets that have since been closed by someone else.
+ * frontmatter — so project pages don't show tickets as open that have
+ * since been closed by someone else.
  */
 export async function POST() {
   const result = await runZendeskStatusSyncJob();

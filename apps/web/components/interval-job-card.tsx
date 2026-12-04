@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 type JobKey =
-  | "ping_monitor"
   | "transcription_sync"
   | "hive_mind_sync"
   | "team_roster_sync"

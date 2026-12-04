@@ -60,10 +60,8 @@ export async function clearAction(
 
 /**
  * Return the set of entity ids with a given action recorded. Optionally
- * filtered to actions taken since a given Date — used for today-scoped
- * actions like top3_candidate pin/demote, which the design says reset
- * at midnight. Older rows stay in the table for the audit trail; the
- * filter just hides them from "what's currently in effect".
+ * filtered to actions taken since a given Date. Older rows stay in the
+ * table for the audit trail; the filter just hides them from "what's currently in effect".
  */
 export async function listEntityIdsWithAction(
   entityType: EntityType,
@@ -94,17 +92,6 @@ export async function listEntityIdsWithAction(
 }
 
 /**
- * Local midnight as a Date. Pin/demote scoping uses this to decide
- * "today" — anything recorded at or after midnight in the user's
- * timezone counts as still-active.
- */
-export function localMidnight(now: Date = new Date()): Date {
-  const d = new Date(now);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-/**
  * Format a Date as a SQLite-comparable timestamp matching the format
  * we store with `datetime('now')` (UTC, "YYYY-MM-DD HH:MM:SS").
  */
@@ -126,29 +113,6 @@ export async function hasAction(
     )
     .get(entityType, entityId, action);
   return (row?.count ?? 0) > 0;
-}
-
-// --- Convenience helpers (the dismiss/pin pair we'll use first) ---------
-
-export async function dismiss(
-  entityType: EntityType,
-  entityId: string,
-  reason?: string,
-): Promise<void> {
-  return recordAction(entityType, entityId, "dismiss", reason);
-}
-
-export async function undismiss(
-  entityType: EntityType,
-  entityId: string,
-): Promise<boolean> {
-  return clearAction(entityType, entityId, "dismiss");
-}
-
-export async function listDismissedIds(
-  entityType: EntityType,
-): Promise<Set<string>> {
-  return listEntityIdsWithAction(entityType, "dismiss");
 }
 
 /**

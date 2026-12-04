@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
   Archive,
-  CalendarDays,
   CheckCircle2,
   Clock,
   FileEdit,
@@ -1007,38 +1006,6 @@ function formatRelative(iso: string): string {
     month: "short",
     day: "numeric",
   });
-}
-
-// -- Milestones (partner-only, deadlines.md) ------------------------------
-
-export function MilestonesPanel({ deadlines }: { deadlines: SiblingFile | null }) {
-  if (!deadlines) {
-    return (
-      <Section
-        icon={<CalendarDays className="size-4" />}
-        title="Milestones"
-        meta="from deadlines.md"
-      >
-        <ComingSoon>
-          No{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-xs">
-            deadlines.md
-          </code>{" "}
-          file in the project folder. Add one with checkbox items and dates and
-          they&rsquo;ll render here as a milestone strip.
-        </ComingSoon>
-      </Section>
-    );
-  }
-  return (
-    <Section
-      icon={<CalendarDays className="size-4" />}
-      title="Milestones"
-      meta={`updated ${formatDate(deadlines.modified_at)}`}
-    >
-      <Markdown source={deadlines.body} />
-    </Section>
-  );
 }
 
 // -- Partner Info ---------------------------------------------------------

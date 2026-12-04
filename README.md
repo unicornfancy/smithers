@@ -20,7 +20,7 @@ You don't need to be technical to use it day-to-day. You do need to spend ~30 mi
 ## What you get
 
 - **Per-project workbenches** — one page per partner / team / personal project, with live activity feed, open items, follow-ups, agendas, AI-drafted messages, processed calls, QA reports, and Drive activity all in one place.
-- **`/today` dashboard** — your daily landing page: hot pings, _Waiting on you_ (Zendesk threads where the partner replied last), @-mentions across Linear + GitHub, upcoming deadlines, recently-recorded calls, AI-picked "top 3 things to act on today."
+- **`/today` checkpoint** — your daily landing page: the "Needs you" entries agents have prepared across your projects, each with a proposal you can Approve, send back with changes, or skip for today.
 - **AI-assisted drafting** — draft Zendesk replies, P2 updates, weekly partner check-ins, call recaps, brief documents, and SITREPs (paste-ready P2 comments for project status updates) in your own voice. Nothing sends until you click Send.
 - **AFK handoff post** (`/afk`) — pick a date range and a coverage TAM, get a single markdown post covering every active project for paste into team P2.
 - **Personal Digest** (`/digest`) — a weekly highlight tracker with an AI suggestion engine that mines your week for accomplishments worth remembering.
@@ -62,7 +62,7 @@ Then open **http://localhost:3000/setup** in your browser. You'll see a wizard t
 
 **After saving anything in the wizard, you have to restart `pnpm dev`** (press `Ctrl+C` to stop, then `pnpm dev` again). Smithers loads config once at startup — the restart picks up your changes.
 
-That's enough to get you onto the `/today` dashboard. Stuck? Open [ONBOARDING.md](ONBOARDING.md) — every step is broken down further with "what success looks like" and "if you see this error" notes.
+That's enough to get you onto the `/today` page. Stuck? Open [ONBOARDING.md](ONBOARDING.md) — every step is broken down further with "what success looks like" and "if you see this error" notes.
 
 ## What's different from just a notes folder
 

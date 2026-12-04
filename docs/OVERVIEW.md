@@ -24,7 +24,7 @@ Three ideas do most of the work:
    You can use Obsidian alongside Smithers if you prefer to work in the MD files directly, or drop Obsidian entirely and work withint he Smither UI.
 2. **The project is the unit.** Every surface is project-centric: a workbench
    page per project assembles status, open items, follow-ups, recent calls,
-   threads, drafts, and partner knowledge. `/today` is a derived dashboard
+   threads, drafts, and partner knowledge. `/today` is a derived checkpoint
    that pulls from project state, not the other way around.
 3. **Live data comes through MCP.** ContextA8C (Slack / Linear / GitHub /
    Zendesk / P2 / mgs), Hive Mind (the team's shared partner knowledge
@@ -44,12 +44,10 @@ Three project kinds, one rendering:
 
 A typical day could look like this:
 
-1. **Open `/today`.** Top 3 picks, Realistic Shape, Hot Pings (Slack / Linear
-   / Zendesk / GitHub), Waiting on you (Zendesk threads where the partner
-   replied last), @-Mentions (Linear + GitHub), Deadlines (Linear target
-   dates inside a configurable window), Stalls, Recent Calls. Half the
-   surfaces are scored automatically; the rest is what the AI thinks you
-   should think about first.
+1. **Open `/today`.** The "Needs you" entries agents prepared across your
+   projects, each with a proposal: approve it, send it back with a note, or
+   skip it for today. Nothing on the page runs a job; approvals are carried
+   out by an agent afterwards.
 2. **Click into a project.** Each workbench has Now / Comms / Knowledge /
    Drafts tabs (optional — single-page mode is also available). Open Items,
    follow-ups, Zendesk threads, recent calls, the project log, partner
@@ -74,7 +72,7 @@ A quick read-this-to-know-what's-there reference for the routes:
 
 | Route | What it is |
 |---|---|
-| `/today` | Daily dashboard. Top 3, hot pings, recent calls, stalls. |
+| `/today` | Daily checkpoint. "Needs you" entries with proposals to approve, change or skip. |
 | `/projects` | Sortable / filterable index of all projects. |
 | `/projects/[slug]` | The workbench. Tabs or single page; this is where the work happens. |
 | `/calls` | All recent Fathom / Granola recordings, matched to projects (with manual override). |
@@ -111,12 +109,6 @@ Two patterns underpin everything:
 
 What's available (non-exhaustive):
 
-- **Top 3** — picks the 1–3 most consequential things for today across all
-  projects.
-- **Realistic Shape** — narrates what your day is actually going to feel
-  like ("light morning, busy afternoon, one meeting").
-- **Suggest Next Step** — per-project: "what should I do on this project
-  right now?"
 - **Draft Zendesk reply** — with optional partner-context pinning.
 - **Compose follow-up nudge** — when a follow-up crosses the escalate
   threshold.
@@ -187,16 +179,8 @@ Three ways to do it; pick whichever fits how you're working.
 
 Configurable from `/settings → Workflow`. All defaults off until you opt in.
 
-- **Daily briefing** — fires at a configured HH:MM each day. Pre-warms Top 3
-  + Realistic Shape and mirrors them to today's daily note in your vault as a
-  permanent archive (Obsidian-friendly markdown, fenced in `<!-- smithers:* -->`
-  blocks so your own notes around them survive re-runs). Nothing else in
-  Smithers reads the daily note — `/today` is computed live from project state,
-  not from the file. Safe to ignore or curate as a personal day-log.
-- **Ping monitor** — re-checks every Pings-to-Action item so the feed auto-
-  hides items you've already replied to.
 - **Transcription sync** — warms the configured provider's recordings cache
-  so `/calls` and Recent Calls show new meetings without an explicit fetch.
+  so `/calls` shows new meetings without an explicit fetch.
 - **Hive Mind sync** — `git pull` (with rebase + push for local-ahead
   commits) on the Hive Mind clone so other TAMs' edits land automatically.
 - **Team roster sync** — refreshes the Matticspace-sourced collaborator
@@ -205,8 +189,8 @@ Configurable from `/settings → Workflow`. All defaults off until you opt in.
   configured Google Sheet into `my-voice/TEAM_CHARTER.md` so agents
   see what you're actually scored on.
 - **Zendesk status refresh** — re-polls every attached Zendesk ticket
-  across all partner / team projects so `/today`'s "Waiting on you" card
-  doesn't surface threads someone else already closed.
+  across all partner / team projects so project pages don't show threads
+  as open that someone else already closed.
 
 Each is also runnable on-demand from `/settings`, via `pnpm jobs:run-once
 <name>`, or via the `launchd` plist templates in `scripts/launchd/`.

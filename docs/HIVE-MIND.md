@@ -5,8 +5,8 @@ Smithers consumes [Team51-Hive-Mind](https://github.com/a8cteam51/Team51-Hive-Mi
 ## What we read
 
 - `knowledge/partners/<partner>/info.md` — partner profile (frontmatter + body) → drives the **Partner Info** panel on partner-kind project pages.
-- `knowledge/partners/<partner>/projects/<slug>/info.md` — per-project frontmatter contract (see [`PROJECT-METADATA.md`](PROJECT-METADATA.md)) drives the workbench layout (Quick Links, Status, Milestones).
-- `knowledge/partners/<partner>/projects/<slug>/deadlines.md` — drives the **Milestones** band (when present).
+- `knowledge/partners/<partner>/projects/<slug>/info.md` — per-project frontmatter contract (see [`PROJECT-METADATA.md`](PROJECT-METADATA.md)) drives the workbench layout (Quick Links, Status).
+- `knowledge/partners/<partner>/projects/<slug>/deadlines.md` — returned to agents with the project (`bin/smithers project <slug>`); no longer shown on the project page.
 - `knowledge/partners/<partner>/projects/<slug>/notes.md` — drives the **Partner Notes** panel.
 - `.claude/skills/` — local copies of skills are mirrored into Smithers' `.claude/skills/` for use by `packages/agents`.
 

@@ -8,7 +8,6 @@ import {
   readYamlFile,
   writeYamlAtomic,
 } from "@/lib/server/config-write";
-import { clearCachedFor } from "@/lib/server/llm-cache";
 import {
   clearAction,
   type ActionKind,
@@ -20,10 +19,6 @@ import { getVault } from "@/lib/server/vault";
  * Undo a previously-recorded user action. The Activity Log is the
  * single audit + recovery surface for everything Smithers has been
  * told to do — pin / demote / dismiss / accept all flow through here.
- *
- * Mirrors the cache-invalidation logic from /today's mutating actions:
- * undoing anything Top-3-relevant clears both LLM caches so the next
- * /today render reflects the restored candidate set.
  */
 export async function undoActionEntry(
   entityType: EntityType,
@@ -35,16 +30,6 @@ export async function undoActionEntry(
   }
   await clearAction(entityType, entityId, action);
 
-  // Almost any undo can change Top 3 / Realistic Shape: dismissing a
-  // ping pulled it from candidates; pinning bumped one to the top;
-  // accepting a stall removed a follow-up. Cheaper to invalidate both
-  // caches than to reason about which ones are actually stale.
-  await Promise.all([
-    clearCachedFor("top-3"),
-    clearCachedFor("realistic-shape"),
-  ]);
-
-  revalidatePath("/today");
   revalidatePath("/settings");
   revalidatePath("/projects/[slug]", "page");
 }
@@ -104,8 +89,6 @@ export async function updateFollowUpAutomationAction(input: {
   follow_up_force_decide_days?: number;
   next_nudge_lookahead_days?: number;
   default_window_days?: number;
-  /** /today Deadlines card lookahead in days. Lives at today.deadlines_window_days. */
-  today_deadlines_window_days?: number;
 }): Promise<{ ok: true } | { ok: false; reason: string }> {
   try {
     const path = configLocalPath();
@@ -139,29 +122,10 @@ export async function updateFollowUpAutomationAction(input: {
       }
       followBlock["default_window_days"] = Math.round(input.default_window_days);
     }
-    const todayBlock = isObject(next["today"])
-      ? (next["today"] as Record<string, unknown>)
-      : {};
-    if (input.today_deadlines_window_days !== undefined) {
-      if (
-        !Number.isFinite(input.today_deadlines_window_days) ||
-        input.today_deadlines_window_days < 1
-      ) {
-        return {
-          ok: false,
-          reason: "today_deadlines_window_days must be at least 1",
-        };
-      }
-      todayBlock["deadlines_window_days"] = Math.round(
-        input.today_deadlines_window_days,
-      );
-    }
     if (Object.keys(stallBlock).length > 0) next["stall_thresholds"] = stallBlock;
     if (Object.keys(followBlock).length > 0) next["follow_ups"] = followBlock;
-    if (Object.keys(todayBlock).length > 0) next["today"] = todayBlock;
     await writeYamlAtomic(path, next);
     revalidatePath("/settings");
-    revalidatePath("/today");
     return { ok: true };
   } catch (err) {
     return {
@@ -172,14 +136,8 @@ export async function updateFollowUpAutomationAction(input: {
 }
 
 /**
- * Patch `schedule.daily_briefing.{enabled, time}`. The instrumentation
- * hook re-reads config on each cron fire, so changes take effect on
- * the next scheduled tick (or restart the dev server to reset the
- * cron registration).
- */
-/**
  * Patch one of the interval-based background jobs in
- * `schedule.{ping_monitor,transcription_sync,hive_mind_sync,team_roster_sync}.
+ * `schedule.{transcription_sync,hive_mind_sync,team_roster_sync}.
  * {enabled, interval_minutes}`. Schedule changes require a dev-server
  * restart to register the new timer.
  *
@@ -190,7 +148,6 @@ export async function updateFollowUpAutomationAction(input: {
  */
 export async function updateIntervalJobAction(input: {
   job:
-    | "ping_monitor"
     | "transcription_sync"
     | "hive_mind_sync"
     | "team_roster_sync"
@@ -252,13 +209,9 @@ export async function updateIntervalJobAction(input: {
 
 /**
  * Set `working_rhythm.active_hours.{start,end}` — the gate every
- * periodic scheduler job (ping monitor, sync trio, roster/charter/
+ * periodic scheduler job (sync trio, roster/charter/
  * zendesk syncs) checks before running. Empty strings clear the
  * window (all jobs run any time, legacy behavior).
- *
- * Daily briefing bypasses this gate — it fires at
- * `schedule.daily_briefing.time` regardless of active hours since
- * that's usually before the user is online by design.
  *
  * `workdays` isn't editable here (still tuned via config file);
  * jobs respect the existing `working_rhythm.workdays` set. On
@@ -310,46 +263,6 @@ export async function updateActiveHoursAction(input: {
   }
 }
 
-export async function updateScheduleAction(input: {
-  daily_briefing_enabled?: boolean;
-  daily_briefing_time?: string;
-}): Promise<{ ok: true } | { ok: false; reason: string }> {
-  try {
-    const path = configLocalPath();
-    const current = await readYamlFile(path);
-    const next = structuredClone(current) as Record<string, unknown>;
-    const scheduleBlock = isObject(next["schedule"])
-      ? (next["schedule"] as Record<string, unknown>)
-      : {};
-    const briefingBlock = isObject(scheduleBlock["daily_briefing"])
-      ? (scheduleBlock["daily_briefing"] as Record<string, unknown>)
-      : {};
-    if (input.daily_briefing_enabled !== undefined) {
-      briefingBlock["enabled"] = Boolean(input.daily_briefing_enabled);
-    }
-    if (input.daily_briefing_time !== undefined) {
-      const t = input.daily_briefing_time.trim();
-      if (t === "") {
-        delete briefingBlock["time"];
-      } else if (!/^\d{2}:\d{2}$/.test(t)) {
-        return { ok: false, reason: "time must be HH:MM in 24-hour format" };
-      } else {
-        briefingBlock["time"] = t;
-      }
-    }
-    scheduleBlock["daily_briefing"] = briefingBlock;
-    next["schedule"] = scheduleBlock;
-    await writeYamlAtomic(path, next);
-    revalidatePath("/settings");
-    return { ok: true };
-  } catch (err) {
-    return {
-      ok: false,
-      reason: err instanceof Error ? err.message : "write failed",
-    };
-  }
-}
-
 const TRANSCRIPTION_PROVIDERS = [
   "fathom",
   "granola",
@@ -378,7 +291,6 @@ export async function updateTranscriptionProviderAction(input: {
     await writeYamlAtomic(path, next);
     revalidatePath("/settings");
     revalidatePath("/calls");
-    revalidatePath("/today");
     return { ok: true };
   } catch (err) {
     return {

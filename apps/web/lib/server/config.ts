@@ -103,16 +103,13 @@ export interface SmithersConfig {
   working_rhythm: {
     timezone: string;
     workdays: string[];
-    briefing_time: string;
     /**
      * Active-hours gate. When both fields are set to a non-empty HH:MM,
-     * every periodic scheduler job (ping monitor + the sync trio + the
+     * every periodic scheduler job (the sync trio + the
      * charter/roster/zendesk syncs) checks the current local time
      * against this window and skips when outside — protects token
      * spend on after-hours / weekend fires that Katie's not around
-     * to look at anyway. Daily briefing bypasses the gate: it's
-     * user-chosen at `briefing_time` and typically fires before
-     * you're online by design. `workdays` still applies here — an
+     * to look at anyway. `workdays` still applies here — an
      * active-hours job never fires on Sat/Sun even inside the window.
      * When either field is empty, jobs run any time (legacy behavior).
      */
@@ -137,39 +134,11 @@ export interface SmithersConfig {
      */
     default_window_days?: number;
   };
-  today?: {
-    /**
-     * How far ahead (in days) the "Deadlines" card on /today looks for
-     * Linear projects with a `targetDate`. Defaults to 14. Settable via
-     * /settings → Today.
-     */
-    deadlines_window_days?: number;
-  };
   schedule?: {
     /**
-     * In-process daily briefing job: pre-warms the Top 3 / Realistic
-     * Shape generation so /today opens with fresh cached output.
-     */
-    daily_briefing?: {
-      enabled: boolean;
-      /** HH:MM in 24-hour, local time. Defaults to working_rhythm.briefing_time. */
-      time?: string;
-    };
-    /**
-     * Ping monitor: re-runs the "did Katie already reply?" detector
-     * against the current Pings to Action feed and writes verdicts to
-     * the ping_actioned cache. Replaces the manual Refresh button on
-     * /today when enabled.
-     */
-    ping_monitor?: {
-      enabled: boolean;
-      /** Minutes between fires. */
-      interval_minutes?: number;
-    };
-    /**
      * Transcription sync: warms the configured transcription provider's
-     * recordings cache (Fathom / Granola / …) so /calls + Recent Calls
-     * on /today show new meetings without opening the page.
+     * recordings cache (Fathom / Granola / …) so /calls shows
+     * new meetings without opening the page.
      *
      * Renamed from `fathom_sync` 2026-06-09; the loader falls back to
      * the old key when the new one isn't set so existing config.local.yaml
@@ -234,9 +203,9 @@ export interface SmithersConfig {
     /**
      * Zendesk status sync: re-polls Zendesk for every attached ticket's
      * status / subject / priority / updated_at and writes fresh values
-     * into project frontmatter. Keeps /today's "Waiting on you" card
-     * from surfacing tickets that have since been closed by another
-     * team member. Default cadence: hourly.
+     * into project frontmatter, so project pages don't show tickets as
+     * open that have since been closed by another team member. Default
+     * cadence: hourly.
      */
     zendesk_status_sync?: {
       enabled: boolean;
@@ -282,7 +251,6 @@ const DEFAULTS: SmithersConfig = {
   working_rhythm: {
     timezone: "America/Los_Angeles",
     workdays: ["mon", "tue", "wed", "thu", "fri"],
-    briefing_time: "07:30",
   },
   stall_thresholds: {
     follow_up_nudge_days: 10,
@@ -293,12 +261,7 @@ const DEFAULTS: SmithersConfig = {
   follow_ups: {
     default_window_days: 7,
   },
-  today: {
-    deadlines_window_days: 14,
-  },
   schedule: {
-    daily_briefing: { enabled: false },
-    ping_monitor: { enabled: false, interval_minutes: 15 },
     transcription_sync: { enabled: false, interval_minutes: 60 },
     hive_mind_sync: { enabled: false, interval_minutes: 30 },
     team_roster_sync: {
@@ -447,30 +410,7 @@ function mergeWithDefaults(
       ...DEFAULTS.follow_ups,
       ...partial.follow_ups,
     },
-    today: {
-      ...DEFAULTS.today,
-      ...partial.today,
-    },
     schedule: {
-      daily_briefing: {
-        enabled:
-          partial.schedule?.daily_briefing?.enabled ??
-          DEFAULTS.schedule?.daily_briefing?.enabled ??
-          false,
-        time:
-          partial.schedule?.daily_briefing?.time ??
-          DEFAULTS.schedule?.daily_briefing?.time,
-      },
-      ping_monitor: {
-        enabled:
-          partial.schedule?.ping_monitor?.enabled ??
-          DEFAULTS.schedule?.ping_monitor?.enabled ??
-          false,
-        interval_minutes:
-          partial.schedule?.ping_monitor?.interval_minutes ??
-          DEFAULTS.schedule?.ping_monitor?.interval_minutes ??
-          15,
-      },
       transcription_sync: {
         // Prefer the new key; fall back to the deprecated fathom_sync
         // so already-deployed config.local.yaml files don't lose their

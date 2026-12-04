@@ -1,18 +1,13 @@
 // Shared types for the agents package.
 
 export type AgentName =
-  | "morning-briefing"
-  | "ping-monitor"
   | "draft-from-task"
   | "draft-zendesk-reply"
   | "draft-p2-update"
   | "incorporate-reference"
   | "weekly-update"
   | "compose-weekly-update"
-  | "top-3"
-  | "realistic-shape"
   | "summarize-thread"
-  | "suggest-next-step"
   | "compose-followup-nudge"
   | "compose-call-recap"
   | "analyze-call-transcript"

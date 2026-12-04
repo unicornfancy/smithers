@@ -2,7 +2,7 @@
   "name": "smithers",
   "version": "1.7.0",
   "private": true,
-  "description": "Smithers — a project-centric personal-assistant workbench that aggregates your vault, Hive Mind partner data, Slack/Linear/GitHub/Zendesk/P2 activity, and call transcripts into per-project workbenches with AI-assisted drafting and a derived /today dashboard.",
+  "description": "Smithers — a project-centric personal-assistant workbench that aggregates your vault, Hive Mind partner data, Slack/Linear/GitHub/Zendesk/P2 activity, and call transcripts into per-project workbenches with AI-assisted drafting and a /today checkpoint for what needs you.",
   "license": "MIT",
   "author": "Katie McCanna <unicornfancy>",
   "homepage": "https://github.com/unicornfancy/smithers",

@@ -2,7 +2,7 @@ import "server-only";
 
 /**
  * Shared "does this Fathom recording belong to this project" matcher.
- * Used by /today (RecentCallsCard), /calls (CallsTable), and the project
+ * Used by /calls (CallsTable) and the project
  * workbench (Recent Calls section). Keeping a single source of truth
  * means stop-word changes and the per-project exclusion mechanism are
  * picked up everywhere at once.

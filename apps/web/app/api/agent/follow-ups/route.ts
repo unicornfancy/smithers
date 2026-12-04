@@ -46,7 +46,6 @@ export async function POST(request: Request): Promise<Response> {
       source: stringField(body, "source"),
     });
     revalidatePath("/follow-ups");
-    revalidatePath("/today");
     return NextResponse.json({ ok: true, data: result });
   } catch (err) {
     return agentError(500, "error", err instanceof Error ? err.message : String(err));

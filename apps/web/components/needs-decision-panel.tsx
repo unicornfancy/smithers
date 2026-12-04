@@ -45,9 +45,9 @@ const SHORT_LABEL_BY_SEVERITY: Record<StallItem["severity"], string> = {
 };
 
 /**
- * Project-scoped stall panel — compact. Differs from /today's StallsCard:
- * no per-section blurbs (the row's severity chip carries the meaning),
- * no row-level "Open project" link (we're already on it).
+ * Project-scoped stall panel — compact: no per-section blurbs (the
+ * row's severity chip carries the meaning), no row-level "Open project"
+ * link (we're already on it).
  */
 export function NeedsDecisionPanel({ summary, apiKeyConfigured }: Props) {
   if (summary.items.length === 0) return null;

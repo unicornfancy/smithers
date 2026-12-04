@@ -3,7 +3,7 @@
 
 identity:
   name: ""
-  email: "" # used to filter "you posted X" notifications out of /today's Pings to Action
+  email: "" # your work email; used to recognise your own activity (e.g. your Zendesk replies in weekly updates)
   github_handle: ""
   slack_handle: ""
   internal_email_domains:
@@ -69,11 +69,9 @@ p2:
     fallback: "ask" # ask | newest | none
 
 working_rhythm:
-  # Used by the briefing job and AFK detection.
+  # Used by the scheduler's active-hours gate and AFK detection.
   timezone: "America/Los_Angeles"
   workdays: ["mon", "tue", "wed", "thu", "fri"]
-  briefing_time: "07:30"
-  ping_monitor_interval_minutes: 30
   transcription_sync_interval_minutes: 10
 
 stall_thresholds:

@@ -3,7 +3,7 @@
 import * as React from "react";
 
 /**
- * Per-scope ("today" | "project") layout customization stored in
+ * Per-scope ("project" and its tabs) layout customization stored in
  * localStorage. The hook owns three pieces of state:
  *
  *   order: string[]           — user-defined section ordering (subset of known ids)
@@ -15,14 +15,13 @@ import * as React from "react";
  * doesn't lose them — they appear at the bottom). Same for `hidden` —
  * only sections explicitly hidden are removed from view.
  *
- * Stored as separate localStorage keys per scope so /today and the
- * project workbench can have independent layouts when both ship.
+ * Stored as separate localStorage keys per scope so each workbench
+ * tab can have an independent layout.
  *
  * v1: localStorage only (per-browser, no sync). Promote to disk under
  * paths.data when cross-machine sync becomes a real ask.
  */
 export type LayoutScope =
-  | "today"
   | "project"
   | "project-tab-now"
   | "project-tab-comms"

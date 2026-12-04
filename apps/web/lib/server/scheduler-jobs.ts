@@ -6,8 +6,6 @@ import { promisify } from "node:util";
 
 import { isWithinActiveHours } from "@/lib/server/active-hours";
 import { loadConfig } from "@/lib/server/config";
-import { getMcpClient } from "@/lib/server/mcp";
-import { recomputeActioned } from "@/lib/server/ping-actioned";
 import { getTranscriptionAdapter } from "@/lib/server/transcription";
 
 /**
@@ -39,8 +37,6 @@ export interface JobResult {
  * Called at the top of each periodic run function — cheaper than
  * wrapping the whole thing in an if/else, and keeps the "why did
  * this job not do anything?" telemetry consistent across jobs.
- * Daily briefing is deliberately not gated: it fires at a
- * user-picked HH:MM (often before the user's active hours start).
  */
 async function activeHoursGate(started: number): Promise<JobResult | null> {
   const cfg = await loadConfig();
@@ -53,49 +49,8 @@ async function activeHoursGate(started: number): Promise<JobResult | null> {
 }
 
 // ---------------------------------------------------------------------------
-// Ping monitor — re-runs the "did Katie reply?" detector against the current
-// Pings to Action list and writes verdicts to the ping_actioned cache.
-// ---------------------------------------------------------------------------
-
-export async function runPingMonitorJob(): Promise<JobResult> {
-  const started = Date.now();
-  const skip = await activeHoursGate(started);
-  if (skip) return skip;
-  try {
-    const mcp = await getMcpClient();
-    const pingsResult = await mcp.contextA8C.listPings({ limit: 25 });
-    const pings = pingsResult.ok
-      ? pingsResult.data
-      : (pingsResult.cachedData ?? []);
-    if (pings.length === 0) {
-      return { ok: true, summary: "no pings to check", duration_ms: Date.now() - started };
-    }
-    const result = await recomputeActioned(
-      pings.map((p) => ({
-        id: p.id,
-        source: p.source,
-        url: p.url,
-        timestamp: p.timestamp,
-      })),
-    );
-    return {
-      ok: true,
-      summary: `checked ${result.checked}, ${result.actioned} actioned`,
-      duration_ms: Date.now() - started,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : String(err),
-      duration_ms: Date.now() - started,
-    };
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Transcription sync — warms the configured provider's recordings cache so
-// /calls + /today's Recent Calls surface new meetings without a
-// user-triggered fetch. Originally called "Fathom sync" — renamed
+// /calls surfaces new meetings without a user-triggered fetch. Originally called "Fathom sync" — renamed
 // 2026-06-09 to reflect that the underlying provider is pluggable.
 // ---------------------------------------------------------------------------
 
@@ -333,8 +288,8 @@ export async function runTeamCharterSyncJob(): Promise<JobResult> {
 // ---------------------------------------------------------------------------
 // Zendesk status sync — re-poll Zendesk for every attached ticket's
 // status / subject / priority / updated_at and write the fresh values
-// into project frontmatter. Keeps the /today "Waiting on you" card from
-// surfacing tickets that have since been closed by someone else.
+// into project frontmatter, so project pages don't show tickets as open
+// that have since been closed by someone else.
 // ---------------------------------------------------------------------------
 
 export async function runZendeskStatusSyncJob(): Promise<JobResult> {

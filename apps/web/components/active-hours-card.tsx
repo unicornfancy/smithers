@@ -73,16 +73,11 @@ export function ActiveHoursCard({ initial }: Props) {
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Active hours</CardTitle>
         <p className="text-muted-foreground text-xs">
-          Gate for every periodic scheduler job (ping monitor + the sync
+          Gate for every periodic scheduler job (the sync
           jobs). Outside the window — or on a non-workday — jobs return
           &ldquo;skipped, outside active hours&rdquo; instead of calling
           the APIs. Keeps after-hours and weekend runs from burning tokens
-          when you&apos;re not around to look at the results. Daily
-          briefing bypasses this gate — it fires at{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-xs">
-            schedule.daily_briefing.time
-          </code>{" "}
-          regardless.
+          when you&apos;re not around to look at the results.
         </p>
       </CardHeader>
       <CardContent className="space-y-3">

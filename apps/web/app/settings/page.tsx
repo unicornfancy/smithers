@@ -15,7 +15,6 @@ import { RenamePartnerCard } from "@/components/rename-partner-card";
 import { RestartDevServerCard } from "@/components/restart-dev-server-card";
 import { UpdateKoshCard } from "@/components/update-kosh-card";
 import { UpdateSmithersCard } from "@/components/update-smithers-card";
-import { ScheduleCard } from "@/components/schedule-card";
 import { SettingsSection } from "@/components/settings-section";
 import { SettingsSetupGroup } from "@/components/settings-setup-group";
 import { SettingsTabs, type SettingsTab } from "@/components/settings-tabs";
@@ -50,10 +49,6 @@ export default async function SettingsPage() {
     readRootPackageVersion(),
   ]);
   const repoRoot = findRepoRoot();
-  const briefingTime =
-    cfg.schedule?.daily_briefing?.time ??
-    cfg.working_rhythm.briefing_time ??
-    "07:30";
   const hiveMindPath = vault.options.hiveMindPath ?? null;
 
   return (
@@ -67,7 +62,7 @@ export default async function SettingsPage() {
           <SettingsSection
             id="workflow"
             title="Workflow"
-            description="The daily-tunable knobs — agent prompts, follow-up thresholds, and the background jobs that pre-warm your morning."
+            description="The daily-tunable knobs — agent prompts, follow-up thresholds, and the background sync jobs."
           >
             <WorkbenchLayoutCard />
             <TranscriptionProviderCard
@@ -92,8 +87,6 @@ export default async function SettingsPage() {
                 next_nudge_lookahead_days:
                   cfg.stall_thresholds.next_nudge_lookahead_days,
                 default_window_days: cfg.follow_ups?.default_window_days ?? 7,
-                today_deadlines_window_days:
-                  cfg.today?.deadlines_window_days ?? 14,
               }}
             />
             <ActiveHoursCard
@@ -104,27 +97,10 @@ export default async function SettingsPage() {
                 workdays: cfg.working_rhythm.workdays,
               }}
             />
-            <ScheduleCard
-              initial={{
-                enabled: cfg.schedule?.daily_briefing?.enabled ?? false,
-                time: briefingTime,
-              }}
-            />
-            <IntervalJobCard
-              job="ping_monitor"
-              title="Ping monitor"
-              description="Re-checks every Pings to Action item to see if you've already replied, so the feed auto-hides done items without clicking Refresh. Cheap per run."
-              runNowPath="/api/jobs/ping-monitor"
-              initial={{
-                enabled: cfg.schedule?.ping_monitor?.enabled ?? false,
-                interval_minutes:
-                  cfg.schedule?.ping_monitor?.interval_minutes ?? 15,
-              }}
-            />
             <IntervalJobCard
               job="transcription_sync"
               title="Transcription sync"
-              description="Warms the configured provider's recordings cache so /calls and Recent Calls on /today show new meetings without opening the page."
+              description="Warms the configured provider's recordings cache so /calls shows new meetings without opening the page."
               runNowPath="/api/jobs/transcription-sync"
               initial={{
                 enabled:
@@ -159,7 +135,7 @@ export default async function SettingsPage() {
             <IntervalJobCard
               job="team_charter_sync"
               title="Team charter sync"
-              description="Pulls a specific Google Sheet tab via the Drive API and rewrites the auto-managed block in my-voice/TEAM_CHARTER.md. The team-charter rubric feeds the Personal Digest highlight suggester, Weekly Update generator, and Top 3 / Realistic Shape agents so they bias toward what your role is actually scored on. Personal notes outside the BEGIN/END markers are preserved. Default cadence: daily."
+              description="Pulls a specific Google Sheet tab via the Drive API and rewrites the auto-managed block in my-voice/TEAM_CHARTER.md. The team-charter rubric feeds the Personal Digest highlight suggester and Weekly Update generator so they bias toward what your role is actually scored on. Personal notes outside the BEGIN/END markers are preserved. Default cadence: daily."
               runNowPath="/api/jobs/team-charter-sync"
               withSheetUrl
               initial={{
@@ -173,7 +149,7 @@ export default async function SettingsPage() {
             <IntervalJobCard
               job="zendesk_status_sync"
               title="Zendesk status sync"
-              description="Re-polls Zendesk for every attached ticket's status, subject, priority, and updated_at — writes fresh values into project frontmatter so /today's 'Waiting on you' card doesn't surface tickets that have since been closed by someone else. One search fan-out per partner/team project; per-project failures degrade silently. Default cadence: hourly."
+              description="Re-polls Zendesk for every attached ticket's status, subject, priority, and updated_at — writes fresh values into project frontmatter so project pages don't show tickets as open that have since been closed by someone else. One search fan-out per partner/team project; per-project failures degrade silently. Default cadence: hourly."
               runNowPath="/api/jobs/zendesk-status-sync"
               initial={{
                 enabled: cfg.schedule?.zendesk_status_sync?.enabled ?? false,

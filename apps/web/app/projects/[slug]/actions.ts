@@ -11,7 +11,6 @@ import {
   draftP2Update,
   draftZendeskReply,
   runHiveMindSkill,
-  suggestNextStep,
   summarizeZendeskThread,
   type AnalyzeCallTranscriptOutput,
   type CallActionItem,
@@ -25,7 +24,6 @@ import {
   type SitrepOutput,
   type SummarizeZendeskThreadComment,
   type SummarizeZendeskThreadOutput,
-  type SuggestNextStepOutput,
 } from "@smithers/agents";
 import type {
   CallRecordingRef,
@@ -46,10 +44,8 @@ import type {
 } from "@smithers/vault";
 import {
   filterFollowUpsForProject,
-  parseProjectTasks,
   serializeHiveMindPinnedContext,
   slugify,
-  splitTasks,
 } from "@smithers/vault";
 
 import { getAgentRuntime } from "@/lib/server/agents";
@@ -60,6 +56,7 @@ import { writeLaunchPostImage } from "@/lib/server/launch-post-assets";
 import { getMcpClient } from "@/lib/server/mcp";
 import { loadStyleReference } from "@/lib/server/style";
 import { getTranscriptionAdapter } from "@/lib/server/transcription";
+import { recordAction } from "@/lib/server/user-actions";
 import { getVault } from "@/lib/server/vault";
 
 /**
@@ -133,7 +130,6 @@ export async function addProjectTaskFromActivityAction(
     const vault = await getVault();
     await vault.appendProjectTask(slug, finalText);
     revalidatePath(`/projects/${slug}`);
-    revalidatePath("/today");
     return { ok: true };
   } catch (err) {
     return {
@@ -1227,10 +1223,8 @@ export async function analyzeCallAction(
       .catch(() => null);
     // Bust the workbench cache so the "Recent calls" panel sees the
     // newly-saved notes on next render — otherwise the recording keeps
-    // showing as unprocessed even though the file is on disk. Also
-    // /today's Recent Calls card mirrors this feed.
+    // showing as unprocessed even though the file is on disk.
     revalidatePath(`/projects/${slug}`);
-    revalidatePath("/today");
     return {
       ok: true,
       data: result.output,
@@ -1598,75 +1592,6 @@ export async function acceptCallFollowUpsAction(
 }
 
 /**
- * Run the suggest-next-step agent for this project. Gathers context
- * (zendesk threads with persisted subjects, active follow-ups for the
- * project, open items from the body) and asks Claude for 1-3 picks
- * the user can act on right now.
- *
- * Returns null when the API key isn't configured so the panel can
- * surface a setup CTA instead of a hard error.
- */
-export async function suggestNextStepAction(
-  slug: string,
-): Promise<
-  | { ok: true; data: SuggestNextStepOutput }
-  | { ok: false; reason: "not-configured" | "error"; message?: string }
-> {
-  if (!slug) throw new Error("slug is required");
-  const runtime = await getAgentRuntime();
-  if (!runtime) {
-    return { ok: false, reason: "not-configured" };
-  }
-  const vault = await getVault();
-  const detail = await vault.readProjectDetail(slug);
-  if (!detail) {
-    return { ok: false, reason: "error", message: "Project not found" };
-  }
-
-  // Pull project-scoped follow-ups + open items from the same source the
-  // workbench panel uses, so the agent sees the same data the user does.
-  const followUps = await vault.listFollowUps().catch(() => ({
-    active: [] as Awaited<ReturnType<typeof vault.listFollowUps>>["active"],
-    resolved: [] as Awaited<ReturnType<typeof vault.listFollowUps>>["resolved"],
-  }));
-  const projectActive = filterFollowUpsForProject(followUps.active, detail);
-  const tasks = parseProjectTasks(detail.body);
-  const { open } = splitTasks(tasks);
-
-  // Active threads (open / pending / new / hold), excluding closed.
-  const allThreads = detail.zendesk_tickets ?? [];
-  const activeThreads = allThreads
-    .filter((t) => {
-      const s = (t.status ?? "").toLowerCase();
-      return s !== "solved" && s !== "closed";
-    })
-    .map((t) => ({
-      id: t.id,
-      subject: t.subject ?? null,
-      status: t.status ?? null,
-      updated_at: t.updated_at ?? null,
-    }));
-
-  try {
-    const result = await suggestNextStep(runtime, {
-      project: detail,
-      zendeskThreads: activeThreads,
-      activeFollowUps: projectActive,
-      openTasks: open,
-      today: new Date().toISOString().slice(0, 10),
-    });
-    return { ok: true, data: result.output };
-  } catch (err) {
-    return {
-      ok: false,
-      reason: "error",
-      message:
-        err instanceof Error ? err.message : "Agent call failed",
-    };
-  }
-}
-
-/**
  * Save the user-curated search terms used by the Refresh flow.
  * Empty array clears the field from frontmatter.
  */
@@ -1702,7 +1627,6 @@ export async function detachRecordingFromProjectAction(
     const result = await vault.addFathomExcludedRecordingId(slug, recordingId);
     revalidatePath(`/projects/${slug}`);
     revalidatePath("/calls");
-    revalidatePath("/today");
     return { ok: true, changed: result.changed };
   } catch (err) {
     return {
@@ -4293,4 +4217,17 @@ function linkifyLinearIdentifiers(
     next = next.replace(re, `[${issue.identifier}](${issue.url})`);
   }
   return next;
+}
+
+/**
+ * Accept a stall: "I've decided. This is going to sit. Stop surfacing
+ * it." Removes the row from the project's Needs Decision panel. The
+ * underlying follow-up row is left alone — /follow-ups still shows it
+ * with its waiting status, so the user can flip the decision later
+ * (undo lives in Settings → Activity log).
+ */
+export async function acceptStallAction(stallId: string): Promise<void> {
+  if (!stallId) throw new Error("stallId is required");
+  await recordAction("stall", stallId, "accept");
+  revalidatePath("/projects/[slug]", "page");
 }

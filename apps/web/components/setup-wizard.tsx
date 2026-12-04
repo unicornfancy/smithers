@@ -125,7 +125,7 @@ function FirstRunBanner({ status }: { status: SetupStatus }) {
   }
   if (!status.api_keys.anthropic.set) {
     lines.push(
-      "Add an ANTHROPIC_API_KEY so the AI affordances (drafts, top-3, weekly update) can run.",
+      "Add an ANTHROPIC_API_KEY so the AI affordances (drafts, weekly update) can run.",
     );
   }
 

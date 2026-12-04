@@ -359,19 +359,9 @@ Now the big moment. Switch back to the Terminal window running `pnpm dev`:
 
 Open `http://localhost:3000/today` in your browser.
 
-**You should see** a dashboard with these cards (most are empty on a fresh vault — that's correct):
-
-- **Header** says today's date.
-- **Top 3 for today** — empty until you have projects + pings; placeholder text explains.
-- **Pings to action** — populated from ContextA8C if you enabled it. First load may show a Slack/Linear OAuth popup; allow it.
-- **Recent calls** — populated from Fathom if enabled.
-- **Stalls** / **Follow-ups waiting** — empty until you have follow-ups.
+**You should see** the Today page. On a fresh vault it says "Nothing is waiting on you" — that's correct. It fills with "Needs you" entries once you have projects and an agent has run the needs-you check.
 
 **If you see** "Vault not found", you saved the vault path but didn't restart `pnpm dev`. Go back to step 8.1.
-
-![/today on a fresh vault](docs/images/08-today-fresh.png)
-
-*Most cards are empty on a fresh vault — that's correct. They populate as you add projects and start working.*
 
 ### Add your first project
 
@@ -505,9 +495,9 @@ The most common first-run errors and how to fix them.
 | What you're seeing | Likely cause | Fix |
 |---|---|---|
 | Wizard shows path as **Found** but `/today` says "Vault not found" | You saved the path but didn't restart `pnpm dev`. | Restart the server (`Ctrl+C`, then `pnpm dev`). |
-| "Not configured" on Pings to action after enabling ContextA8C | OAuth popup was blocked, or you closed it before signing in. | Reload `/today` to retrigger; allow popups for `localhost:3000`. |
+| "Not configured" on a project's activity feed after enabling ContextA8C | OAuth popup was blocked, or you closed it before signing in. | Reload the project page to retrigger; allow popups for `localhost:3000`. |
 | Hive Mind panel shows placeholder data even after enabling it | The Hive Mind MCP server wasn't built. | `cd ~/Team51-Hive-Mind/mcp/server && npm install && npm run build`, then restart `pnpm dev`. |
-| "Claude not configured" on the Top 3 card | The Anthropic API key isn't being read. | In `/setup`, verify the Anthropic row shows the green **Set** badge. If yes, restart `pnpm dev`. If no, paste the key again and re-save. |
+| "Claude not configured" on an AI drafting button | The Anthropic API key isn't being read. | In `/setup`, verify the Anthropic row shows the green **Set** badge. If yes, restart `pnpm dev`. If no, paste the key again and re-save. |
 | Linear inbox panel says "degraded" with stale cache | ContextA8C session expired. | Reload the page. If it persists, restart `pnpm dev` to re-OAuth on the next call. |
 | `Cannot find module '@modelcontextprotocol/sdk'` in browser console | Build cache out of sync. | `rm -rf apps/web/.next` then restart `pnpm dev`. |
 | `pnpm dev` fails to start with a port error | Another app (often a previous `pnpm dev`) is using port 3000. | Find it: `lsof -i :3000`. Quit that process, then restart. |
@@ -542,7 +532,7 @@ These will save you frustration once you're using Smithers regularly.
 - **Restart after config edits.** Smithers reads `config.local.yaml` and `.env.local` once at boot. Save, restart, refresh.
 - **Vault writes are atomic.** You'll never see a half-written file. But config changes need a restart.
 - **OAuth popups need to be allowed for `localhost:3000`** the first time ContextA8C / Fathom is called. Tokens cache at `~/.mcp-auth` after that.
-- **The background scheduler is opt-in.** `/settings` has cards for Daily briefing, Ping monitor, Transcription sync, Hive Mind sync, Team roster sync. Each only fires while `pnpm dev` is up; for firing when dev is down, see `scripts/launchd/com.smithers.<job>.plist.example`.
+- **The background scheduler is opt-in.** `/settings` has cards for Transcription sync, Hive Mind sync, Team roster sync, Team charter sync, Zendesk status sync. Each only fires while `pnpm dev` is up; for firing when dev is down, see `scripts/launchd/com.smithers.<job>.plist.example`.
 - **Nothing posts automatically.** Every AI draft is yours to review before sending. "Save as draft" writes to your vault; nothing leaves your machine without an explicit Send / Post.
 - **Markdown is the source of truth.** Anything Smithers shows you came from a file you can open and edit yourself. The SQLite cache at `~/.smithers/state.db` is purely for performance; deleting it just makes the next request slower.
 

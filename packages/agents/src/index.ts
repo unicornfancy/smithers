@@ -39,29 +39,6 @@ export {
 } from "./agents/compose-followup-nudge";
 
 export {
-  composeTopThree,
-  type ComposeTopThreeInput,
-  type TopThreeCandidateInput,
-  type TopThreeOutput,
-  type TopThreePick,
-} from "./agents/top-three";
-
-export {
-  composeRealisticShape,
-  type RealisticShapeInput,
-  type RealisticShapeOutput,
-} from "./agents/realistic-shape";
-
-export {
-  suggestNextStep,
-  type SuggestNextStepInput,
-  type SuggestNextStepOutput,
-  type SuggestNextStepPick,
-  type SuggestNextStepCtaTarget,
-  type SuggestNextStepZendeskThread,
-} from "./agents/suggest-next-step";
-
-export {
   draftZendeskReply,
   type DraftZendeskReplyInput,
   type DraftZendeskReplyOutput,

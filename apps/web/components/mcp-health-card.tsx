@@ -94,8 +94,8 @@ export async function McpHealthCard() {
         ) : null}
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm italic">
-            No MCP calls have been made yet this session. Visit /today or a
-            project workbench to populate the table.
+            No MCP calls have been made yet this session. Visit a project
+            workbench to populate the table.
           </p>
         ) : (
           <div className="overflow-x-auto">

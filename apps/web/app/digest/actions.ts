@@ -26,7 +26,6 @@ export async function saveWeeklyHighlightAction(input: {
       body: input.body ?? "",
     });
     revalidatePath("/digest");
-    revalidatePath("/today");
     return {
       ok: true,
       relative_path: result.relative_path,

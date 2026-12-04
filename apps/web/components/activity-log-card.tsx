@@ -44,15 +44,15 @@ export async function ActivityLogCard() {
         </CardTitle>
         <p className="text-muted-foreground text-xs">
           Every dismiss / pin / demote / accept Smithers has recorded.
-          Undoing here restores the entity on its source surface (Today,
-          project workbench, follow-ups).
+          Undoing here restores the entity on its source surface (project
+          workbench, follow-ups).
         </p>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm italic">
-            Nothing recorded yet. Take an action on Today (dismiss a
-            ping, pin a candidate, accept a stall) and it lands here.
+            Nothing recorded yet. Accept a stall on a project page and it
+            lands here.
           </p>
         ) : (
           <div className="overflow-x-auto">

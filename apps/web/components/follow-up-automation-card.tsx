@@ -16,7 +16,6 @@ interface Props {
     follow_up_force_decide_days: number;
     next_nudge_lookahead_days: number;
     default_window_days: number;
-    today_deadlines_window_days: number;
   };
 }
 
@@ -65,7 +64,7 @@ export function FollowUpAutomationCard({ initial }: Props) {
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Follow-up automation</CardTitle>
         <p className="text-muted-foreground text-xs">
-          Thresholds that drive the stalls detector on /today and the
+          Thresholds that drive the stalls detector on project pages and the
           default <code className="bg-muted rounded px-1">follow_up_by</code>{" "}
           window when converting a To-do into a Follow-up.
         </p>
@@ -112,18 +111,6 @@ export function FollowUpAutomationCard({ initial }: Props) {
             hint="Pre-filled `follow_up_by` value: today + N days."
             value={draft.default_window_days}
             onChange={(v) => update("default_window_days", v)}
-          />
-        </div>
-
-        <div>
-          <h4 className="text-foreground mb-2 text-xs font-semibold uppercase tracking-wide">
-            /today Deadlines card
-          </h4>
-          <Field
-            label="Deadline lookahead (days)"
-            hint="Linear projects with a `targetDate` within this window surface on /today. Overdue projects always surface regardless."
-            value={draft.today_deadlines_window_days}
-            onChange={(v) => update("today_deadlines_window_days", v)}
           />
         </div>
 
