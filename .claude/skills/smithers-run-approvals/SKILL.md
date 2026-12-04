@@ -23,7 +23,7 @@ Work through them one at a time.
 
 - Before writing, re-read the target. If it has changed since the proposal was prepared (someone already set the date, posted an update, closed the issue), do not write. Clear the entry if it is settled, or prepare a fresh proposal.
 - Writes that are allowed after an approval: Linear target dates, project updates, assignees, labels and issue status, through the Linear connector.
-- After the write, read the target back to confirm it took, then `smithers needs clear <slug> <id> --note "<what you did, with the date>"`.
+- After the write, read the target back to confirm it took, then `smithers needs clear <slug> <id> --note "<what you did, with the date>" --url <link to the thing you changed>`. The link shows next to the entry under "Done for you" on the Today page, so use the most specific one: the posted update, the issue, not the project home.
 
 **`approved`, mode `draft` or `you`.** These are hers to send or decide; an approval here means the draft or the plan is fine. Do nothing outward. Leave a reply-owed entry open until the thread shows her reply; clear an `item` with a note.
 

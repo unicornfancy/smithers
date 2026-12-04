@@ -78,7 +78,13 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
   const id = body ? stringField(body, "id") : undefined;
   if (!body || !id) return agentError(400, "bad-input", "id is required");
   try {
-    const cleared = await clearNeedsYou(slug, id, "agent", stringField(body, "note"));
+    const cleared = await clearNeedsYou(
+      slug,
+      id,
+      "agent",
+      stringField(body, "note"),
+      stringField(body, "url"),
+    );
     revalidatePath("/projects");
     revalidatePath("/today");
     return NextResponse.json({ ok: true, data: { cleared } });

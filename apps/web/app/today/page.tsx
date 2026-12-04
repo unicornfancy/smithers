@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 
 import { AppHeader } from "@/components/app-header";
 import { NeedsYouList, type NeedsYouItem } from "@/components/needs-you-list";
@@ -121,7 +122,22 @@ export default async function TodayPage() {
                       {e.projectName}
                     </Link>
                     <span className="text-muted-foreground"> · {e.text}</span>
-                    {e.cleared_note ? <p className="mt-0.5">{e.cleared_note}</p> : null}
+                    {e.cleared_note || e.cleared_url || e.url ? (
+                      <p className="mt-0.5">
+                        {e.cleared_note}{" "}
+                        {(e.cleared_url ?? e.url) ? (
+                          <a
+                            href={e.cleared_url ?? e.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary inline-flex items-center gap-1 hover:underline"
+                          >
+                            {e.cleared_url ? "Check it" : (e.source ?? "Open")}
+                            <ExternalLink className="size-3" />
+                          </a>
+                        ) : null}
+                      </p>
+                    ) : null}
                   </li>
                 ))}
               </ul>

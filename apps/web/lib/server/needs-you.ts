@@ -39,6 +39,8 @@ export interface NeedsYouEntry {
   /** "agent" when a check found it resolved, "hand" when cleared from the page. */
   cleared_by?: "agent" | "hand";
   cleared_note?: string;
+  /** Where to check what was done when an agent cleared it, e.g. the posted update. */
+  cleared_url?: string;
   /** What the agent would do about it, prepared for the Today page. */
   proposal?: NeedsYouProposal;
   /** Katie's answer to the current proposal. Only the Today page writes this. */
@@ -196,6 +198,7 @@ export async function clearNeedsYou(
   idOrKind: string,
   by: "agent" | "hand",
   note?: string,
+  url?: string,
 ): Promise<NeedsYouEntry[]> {
   const entries = await readEntries(slug);
   const now = new Date().toISOString();
@@ -206,6 +209,7 @@ export async function clearNeedsYou(
       e.cleared_at = now;
       e.cleared_by = by;
       if (note) e.cleared_note = note;
+      if (url) e.cleared_url = url;
       cleared.push(e);
     }
   }

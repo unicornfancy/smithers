@@ -50,6 +50,7 @@ smithers needs propose <slug> <id|reply-owed> --mode approve \
 Rules for proposals:
 
 - Write the summary as the action, verb first, one sentence.
+- Anything you would post (a project update, a comment) links its sources inline: the Zendesk thread behind "we followed up with the partner", the pull requests or issues it names, the staging site. A reader of the update should be able to open the evidence without asking.
 - An `approve` proposal must be complete enough to carry out without another question. If it depends on something you do not know (a date, a name), make it a `you` proposal that asks for that.
 - Do not re-propose an entry she skipped unless something changed since. Re-proposing with different text discards her earlier answer, so leave an unchanged proposal alone.
 - Things you can settle without touching anything outside her vault, do now and clear the entry with a note saying what you did: re-reading a source, refreshing a stale summary, checking whether old open items shipped. Those appear on Today under "Done for you".

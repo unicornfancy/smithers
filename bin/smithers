@@ -31,7 +31,7 @@ const USAGE = `smithers <command>
   summary list <slug>
   needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
   needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
-  needs clear <slug> <id|reply-owed> [--note <why>]
+  needs clear <slug> <id|reply-owed> [--note <why>] [--url <where to check what was done>]
   needs propose <slug> <id|reply-owed> --mode approve|draft|you --summary <text> [--detail-file <markdown>]
                                        What you would do about it, for Katie to answer on the Today page
   needs approvals                      Entries Katie approved or asked to change, waiting to be carried out
@@ -300,7 +300,7 @@ async function main() {
       );
     }
     if (sub === "clear" && slug && rest[0]) {
-      return out(await api("DELETE", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], note: flags.note }));
+      return out(await api("DELETE", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], note: flags.note, url: flags.url }));
     }
     fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] | needs approvals");
   }
