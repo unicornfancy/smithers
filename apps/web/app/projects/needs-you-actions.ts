@@ -2,13 +2,34 @@
 
 import { revalidatePath } from "next/cache";
 
-import { clearNeedsYou } from "@/lib/server/needs-you";
+import { clearNeedsYou, decideNeedsYou } from "@/lib/server/needs-you";
 
-/** Clear one entry from the projects home, e.g. after answering on a call. */
+function refresh(slug: string): void {
+  revalidatePath("/today");
+  revalidatePath("/projects");
+  revalidatePath(`/projects/${slug}`);
+}
+
+/** Clear one entry by hand, e.g. after answering on a call. */
 export async function clearNeedsYouByHand(formData: FormData): Promise<void> {
   const slug = formData.get("slug");
   const id = formData.get("id");
   if (typeof slug !== "string" || typeof id !== "string" || !slug || !id) return;
   await clearNeedsYou(slug, id, "hand");
-  revalidatePath("/projects");
+  refresh(slug);
+}
+
+/**
+ * Record Katie's answer to an agent's proposal. This is the only place an
+ * approval is written; agents read it and act, they cannot set it.
+ */
+export async function answerNeedsYouProposal(formData: FormData): Promise<void> {
+  const slug = formData.get("slug");
+  const id = formData.get("id");
+  const answer = formData.get("answer");
+  const note = formData.get("note");
+  if (typeof slug !== "string" || typeof id !== "string" || !slug || !id) return;
+  if (answer !== "approved" && answer !== "changes" && answer !== "skipped" && answer !== "undo") return;
+  await decideNeedsYou(slug, id, answer, typeof note === "string" ? note : undefined);
+  refresh(slug);
 }

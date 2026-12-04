@@ -136,7 +136,7 @@ export function WeeklyHighlightCard({
         <p className="text-muted-foreground text-xs">
           One thing worth remembering from this week. Free-form — bullets,
           sentences, whatever. Saves to{" "}
-          <code className="bg-muted rounded px-1 font-mono text-[11px]">
+          <code className="bg-muted rounded px-1 font-mono text-xs">
             {relativePath ?? `Personal Digest/${isoWeek}.md`}
           </code>
           . Personal, partner-NDA-safe — never synced to Hive Mind.
@@ -150,7 +150,7 @@ export function WeeklyHighlightCard({
           disabled={saving}
           placeholder={`- (One thing worth remembering from Week ${weekNumber})\n- (Or several things, as bullets)`}
           className={cn(
-            "border-input bg-background focus-visible:ring-ring",
+            "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
             "w-full resize-y rounded-md border p-3 font-mono text-sm leading-relaxed",
             "focus-visible:outline-none focus-visible:ring-1",
           )}
@@ -193,7 +193,7 @@ export function WeeklyHighlightCard({
 
         {history.length > 0 ? (
           <details className="group/history border-t pt-3">
-            <summary className="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide">
+            <summary className="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium uppercase tracking-wide">
               <ChevronRight className="size-3 transition-transform group-open/history:rotate-90" />
               History · {history.length}
             </summary>
@@ -203,13 +203,13 @@ export function WeeklyHighlightCard({
                   key={h.iso_week}
                   className="text-muted-foreground flex items-center gap-2"
                 >
-                  <span className="font-mono text-[11px] tabular-nums">
+                  <span className="font-mono text-xs tabular-nums">
                     Week {h.week} · {h.iso_week}
                   </span>
-                  <span className="text-muted-foreground/70 text-[11px]">
+                  <span className="text-muted-foreground/70 text-xs">
                     {h.modified_at ? h.modified_at.slice(0, 10) : ""}
                   </span>
-                  <code className="text-muted-foreground/70 ml-auto truncate text-[10px]">
+                  <code className="text-muted-foreground/70 ml-auto truncate text-xs">
                     {h.relative_path}
                   </code>
                 </li>
@@ -242,7 +242,7 @@ function SuggestionPanel({
   }
   if (state.kind === "not-configured") {
     return (
-      <p className="text-amber-700 dark:text-amber-300 text-xs">
+      <p className="text-warning text-xs">
         Suggestions need <code className="font-mono">ANTHROPIC_API_KEY</code>{" "}
         — set it via{" "}
         <a className="underline" href="/setup">
@@ -305,7 +305,7 @@ function SuggestionPanel({
                 variant="ghost"
                 size="sm"
                 onClick={() => onApply(pick)}
-                className="h-7 shrink-0 gap-1 px-2 text-[11px]"
+                className="h-7 shrink-0 gap-1 px-2 text-xs"
               >
                 <Plus className="size-3" />
                 Add
@@ -330,7 +330,7 @@ const CATEGORY_LABEL: Record<HighlightCategory, string> = {
 
 function CategoryBadge({ category }: { category: HighlightCategory }) {
   return (
-    <span className="bg-background text-muted-foreground border-input mt-0.5 shrink-0 rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+    <span className="bg-background text-muted-foreground border-input mt-0.5 shrink-0 rounded border px-1.5 py-0.5 text-xs uppercase tracking-wide">
       {CATEGORY_LABEL[category]}
     </span>
   );

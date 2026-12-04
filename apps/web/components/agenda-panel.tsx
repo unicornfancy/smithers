@@ -292,7 +292,7 @@ function Group({
 }) {
   return (
     <div className="space-y-1">
-      <div className="text-muted-foreground flex items-baseline gap-1.5 text-[11px] font-medium uppercase tracking-wide">
+      <div className="text-muted-foreground flex items-baseline gap-1.5 text-xs font-medium uppercase tracking-wide">
         <span>{label}</span>
         {hint ? (
           <span className="text-muted-foreground/70 font-normal normal-case">
@@ -387,7 +387,7 @@ function EmptyState({ partnerSlug }: { partnerSlug: string | undefined }) {
           <>
             {" "}
             For this project, the value would be{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono text-[11px]">
+            <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
               partner: {partnerSlug}
             </code>
             .

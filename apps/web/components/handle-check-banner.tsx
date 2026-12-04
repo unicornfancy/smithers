@@ -97,7 +97,7 @@ export function HandleCheckBanner({
     HANDLE_REGEX.lastIndex = 0;
     if (!HANDLE_REGEX.test(text)) return null;
     return (
-      <p className="text-muted-foreground/80 text-[11px] italic">
+      <p className="text-muted-foreground/80 text-xs italic">
         Handle check skipped — team roster unavailable (ContextA8C may need
         re-auth). @-mentions weren&apos;t verified.
       </p>
@@ -111,7 +111,7 @@ export function HandleCheckBanner({
     <div
       className={cn(
         "rounded-md border bg-card text-card-foreground p-3 text-xs space-y-2",
-        suggestions.length > 0 ? "border-amber-500/40" : "border-input",
+        suggestions.length > 0 ? "border-warning/40" : "border-input",
       )}
     >
       <div className="flex items-center gap-1.5 text-foreground font-medium">
@@ -141,7 +141,7 @@ export function HandleCheckBanner({
           </summary>
           <ul className="mt-1 ml-4 list-disc">
             {unknowns.map((u) => (
-              <li key={u.typed} className="text-[11px]">
+              <li key={u.typed} className="text-xs">
                 <code className="bg-muted rounded px-1">@{u.typed}</code> — no
                 match in Team 51 roster (could be a partner contact or a typo)
               </li>
@@ -168,7 +168,7 @@ function SuggestionItem({
         <span className="min-w-0">
           <code className="bg-muted rounded px-1">@{row.typed}</code>{" "}
           <span className="text-muted-foreground">→</span>{" "}
-          <code className="bg-emerald-500/10 text-emerald-700 rounded px-1 dark:text-emerald-400">
+          <code className="bg-success/10 text-success rounded px-1 ">
             @{row.suggested.wp_username}
           </code>{" "}
           <span className="text-muted-foreground">({row.suggested.name})</span>
@@ -178,7 +178,7 @@ function SuggestionItem({
           size="sm"
           variant="outline"
           onClick={() => onApply(row.typed, row.suggested!)}
-          className="h-6 shrink-0 text-[11px]"
+          className="h-6 shrink-0 text-xs"
         >
           Apply
         </Button>
@@ -187,7 +187,7 @@ function SuggestionItem({
   }
   return (
     <li className="flex items-start gap-2">
-      <AlertCircle className="text-amber-600 mt-0.5 size-3 shrink-0" />
+      <AlertCircle className="text-warning mt-0.5 size-3 shrink-0" />
       <span>
         <code className="bg-muted rounded px-1">@{row.typed}</code> matches
         multiple people:{" "}

@@ -30,7 +30,7 @@ export function ProjectHandoffSection({ projectSlug, preparedBy }: Props) {
           Generate a handoff report when this project is moving to another
           TAM. Pulls together project + partner context, Linear metadata,
           plus your locally-tracked work and critical context. Saves to{" "}
-          <code className="bg-muted rounded px-1 font-mono text-[11px]">
+          <code className="bg-muted rounded px-1 font-mono text-xs">
             handoff-YYYY-MM-DD.md
           </code>{" "}
           in the project&apos;s Hive Mind folder.

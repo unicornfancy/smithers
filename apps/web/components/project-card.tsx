@@ -49,7 +49,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group bg-card hover:bg-accent/30 flex flex-col gap-3 rounded-xl border p-5 shadow-sm transition-colors"
+      className="group bg-card hover:bg-accent/30 flex flex-col gap-3 rounded-lg border p-5 transition-colors"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
@@ -66,10 +66,10 @@ export function ProjectCard({ project }: { project: Project }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <Badge variant="outline" className="text-[10px] uppercase">
+          <Badge variant="outline" className="text-xs uppercase">
             {KIND_LABEL[project.kind]}
           </Badge>
-          <Badge variant={STATUS_TONE[project.status]} className="text-[10px]">
+          <Badge variant={STATUS_TONE[project.status]} className="text-xs">
             {project.status === "at-risk" ? (
               <CircleAlert className="size-3" />
             ) : (
@@ -92,7 +92,7 @@ export function ProjectCard({ project }: { project: Project }) {
             <span
               key={q.label}
               className={cn(
-                "bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium",
+                "bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium",
               )}
             >
               <ExternalLink className="size-3" />
@@ -102,7 +102,7 @@ export function ProjectCard({ project }: { project: Project }) {
         </div>
       ) : null}
 
-      <div className="text-muted-foreground/70 mt-auto flex items-center justify-between gap-3 text-[11px]">
+      <div className="text-muted-foreground/70 mt-auto flex items-center justify-between gap-3 text-xs">
         <span>updated {formatDate(project.modified_at)}</span>
         {project.partner ? <span>{project.partner}</span> : null}
       </div>

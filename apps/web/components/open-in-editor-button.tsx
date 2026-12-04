@@ -52,7 +52,7 @@ export function OpenInEditorButton({
       className={cn(
         variant === "inline"
           ? "text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-          : "border-input bg-background hover:bg-accent inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+          : "border-transparent bg-muted focus-visible:bg-card hover:bg-accent inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
         className,
       )}
     >

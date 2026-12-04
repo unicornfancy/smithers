@@ -54,7 +54,7 @@ export function MakePrimaryButton({
       disabled={pending}
       onClick={handleClick}
       title="Make this the primary thread"
-      className="h-6 shrink-0 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+      className="h-6 shrink-0 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
     >
       {pending ? (
         <Loader2 className="size-3 animate-spin" />

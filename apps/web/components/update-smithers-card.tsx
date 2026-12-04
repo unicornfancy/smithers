@@ -108,11 +108,11 @@ export function UpdateSmithersCard() {
         {head ? (
           <p className="text-muted-foreground text-xs">
             Current:{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono text-[11px]">
+            <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
               {head}
             </code>
             {branch && branch !== "main" ? (
-              <span className="text-amber-700 dark:text-amber-300 ml-2">
+              <span className="text-warning ml-2">
                 · on branch {branch}
               </span>
             ) : null}
@@ -140,14 +140,14 @@ export function UpdateSmithersCard() {
         </Button>
 
         {lastResult?.ok && lastResult.changed ? (
-          <div className="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-900/50 flex items-start gap-2 rounded-md border p-3 text-xs">
+          <div className="bg-success-soft text-success border-success/30 flex items-start gap-2 rounded-md border p-3 text-xs">
             <CheckCircle2 className="size-3.5 shrink-0" />
             <div className="space-y-1">
               <p className="font-medium">
                 Pulled {lastResult.new_commits ?? "new"} commits.
               </p>
               {lastResult.latest ? (
-                <p className="font-mono text-[11px]">{lastResult.latest}</p>
+                <p className="font-mono text-xs">{lastResult.latest}</p>
               ) : null}
               {lastResult.deps_changed ? (
                 <p>

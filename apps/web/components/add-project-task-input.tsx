@@ -68,7 +68,7 @@ export function AddProjectTaskInput({ projectSlug }: Props) {
         placeholder="Add a task… (Shift+Enter for a subtask)"
         aria-label="Add a task"
         className={cn(
-          "border-input bg-background focus-visible:ring-ring",
+          "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
           "min-h-8 flex-1 resize-y rounded-md border px-3 py-1.5 text-sm leading-5",
           "focus-visible:outline-none focus-visible:ring-1",
           "disabled:opacity-60",

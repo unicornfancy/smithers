@@ -811,11 +811,11 @@ export function AskSmithersPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-scrim pt-[12vh] backdrop-blur-sm"
       onClick={() => setOpen(false)}
     >
       <div
-        className="bg-background w-full max-w-xl overflow-hidden rounded-lg border shadow-2xl"
+        className="bg-background w-full max-w-xl overflow-hidden rounded-lg border shadow-float"
         onClick={(e) => e.stopPropagation()}
       >
         {renderStep()}
@@ -864,7 +864,7 @@ export function AskSmithersPalette() {
           />
           <KeyboardHint label="Esc" />
         </div>
-        <div className="text-muted-foreground border-b bg-muted/20 px-3 py-1.5 text-[11px] leading-snug">
+        <div className="text-muted-foreground border-b bg-muted/20 px-3 py-1.5 text-xs leading-snug">
           Pick a project to add tasks, follow-ups, set status, attach Zendesk
           tickets, and more. Pick a follow-up to resolve or snooze it.
         </div>
@@ -1083,7 +1083,7 @@ export function AskSmithersPalette() {
             />
           ))}
           {navOnly ? (
-            <p className="text-muted-foreground border-t px-3 py-2 text-[11px] italic leading-snug">
+            <p className="text-muted-foreground border-t px-3 py-2 text-xs italic leading-snug">
               {hintForNavOnly(entry.kind)}
             </p>
           ) : null}
@@ -1148,7 +1148,7 @@ export function AskSmithersPalette() {
               value={followUpBy}
               onChange={(e) => setFollowUpBy(e.target.value)}
               disabled={submitting}
-              className="border-input bg-background rounded border px-2 py-1 text-xs"
+              className="border-transparent bg-muted focus-visible:bg-card rounded border px-2 py-1 text-xs"
             />
           </label>
         </div>
@@ -1245,7 +1245,7 @@ export function AskSmithersPalette() {
             disabled={submitting}
             placeholder="Ticket id or URL (e.g. 11134851)"
             className={cn(
-              "border-input bg-background focus-visible:ring-ring",
+              "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
               "w-full rounded-md border p-2 text-sm",
               "focus-visible:outline-none focus-visible:ring-1",
             )}
@@ -1393,7 +1393,7 @@ function defaultFollowUpDate(): string {
 }
 
 const textareaClass = cn(
-  "border-input bg-background focus-visible:ring-ring",
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
   "w-full resize-none rounded-md border p-2 text-sm",
   "focus-visible:outline-none focus-visible:ring-1",
 );
@@ -1469,7 +1469,7 @@ function AiOptionRow({
           Free-form query → propose an action → confirm
         </div>
       </div>
-      <span className="text-muted-foreground bg-muted shrink-0 rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+      <span className="text-muted-foreground bg-muted shrink-0 rounded px-1.5 py-0.5 text-xs uppercase tracking-wide">
         AI
       </span>
     </button>
@@ -1568,7 +1568,7 @@ function PaletteFooter({
   hints: Array<{ keys: string; label: string }>;
 }) {
   return (
-    <div className="text-muted-foreground flex items-center gap-3 border-t bg-muted/30 px-3 py-1.5 text-[10px]">
+    <div className="text-muted-foreground flex items-center gap-3 border-t bg-muted/30 px-3 py-1.5 text-xs">
       {hints.map((h) => (
         <span key={h.keys} className="flex items-center gap-1">
           <KeyboardHint label={h.keys} />
@@ -1581,7 +1581,7 @@ function PaletteFooter({
 
 function KeyboardHint({ label }: { label: string }) {
   return (
-    <kbd className="bg-muted text-muted-foreground rounded px-1 py-0.5 font-mono text-[10px]">
+    <kbd className="bg-muted text-muted-foreground rounded px-1 py-0.5 font-mono text-xs">
       {label}
     </kbd>
   );
@@ -1590,7 +1590,7 @@ function KeyboardHint({ label }: { label: string }) {
 function KindBadge({ kind }: { kind: PaletteEntryKind }) {
   const label = KIND_LABEL[kind];
   return (
-    <span className="text-muted-foreground bg-muted shrink-0 rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+    <span className="text-muted-foreground bg-muted shrink-0 rounded px-1.5 py-0.5 text-xs uppercase tracking-wide">
       {label}
     </span>
   );

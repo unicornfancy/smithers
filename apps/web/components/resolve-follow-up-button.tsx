@@ -58,7 +58,7 @@ export function ResolveFollowUpButton({
       aria-label={`Mark resolved: ${truncate(label, 60)}`}
       className={cn(
         "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded",
-        "text-muted-foreground hover:text-emerald-600 hover:bg-emerald-500/10",
+        "text-muted-foreground hover:text-success hover:bg-success/10",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "transition-opacity",
         alwaysVisible

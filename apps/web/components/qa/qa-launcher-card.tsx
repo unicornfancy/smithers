@@ -180,7 +180,7 @@ export function QaLauncherCard({
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://example.staging.wpcomstaging.com"
             className={cn(
-              "border-input bg-background focus-visible:ring-ring",
+              "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
               "w-full rounded-md border px-3 py-2 font-mono text-sm",
               "focus-visible:outline-none focus-visible:ring-1",
             )}
@@ -332,12 +332,12 @@ function PendingRunRow({
       className={cn(
         "flex items-center gap-3 rounded-md border p-3",
         tone === "active"
-          ? "bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/50"
+          ? "bg-warning-soft border-warning/30"
           : "bg-muted/30",
       )}
     >
       {tone === "active" ? (
-        <Loader2 className="text-amber-700 dark:text-amber-300 size-4 shrink-0 animate-spin" />
+        <Loader2 className="text-warning size-4 shrink-0 animate-spin" />
       ) : (
         <Clock className="text-muted-foreground size-4 shrink-0" />
       )}
@@ -392,8 +392,8 @@ function UrlPreset({
 
 function ComingSoonTip() {
   return (
-    <div className="flex items-start gap-2.5 rounded-md border border-sky-200 bg-sky-50 p-3 text-xs dark:border-sky-900/50 dark:bg-sky-950/20">
-      <Info className="size-4 shrink-0 text-sky-700 dark:text-sky-300" />
+    <div className="flex items-start gap-2.5 rounded-md border border-primary/30 bg-secondary p-3 text-xs ">
+      <Info className="size-4 shrink-0 text-primary " />
       <div className="min-w-0 space-y-1.5">
         <p className="font-medium text-foreground">
           Site gated? (Coming Soon, password, private)
@@ -410,7 +410,7 @@ function ComingSoonTip() {
         <p className="text-muted-foreground">
           Skip the round-trip by launching with the Share Link URL directly.
           Find it under{" "}
-          <span className="font-mono text-[11px]">
+          <span className="font-mono text-xs">
             Settings → General → Privacy → Share preview
           </span>
           .
@@ -422,8 +422,8 @@ function ComingSoonTip() {
 
 function NotReadyBanner({ reason }: { reason: string | null }) {
   return (
-    <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/20">
-      <AlertTriangle className="size-4 shrink-0 text-amber-700 dark:text-amber-300" />
+    <div className="flex items-start gap-3 rounded-md border border-warning/30 bg-warning-soft p-3 ">
+      <AlertTriangle className="size-4 shrink-0 text-warning " />
       <div className="min-w-0 space-y-1 text-xs">
         <p className="font-medium">Kosh launcher not ready.</p>
         <p className="text-muted-foreground">

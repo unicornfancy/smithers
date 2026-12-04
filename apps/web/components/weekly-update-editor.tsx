@@ -262,7 +262,7 @@ export function WeeklyUpdateEditor({
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-2 border-t pt-2">
-            <span className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+            <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
               Weekly thread
             </span>
             <input
@@ -327,7 +327,7 @@ export function WeeklyUpdateEditor({
             <DetectionHint result={teamPost} />
           ) : null}
           {originalBody && originalBody.trim() !== body.trim() ? (
-            <p className="text-muted-foreground/80 mt-1 text-[11px] italic">
+            <p className="text-muted-foreground/80 mt-1 text-xs italic">
               Your edits will feed into{" "}
               <code className="bg-muted rounded px-1 py-0.5 font-mono not-italic">
                 my-voice/WEEKLY_UPDATE_STYLE.md
@@ -398,7 +398,7 @@ function DetectionHint({ result }: { result: TeamWeeklyPostResult }) {
     message = `Searched ${result.siteHost ?? "the team P2"}${terms ? ` for ${terms}` : ""} — no matching post. Check the site and title_patterns under p2 in config.local.yaml, or paste the thread URL manually.`;
   }
   return (
-    <p className="text-muted-foreground/80 mt-1 text-[11px] italic">
+    <p className="text-muted-foreground/80 mt-1 text-xs italic">
       {message}
     </p>
   );
@@ -460,7 +460,7 @@ function FactsPanel({ facts }: { facts: WeeklyFacts | null }) {
           facts.projects.map((p) => (
             <div key={p.slug} className="space-y-1">
               <p className="text-foreground text-xs font-medium">{p.name}</p>
-              <ul className="text-muted-foreground space-y-0.5 text-[11px]">
+              <ul className="text-muted-foreground space-y-0.5 text-xs">
                 {p.events.length > 0 ? (
                   <li>
                     {p.events.length} activity event

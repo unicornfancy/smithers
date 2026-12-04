@@ -223,7 +223,7 @@ function RulesView({
               {c.context ? (
                 <p className="text-muted-foreground text-xs">{c.context}</p>
               ) : null}
-              <p className="text-muted-foreground text-[11px] italic">
+              <p className="text-muted-foreground text-xs italic">
                 {pinned ? "📌 pinned" : `${sourceLabel(c.source)} · score ${c.score.toFixed(1)}`}
                 {pinned ? ` · ${sourceLabel(c.source)}` : null}
               </p>
@@ -273,14 +273,14 @@ function LlmView({
                   {pick.why}
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="bg-foreground text-background inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium">
+                  <span className="bg-foreground text-background inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium">
                     <ArrowRight className="size-3" />
                     {pick.next_action}
                   </span>
                   {candidate ? (
                     <CandidateLink
                       candidate={candidate}
-                      className="text-muted-foreground hover:text-foreground text-[11px] underline-offset-2 hover:underline"
+                      className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
                       label={
                         candidate.project_name
                           ? `${candidate.project_name} · ${sourceLabel(candidate.source)}`

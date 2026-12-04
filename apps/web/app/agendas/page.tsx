@@ -62,16 +62,16 @@ export default async function AgendasPage() {
                           {agenda?.title ?? ref.filename.replace(/\.md$/i, "")}
                         </span>
                         {agenda?.partner ? (
-                          <code className="bg-muted text-muted-foreground ml-auto rounded px-1.5 py-0.5 font-mono text-[10px]">
+                          <code className="bg-muted text-muted-foreground ml-auto rounded px-1.5 py-0.5 font-mono text-xs">
                             {agenda.partner}
                           </code>
                         ) : (
-                          <span className="text-muted-foreground/70 ml-auto text-[10px] italic">
+                          <span className="text-muted-foreground/70 ml-auto text-xs italic">
                             not linked
                           </span>
                         )}
                       </div>
-                      <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5 pl-6 text-[11px]">
+                      <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5 pl-6 text-xs">
                         <span>{openCount} open</span>
                         {checkedCount > 0 ? (
                           <span>{checkedCount} checked</span>
@@ -84,7 +84,7 @@ export default async function AgendasPage() {
                         ) : null}
                       </div>
                       {groupCounts.length > 0 ? (
-                        <ul className="text-muted-foreground/90 flex flex-wrap gap-1.5 pl-6 text-[11px]">
+                        <ul className="text-muted-foreground/90 flex flex-wrap gap-1.5 pl-6 text-xs">
                           {groupCounts.map(({ group, count }) => (
                             <li
                               key={group ?? "__general__"}

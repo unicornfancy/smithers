@@ -107,7 +107,7 @@ export function LinkExistingBriefButton({
                 disabled={pending}
                 required
                 className={cn(
-                  "border-input bg-background focus-visible:ring-ring",
+                  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                   "w-full rounded-md border px-3 py-2 text-sm",
                   "focus-visible:outline-none focus-visible:ring-1",
                 )}
@@ -125,14 +125,14 @@ export function LinkExistingBriefButton({
                 disabled={pending}
                 rows={2}
                 className={cn(
-                  "border-input bg-background focus-visible:ring-ring",
+                  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                   "w-full rounded-md border px-3 py-2 text-sm",
                   "focus-visible:outline-none focus-visible:ring-1",
                 )}
               />
             </div>
             {hasExistingBrief ? (
-              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-200">
+              <p className="rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning ">
                 A brief already exists for this project. Linking will overwrite{" "}
                 <code>brief.md</code> with the link to the Google Doc.
               </p>

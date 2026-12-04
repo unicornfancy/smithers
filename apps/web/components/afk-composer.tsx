@@ -18,7 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 w-full rounded-lg border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 interface Props {
   projectCount: number;
@@ -213,7 +213,7 @@ export function AfkComposer({ projectCount, projectNames, authorName }: Props) {
                 {projectNames.map((n) => (
                   <span
                     key={n}
-                    className="bg-muted rounded px-2 py-0.5 font-mono text-[11px]"
+                    className="bg-muted rounded px-2 py-0.5 font-mono text-xs"
                   >
                     {n}
                   </span>

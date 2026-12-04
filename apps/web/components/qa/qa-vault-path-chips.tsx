@@ -113,7 +113,7 @@ function PathChip({
         {shortenPath(path)}
       </span>
       {copied ? (
-        <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+        <Check className="size-3 text-success " />
       ) : (
         <Copy className="text-muted-foreground size-3" />
       )}

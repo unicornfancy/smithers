@@ -68,7 +68,7 @@ export function RecentCallsCard({ rows, unmatchedCount }: Props) {
                 ) : (
                   <Badge
                     variant="outline"
-                    className="ml-1 px-1.5 py-0 font-normal text-amber-600 dark:text-amber-400"
+                    className="ml-1 px-1.5 py-0 font-normal text-warning"
                   >
                     unmatched
                   </Badge>

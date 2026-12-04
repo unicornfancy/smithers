@@ -42,10 +42,10 @@ export function MovingFastStrip({ entries, windowDays = 7 }: Props) {
             <Link
               key={e.slug}
               href={`/projects/${e.slug}`}
-              className="border-input bg-background hover:bg-muted/50 flex shrink-0 flex-col gap-0.5 rounded-md border px-3 py-2 text-sm transition-colors"
+              className="border-transparent bg-muted focus-visible:bg-card hover:bg-muted/50 flex shrink-0 flex-col gap-0.5 rounded-lg border px-3 py-2 text-sm transition-colors"
             >
               <span className="max-w-[160px] truncate font-medium">{e.name}</span>
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 {e.count} event{e.count === 1 ? "" : "s"}
               </span>
             </Link>

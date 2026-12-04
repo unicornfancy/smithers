@@ -44,14 +44,14 @@ export function ProjectSitrepSection({
                 href={p2Url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sky-600 underline-offset-2 hover:underline dark:text-sky-400"
+                className="text-primary underline-offset-2 hover:underline"
               >
                 view post
               </a>
               ).
             </>
           ) : (
-            <>— set <code className="bg-muted rounded px-1 font-mono text-[11px]">p2_url</code> in
+            <>— set <code className="bg-muted rounded px-1 font-mono text-xs">p2_url</code> in
             project frontmatter to surface a target link.</>
           )}
         </p>

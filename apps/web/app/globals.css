@@ -36,88 +36,141 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-pressed: var(--secondary-pressed);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-pressed: var(--destructive-pressed);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-scrim: var(--scrim);
+  --shadow-float: var(--shadow-float-value);
+  /* radius-sm (badges), radius-inner, radius-md (cards, inputs), radius-lg (dialogs) */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --color-clay: var(--clay);
+  --color-on-clay: var(--on-clay);
+  --font-sans: var(--font-instrument-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
+  --radius: 0.75rem;
+  /* Katie personal design system: Light. Names on the right are the system's tokens. */
+  --background: #F6F1EF; /* surface */
+  --foreground: #2B2226; /* ink */
+  --card: #FFFFFF; /* surface-raised */
+  --card-foreground: #2B2226;
+  --popover: #FFFFFF;
+  --popover-foreground: #2B2226;
+  --primary: #7A4A5C; /* brand */
+  --primary-foreground: #FFFFFF; /* on-brand */
+  --secondary: #EADDE0; /* brand-soft */
+  --secondary-foreground: #7A4A5C;
+  --muted: #EDE4E5; /* field */
+  --muted-foreground: #6E6066; /* ink-muted */
+  --accent: #EADDE0; /* hover and selected tint: brand-soft, not the clay */
+  --accent-foreground: #2B2226;
+  --clay: #C98A6B; /* the system's accent: fills only */
+  --on-clay: #2B2226;
+  --destructive: #B42318; /* danger */
+  --destructive-foreground: #FFFFFF;
+  --primary-hover: #6B4051; /* brand-hover */
+  --primary-pressed: #5C3646; /* brand-pressed */
+  --secondary-hover: #E0CFD3; /* brand-soft-hover */
+  --secondary-pressed: #D6C2C7; /* brand-soft-pressed */
+  --destructive-soft: #F6DFDB; /* danger-soft */
+  --destructive-hover: #9E1F15;
+  --destructive-pressed: #8A1B12;
+  --success: #3F6B4F;
+  --success-soft: #E1EAE0;
+  --warning: #8A5A12;
+  --warning-soft: #F3E6CF;
+  --scrim: rgba(43, 34, 38, 0.32);
+  --shadow-float-value: 0 12px 32px rgba(43, 34, 38, 0.16), 0 2px 6px rgba(43, 34, 38, 0.08);
+  --border: #E4DADA; /* line */
+  --input: #E4DADA;
+  --ring: #7A4A5C;
+  --chart-1: #7A4A5C;
+  --chart-2: #C98A6B;
+  --chart-3: #4F6D7A;
+  --chart-4: #B9A04C;
+  --chart-5: #A9929B;
+  --sidebar: #F6F1EF;
+  --sidebar-foreground: #2B2226;
+  --sidebar-primary: #7A4A5C;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EADDE0;
+  --sidebar-accent-foreground: #2B2226;
+  --sidebar-border: #E4DADA;
+  --sidebar-ring: #7A4A5C;
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.92 0.004 286.32);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.552 0.016 285.938);
+  /* Katie personal design system: Aubergine (dark). */
+  --background: #1E1A1F;
+  --foreground: #EFE8EC;
+  --card: #2A242C;
+  --card-foreground: #EFE8EC;
+  --popover: #2A242C;
+  --popover-foreground: #EFE8EC;
+  --primary: #D9A8B8;
+  --primary-foreground: #2B2226;
+  --secondary: #3A2A33;
+  --secondary-foreground: #D9A8B8;
+  --muted: #2E2730;
+  --muted-foreground: #ADA2AA;
+  --accent: #3A2A33;
+  --accent-foreground: #EFE8EC;
+  --clay: #D9A386;
+  --on-clay: #2B2226;
+  --destructive: #F08A7E;
+  --destructive-foreground: #2B2226;
+  --primary-hover: #E4BCC9;
+  --primary-pressed: #EDCFD9;
+  --secondary-hover: #46333E;
+  --secondary-pressed: #523C48;
+  --destructive-soft: #3D2523;
+  --destructive-hover: #F39D93;
+  --destructive-pressed: #F6B0A8;
+  --success: #9CC9A6;
+  --success-soft: #26332A;
+  --warning: #E0B56A;
+  --warning-soft: #3A2E1C;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow-float-value: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --border: #3A3139;
+  --input: #3A3139;
+  --ring: #D9A8B8;
+  --chart-1: #D9A8B8;
+  --chart-2: #D9A386;
+  --chart-3: #8FB3C2;
+  --chart-4: #D6C278;
+  --chart-5: #8E7C86;
+  --sidebar: #1E1A1F;
+  --sidebar-foreground: #EFE8EC;
+  --sidebar-primary: #D9A8B8;
+  --sidebar-primary-foreground: #2B2226;
+  --sidebar-accent: #3A2A33;
+  --sidebar-accent-foreground: #EFE8EC;
+  --sidebar-border: #3A3139;
+  --sidebar-ring: #D9A8B8;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground;

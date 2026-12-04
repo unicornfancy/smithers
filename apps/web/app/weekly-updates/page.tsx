@@ -90,7 +90,7 @@ export default async function WeeklyUpdatesPage() {
                     >
                       Week {u.week} · {u.iso_week}
                     </Link>
-                    <span className="text-muted-foreground/70 text-[11px] tabular-nums">
+                    <span className="text-muted-foreground/70 text-xs tabular-nums">
                       {u.relative_path}
                     </span>
                   </li>

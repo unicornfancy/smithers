@@ -99,7 +99,7 @@ export function AddProjectLogNoteInput({
         placeholder="Note heading…"
         aria-label="Note heading"
         className={cn(
-          "border-input bg-background focus-visible:ring-ring",
+          "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
           "h-8 w-full rounded-md border px-3 text-sm",
           "focus-visible:outline-none focus-visible:ring-1",
           "disabled:opacity-60",
@@ -113,7 +113,7 @@ export function AddProjectLogNoteInput({
         aria-label="Note body"
         rows={4}
         className={cn(
-          "border-input bg-background focus-visible:ring-ring",
+          "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
           "w-full rounded-md border px-3 py-2 text-sm",
           "focus-visible:outline-none focus-visible:ring-1",
           "disabled:opacity-60 resize-none",

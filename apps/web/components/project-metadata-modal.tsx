@@ -259,7 +259,7 @@ export function ProjectMetadataModal({ project }: Props) {
           <DialogTitle>Edit project metadata</DialogTitle>
           <DialogDescription>
             Updates the YAML frontmatter in{" "}
-            <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+            <code className="bg-muted rounded px-1 py-0.5 text-xs">
               {project.source.relative_path}
             </code>
             . Empty fields clear the value. Linear column shows what&rsquo;s
@@ -424,7 +424,7 @@ export function ProjectMetadataModal({ project }: Props) {
             </div>
             <div className="space-y-2 rounded-md border p-3">
               <p className="text-foreground text-xs font-medium">TAM Coverage</p>
-              <p className="text-muted-foreground text-[11px]">
+              <p className="text-muted-foreground text-xs">
                 Standing role frames the project as supporting. Temporary
                 coverage auto-expires after the date so you don&apos;t have
                 to remember to clear it.
@@ -440,7 +440,7 @@ export function ProjectMetadataModal({ project }: Props) {
                       )
                     }
                     disabled={pending}
-                    className="border-input bg-background focus-visible:ring-ring h-8 w-full rounded-md border px-2 text-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60"
+                    className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-8 w-full rounded-lg border px-2 text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60"
                   >
                     <option value="">(primary — default)</option>
                     <option value="primary">primary</option>
@@ -569,7 +569,7 @@ function Input({
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "border-input bg-background focus-visible:ring-ring",
+        "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
         "h-8 rounded-md border px-2.5 text-sm",
         "focus-visible:outline-none focus-visible:ring-1",
         "disabled:opacity-60",
@@ -595,7 +595,7 @@ function Select({
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "border-input bg-background focus-visible:ring-ring",
+        "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
         "h-8 rounded-md border px-2 text-sm",
         "focus-visible:outline-none focus-visible:ring-1",
         "disabled:opacity-60",
@@ -634,7 +634,7 @@ function LinearSidebar({
   return (
     <aside className="flex flex-col gap-2 rounded-md border border-dashed bg-muted/30 p-3">
       <div className="flex items-center gap-1.5">
-        <span className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+        <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
           From Linear
         </span>
         {status === "ready" || status === "error" ? (
@@ -652,17 +652,17 @@ function LinearSidebar({
       </div>
 
       {status === "missing" ? (
-        <p className="text-muted-foreground text-[11px] italic">
+        <p className="text-muted-foreground text-xs italic">
           No Linear project id or slug configured. Add one in the form to
           enable sync.
         </p>
       ) : status === "loading" ? (
-        <p className="text-muted-foreground inline-flex items-center gap-1.5 text-[11px]">
+        <p className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
           <Loader2 className="size-3 animate-spin" />
           Loading…
         </p>
       ) : status === "error" || !meta ? (
-        <div className="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-400">
+        <div className="flex items-start gap-1.5 text-xs text-warning ">
           <AlertCircle className="mt-0.5 size-3 shrink-0" />
           <span>
             Couldn&rsquo;t load Linear data. Check that the id/slug is
@@ -670,7 +670,7 @@ function LinearSidebar({
           </span>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 text-[11px]">
+        <div className="flex flex-col gap-2 text-xs">
           {meta.url ? (
             <a
               href={meta.url}
@@ -750,11 +750,11 @@ function LinearSidebar({
               <span
                 className={
                   meta.health === "onTrack"
-                    ? "text-emerald-700 dark:text-emerald-400"
+                    ? "text-success"
                     : meta.health === "atRisk"
-                      ? "text-amber-700 dark:text-amber-400"
+                      ? "text-warning"
                       : meta.health === "offTrack"
-                        ? "text-rose-700 dark:text-rose-400"
+                        ? "text-destructive"
                         : "text-foreground"
                 }
               >

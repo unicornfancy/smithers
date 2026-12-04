@@ -94,7 +94,7 @@ export function RestartDevServerCard() {
 
         {state.kind === "confirming" ? (
           <>
-            <p className="text-amber-700 dark:text-amber-300 text-xs">
+            <p className="text-warning text-xs">
               Active requests + in-flight AI calls will be dropped. Continue?
             </p>
             <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export function RestartDevServerCard() {
               <Loader2 className="size-3.5 animate-spin" />
               Killing old process, spawning a fresh `pnpm dev`…
             </p>
-            <p className="text-muted-foreground text-[11px]">
+            <p className="text-muted-foreground text-xs">
               Waiting up to 45 seconds for the new server to answer. The page
               will reload automatically.
               {state.lastError ? ` (Last poll: ${state.lastError})` : ""}
@@ -135,12 +135,12 @@ export function RestartDevServerCard() {
         ) : null}
 
         {state.kind === "back-up" ? (
-          <p className="text-emerald-700 dark:text-emerald-300 text-sm">
+          <p className="text-success text-sm">
             New server is up. Reloading…
           </p>
         ) : null}
 
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           Heads-up: the terminal where you ran <code>pnpm dev</code> will look
           like it's exited (its log stream stops). That's expected — the new
           process runs detached. To see logs again after the restart, you can

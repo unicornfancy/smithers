@@ -101,7 +101,7 @@ export function PingsToAction({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-[11px]"
+                className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-xs"
                 onClick={toggleShowActioned}
                 title={
                   showActioned
@@ -128,7 +128,7 @@ export function PingsToAction({
           />
         ) : null}
         {isMock ? (
-          <div className="bg-muted/40 text-muted-foreground rounded-md border border-dashed p-2 text-[11px]">
+          <div className="bg-muted/40 text-muted-foreground rounded-md border border-dashed p-2 text-xs">
             Demo data — these pings are scaffolded so the &ldquo;assemble
             project context next to inbound message&rdquo; pattern (Phase 6)
             can be wired and reviewed before live MCPs are connected.
@@ -168,7 +168,7 @@ function PingRow({ ping, actioned }: { ping: Ping; actioned: boolean }) {
           <span
             className={cn(
               "text-foreground shrink-0 text-sm font-medium",
-              ping.from.is_external && "text-amber-700 dark:text-amber-400",
+              ping.from.is_external && "text-warning",
             )}
           >
             {ping.from.name}
@@ -176,7 +176,7 @@ function PingRow({ ping, actioned }: { ping: Ping; actioned: boolean }) {
           {ping.from.is_external ? (
             <Badge
               variant="outline"
-              className="h-4 shrink-0 border-amber-500/40 px-1 text-[9px] font-normal uppercase text-amber-700 dark:text-amber-400"
+              className="h-4 shrink-0 border-warning/40 px-1 text-xs font-normal uppercase text-warning"
             >
               partner
             </Badge>
@@ -184,13 +184,13 @@ function PingRow({ ping, actioned }: { ping: Ping; actioned: boolean }) {
           {actioned ? (
             <Badge
               variant="outline"
-              className="h-4 shrink-0 gap-1 border-emerald-500/40 px-1 text-[9px] font-normal uppercase text-emerald-700 dark:text-emerald-400"
+              className="h-4 shrink-0 gap-1 border-success/40 px-1 text-xs font-normal uppercase text-success"
             >
               <CheckCircle2 className="size-2.5" />
               replied
             </Badge>
           ) : null}
-          <span className="text-muted-foreground/80 truncate text-[11px]">
+          <span className="text-muted-foreground/80 truncate text-xs">
             via {sourceLabel(ping.source)}
             {ping.project_match ? (
               <ProjectMatchLabel match={ping.project_match} />
@@ -211,7 +211,7 @@ function PingRow({ ping, actioned }: { ping: Ping; actioned: boolean }) {
         )}
       </div>
       <span
-        className="text-muted-foreground/80 mt-0.5 shrink-0 text-[11px] tabular-nums"
+        className="text-muted-foreground/80 mt-0.5 shrink-0 text-xs tabular-nums"
         suppressHydrationWarning
       >
         {formatRelative(ping.timestamp)}
@@ -295,7 +295,7 @@ function DegradedNotice({
   hasCache: boolean;
 }) {
   return (
-    <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-50 p-2 text-[11px] text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+    <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft p-2 text-xs text-warning ">
       <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
       <div>
         <p className="font-medium">Pings feed is degraded</p>

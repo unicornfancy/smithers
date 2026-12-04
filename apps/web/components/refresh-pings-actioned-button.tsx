@@ -39,7 +39,7 @@ export function RefreshPingsActionedButton({ pings, checkedAt }: Props) {
     <span className="flex items-center gap-1.5">
       {checkedAt ? (
         <span
-          className="text-[10px]"
+          className="text-xs"
           title={`Last checked ${checkedAt}`}
           suppressHydrationWarning
         >
@@ -49,7 +49,7 @@ export function RefreshPingsActionedButton({ pings, checkedAt }: Props) {
       <Button
         variant="ghost"
         size="sm"
-        className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-[11px]"
+        className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-xs"
         onClick={handleClick}
         disabled={pending || pings.length === 0}
         title="Re-check Slack/Zendesk/GitHub for replies you've already sent"

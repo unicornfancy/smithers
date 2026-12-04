@@ -14,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-8 rounded-md border px-2 text-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-8 rounded-lg border px-2 text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 /**
  * Settings → Diagnostics card for renaming a partner slug across the
@@ -49,9 +49,9 @@ export function RenamePartnerCard() {
     const confirmed = window.confirm(
       `Rename partner slug "${from}" → "${to}"?\n\n` +
         "This will:\n" +
-        `  - rewrite every project frontmatter that references "${from}"\n` +
-        "  - rename the Hive Mind partner directory\n" +
-        "  - commit the HM rename (only those paths)\n\n" +
+        ` - rewrite every project frontmatter that references "${from}"\n` +
+        " - rename the Hive Mind partner directory\n" +
+        " - commit the HM rename (only those paths)\n\n" +
         "Safe to re-run if something goes wrong mid-flight.",
     );
     if (!confirmed) return;
@@ -106,19 +106,19 @@ export function RenamePartnerCard() {
         <p className="text-muted-foreground text-xs">
           One-shot rename: rewrites every project frontmatter that
           references the old slug (
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             hive_mind_partner_slug
           </code>{" "}
           and slug-shaped{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             partner
           </code>
           ), renames the Hive Mind{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             knowledge/partners/&lt;slug&gt;/
           </code>{" "}
           directory via{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             git mv
           </code>
           , and commits only the renamed paths. Idempotent.
@@ -155,7 +155,7 @@ export function RenamePartnerCard() {
             <option key={s} value={s} />
           ))}
         </datalist>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           Known slugs: {known.length > 0 ? known.length : "none detected"}.
           Projects with{" "}
           <code className="bg-muted rounded px-1 py-0.5">kind: hive-mind</code>{" "}

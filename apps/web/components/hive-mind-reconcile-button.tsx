@@ -116,7 +116,7 @@ export function HiveMindReconcileButton({ partnerSlug, displayName }: Props) {
           {state.kind === "ready" || state.kind === "applied" ? (
             <div className="flex flex-col gap-3 py-2">
               <div>
-                <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+                <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
                   Target path
                 </p>
                 <code className="text-foreground break-all font-mono text-xs">
@@ -124,15 +124,15 @@ export function HiveMindReconcileButton({ partnerSlug, displayName }: Props) {
                 </code>
               </div>
               <div>
-                <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+                <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
                   partner-knowledge.md
                 </p>
-                <pre className="bg-muted mt-1 max-h-80 overflow-auto rounded p-3 text-[11px] leading-relaxed">
+                <pre className="bg-muted mt-1 max-h-80 overflow-auto rounded p-3 text-xs leading-relaxed">
                   {state.kind === "ready" ? state.content : ""}
                 </pre>
               </div>
               {state.kind === "applied" ? (
-                <p className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 text-sm">
+                <p className="text-success flex items-center gap-1.5 text-sm">
                   <Check className="size-4" />
                   Written. Review the diff in your Hive Mind clone:
                   <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">

@@ -598,7 +598,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
         onClick={() => run(false)}
         disabled={running}
         title="Analyze this call's transcript"
-        className="h-6 shrink-0 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+        className="h-6 shrink-0 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
       >
         {running ? (
           <Loader2 className="size-3 animate-spin" />
@@ -633,13 +633,13 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
             </DialogDescription>
             {cachedMeta ? (
               <div className="mt-1 flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-[11px]">
+                <div className="flex items-center gap-2 text-xs">
                   <span
                     className={cn(
                       "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5",
                       cachedMeta.cached
                         ? "bg-muted text-muted-foreground"
-                        : "bg-emerald-100/60 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-200",
+                        : "bg-success-soft/60 text-success",
                     )}
                     title={
                       cachedMeta.notes_path
@@ -657,7 +657,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                     size="sm"
                     onClick={() => run(true)}
                     disabled={running}
-                    className="h-6 gap-1 px-1.5 text-[11px]"
+                    className="h-6 gap-1 px-1.5 text-xs"
                     title="Discard the saved analysis and run the agent again"
                   >
                     {running ? (
@@ -673,7 +673,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                   value={additionalInstructions}
                   onChange={(e) => setAdditionalInstructions(e.target.value)}
                   placeholder="Additional instructions for this run, e.g. focus on action items for Katie"
-                  className="w-full resize-none rounded-md border bg-background px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="w-full resize-none rounded-md border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                 />
               </div>
             ) : null}
@@ -690,7 +690,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
             <div className="max-h-[60vh] space-y-5 overflow-y-auto">
               {/* Side-drafts: open transcript-derived modals on demand. */}
               <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-dashed bg-muted/30 px-3 py-2">
-                <span className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+                <span className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
                   From this call
                 </span>
                 <Button
@@ -699,7 +699,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                   size="sm"
                   onClick={generateRecap}
                   disabled={recapPending}
-                  className="h-6 gap-1 px-1.5 text-[11px]"
+                  className="h-6 gap-1 px-1.5 text-xs"
                 >
                   {recapPending ? (
                     <Loader2 className="size-3 animate-spin" />
@@ -714,7 +714,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                   size="sm"
                   onClick={generateP2}
                   disabled={p2Pending}
-                  className="h-6 gap-1 px-1.5 text-[11px]"
+                  className="h-6 gap-1 px-1.5 text-xs"
                 >
                   {p2Pending ? (
                     <Loader2 className="size-3 animate-spin" />
@@ -729,7 +729,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                     variant="outline"
                     size="sm"
                     onClick={() => setShareOpen(true)}
-                    className="h-6 gap-1 px-1.5 text-[11px]"
+                    className="h-6 gap-1 px-1.5 text-xs"
                     title="Compose a P2 comment from the sections below — no AI rewrite, instant"
                   >
                     <Send className="size-3" />
@@ -746,7 +746,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                     variant="ghost"
                     size="sm"
                     onClick={copySummary}
-                    className="h-6 gap-1 px-1.5 text-[11px]"
+                    className="h-6 gap-1 px-1.5 text-xs"
                   >
                     {acceptedSummary ? (
                       <Check className="size-3" />
@@ -773,7 +773,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                       disabled={
                         acceptingActions || selectedActions.size === 0
                       }
-                      className="h-6 gap-1 px-1.5 text-[11px]"
+                      className="h-6 gap-1 px-1.5 text-xs"
                     >
                       {acceptingActions ? (
                         <Loader2 className="size-3 animate-spin" />
@@ -800,7 +800,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <p className="text-sm leading-snug">{a.text}</p>
                           {a.owner && a.owner !== "unknown" ? (
-                            <p className="text-muted-foreground text-[11px]">
+                            <p className="text-muted-foreground text-xs">
                               owner: {a.owner}
                             </p>
                           ) : null}
@@ -813,7 +813,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                                   [i]: e.target.value as "high" | "medium" | "low" | "",
                                 }))
                               }
-                              className="h-5 rounded border bg-background px-1 text-[11px] text-foreground"
+                              className="h-5 rounded border bg-background px-1 text-xs text-foreground"
                               aria-label="Priority"
                             >
                               <option value="">no priority</option>
@@ -830,7 +830,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                                   [i]: e.target.value,
                                 }))
                               }
-                              className="h-5 rounded border bg-background px-1 text-[11px] text-foreground"
+                              className="h-5 rounded border bg-background px-1 text-xs text-foreground"
                               aria-label="Due date"
                             />
                           </div>
@@ -854,7 +854,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                       disabled={
                         acceptingFollowUps || selectedFollowUps.size === 0
                       }
-                      className="h-6 gap-1 px-1.5 text-[11px]"
+                      className="h-6 gap-1 px-1.5 text-xs"
                     >
                       {acceptingFollowUps ? (
                         <Loader2 className="size-3 animate-spin" />
@@ -880,7 +880,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                         />
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <p className="text-sm leading-snug">{f.task}</p>
-                          <p className="text-muted-foreground text-[11px]">
+                          <p className="text-muted-foreground text-xs">
                             {f.follow_up_by ? `due ${f.follow_up_by} · ` : ""}
                             {f.rationale}
                           </p>
@@ -902,7 +902,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                       size="sm"
                       onClick={acceptDecisions}
                       disabled={acceptingDecisions || decisionsAdded}
-                      className="h-6 gap-1 px-1.5 text-[11px]"
+                      className="h-6 gap-1 px-1.5 text-xs"
                     >
                       {acceptingDecisions ? (
                         <Loader2 className="size-3 animate-spin" />
@@ -925,7 +925,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                       >
                         <p className="text-sm leading-snug">{d.text}</p>
                         {d.context ? (
-                          <p className="text-muted-foreground text-[11px]">
+                          <p className="text-muted-foreground text-xs">
                             {d.context}
                           </p>
                         ) : null}
@@ -949,7 +949,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                         <p className="text-sm leading-snug italic">
                           &ldquo;{q.text}&rdquo;
                         </p>
-                        <p className="text-muted-foreground text-[11px]">
+                        <p className="text-muted-foreground text-xs">
                           — {q.speaker}
                         </p>
                       </li>
@@ -991,12 +991,12 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                               msg.role === "user" ? "items-end" : "items-start",
                             )}
                           >
-                            <span className="text-muted-foreground text-[10px] font-medium">
+                            <span className="text-muted-foreground text-xs font-medium">
                               {msg.role === "user" ? "You" : "Smithers"}
                             </span>
                             <p
                               className={cn(
-                                "max-w-[90%] rounded-md px-2.5 py-1.5 text-[12px] leading-relaxed",
+                                "max-w-[90%] rounded-md px-2.5 py-1.5 text-xs leading-relaxed",
                                 msg.role === "user"
                                   ? "bg-primary text-primary-foreground"
                                   : "bg-muted text-foreground",
@@ -1007,7 +1007,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                           </div>
                         ))}
                         {chatPending ? (
-                          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                             <Loader2 className="size-3 animate-spin" />
                             Thinking…
                           </div>
@@ -1030,7 +1030,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                         }}
                         placeholder="Ask something about this call…"
                         disabled={chatPending}
-                        className="min-w-0 flex-1 resize-none rounded-md border bg-background px-2.5 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                        className="min-w-0 flex-1 resize-none rounded-md border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                       />
                       <Button
                         type="button"
@@ -1055,7 +1055,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                         size="sm"
                         onClick={saveChat}
                         disabled={chatSaving || chatSaved}
-                        className="h-6 gap-1 self-end px-1.5 text-[11px]"
+                        className="h-6 gap-1 self-end px-1.5 text-xs"
                       >
                         {chatSaving ? (
                           <Loader2 className="size-3 animate-spin" />
@@ -1216,9 +1216,9 @@ function ErrorNotice({ message }: { message: string }) {
   return (
     <div
       className={cn(
-        "flex items-start gap-2 rounded-md border border-amber-500/30",
-        "bg-amber-50 p-2 text-[12px] text-amber-900",
-        "dark:bg-amber-950/30 dark:text-amber-200",
+        "flex items-start gap-2 rounded-md border border-warning/30",
+        "bg-warning-soft p-2 text-xs text-warning",
+        " ",
       )}
     >
       <AlertCircle className="mt-0.5 size-3.5 shrink-0" />

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 w-full rounded-lg border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 interface Props {
   followUp: FollowUp;

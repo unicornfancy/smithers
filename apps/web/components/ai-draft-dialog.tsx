@@ -282,7 +282,7 @@ export function AiDraftDialog({
               value={editedSubject}
               onChange={(e) => setEditedSubject(e.target.value)}
               className={cn(
-                "border-input bg-background focus-visible:ring-ring",
+                "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                 "h-8 rounded-md border px-2.5 text-sm",
                 "focus-visible:outline-none focus-visible:ring-1",
               )}
@@ -303,7 +303,7 @@ export function AiDraftDialog({
             onChange={(e) => setEditedBody(e.target.value)}
             rows={10}
             className={cn(
-              "border-input bg-background focus-visible:ring-ring",
+              "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
               "w-full resize-y rounded-md border px-3 py-2 text-sm leading-relaxed",
               "focus-visible:outline-none focus-visible:ring-1",
             )}
@@ -316,7 +316,7 @@ export function AiDraftDialog({
         </div>
 
         {rationale ? (
-          <p className="text-muted-foreground text-[11px] italic leading-snug">
+          <p className="text-muted-foreground text-xs italic leading-snug">
             {rationale}
           </p>
         ) : null}
@@ -368,7 +368,7 @@ export function AiDraftDialog({
                   placeholder="Optional: shape this run (e.g. 'shorter', 'ask for screenshots', 'decline gracefully')"
                   rows={2}
                   className={cn(
-                    "border-input bg-background focus-visible:ring-ring",
+                    "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                     "w-full resize-y rounded-md border px-2.5 py-1.5 text-xs leading-snug",
                     "focus-visible:outline-none focus-visible:ring-1",
                   )}
@@ -399,7 +399,7 @@ export function AiDraftDialog({
         ) : null}
 
         {saveAsDraft && !savedDraft ? (
-          <p className="text-muted-foreground text-[11px] leading-snug">
+          <p className="text-muted-foreground text-xs leading-snug">
             <span className="font-medium">Tip:</span> saving as a draft snapshots
             the AI&apos;s first pass and tracks your edits — when you archive,
             those edits feed your my-voice rules.

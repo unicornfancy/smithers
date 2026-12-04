@@ -93,7 +93,7 @@ export function AddProjectFollowUpForm({
   return (
     <form onSubmit={handleSubmit} className="bg-muted/30 rounded-md border p-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+        <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
           New follow-up
         </p>
         <Button
@@ -115,7 +115,7 @@ export function AddProjectFollowUpForm({
         placeholder="What are you waiting on?"
         disabled={pending}
         className={cn(
-          "border-input bg-background focus-visible:ring-ring",
+          "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
           "mt-1.5 w-full rounded-md border px-2 py-1 text-sm",
           "focus-visible:outline-none focus-visible:ring-1",
         )}
@@ -164,7 +164,7 @@ function DateField({
   disabled: boolean;
 }) {
   return (
-    <label className="text-muted-foreground flex items-center gap-1.5 text-[11px]">
+    <label className="text-muted-foreground flex items-center gap-1.5 text-xs">
       <span>{label}</span>
       <input
         type="date"
@@ -172,7 +172,7 @@ function DateField({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className={cn(
-          "border-input bg-background focus-visible:ring-ring",
+          "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
           "rounded-md border px-1.5 py-0.5 text-xs tabular-nums text-foreground",
           "focus-visible:outline-none focus-visible:ring-1",
         )}

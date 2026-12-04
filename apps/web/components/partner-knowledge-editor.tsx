@@ -166,7 +166,7 @@ export function PartnerKnowledgeEditor({
   return (
     <div className="space-y-3">
       {isNewFile ? (
-        <Card className="border-amber-200 dark:border-amber-900/50">
+        <Card className="border-warning/30 ">
           <CardContent className="py-3 text-sm">
             <p>
               No <code className="bg-muted rounded px-1 font-mono">partner-knowledge.md</code>{" "}
@@ -181,7 +181,7 @@ export function PartnerKnowledgeEditor({
             <CardTitle className="text-sm">Frontmatter (read-only)</CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            <p className="text-muted-foreground mb-1.5 text-[11px]">
+            <p className="text-muted-foreground mb-1.5 text-xs">
               Preserved across save except <code className="font-mono">updated</code>,
               which gets stamped to today.
             </p>
@@ -204,7 +204,7 @@ export function PartnerKnowledgeEditor({
           <CardTitle className="flex items-center gap-2 text-sm">
             <Mail className="size-3.5" />
             Contacts
-            <span className="text-muted-foreground ml-auto text-[11px] font-normal">
+            <span className="text-muted-foreground ml-auto text-xs font-normal">
               {contacts.length === 0 ? "none" : `${contacts.length} entries`}
             </span>
           </CardTitle>
@@ -234,7 +234,7 @@ export function PartnerKnowledgeEditor({
                     }
                     placeholder="email@example.com"
                     disabled={saving}
-                    className="border-input bg-background focus-visible:ring-ring rounded-md border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-1"
+                    className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring rounded-lg border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2"
                   />
                   <input
                     type="text"
@@ -244,7 +244,7 @@ export function PartnerKnowledgeEditor({
                     }
                     placeholder="Name (optional)"
                     disabled={saving}
-                    className="border-input bg-background focus-visible:ring-ring rounded-md border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-1"
+                    className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring rounded-lg border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2"
                   />
                   <input
                     type="text"
@@ -254,7 +254,7 @@ export function PartnerKnowledgeEditor({
                     }
                     placeholder="Role (optional)"
                     disabled={saving}
-                    className="border-input bg-background focus-visible:ring-ring rounded-md border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-1"
+                    className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring rounded-lg border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2"
                   />
                   <Button
                     type="button"
@@ -324,7 +324,7 @@ export function PartnerKnowledgeEditor({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={32}
-              className="border-input bg-background focus-visible:ring-ring w-full resize-y rounded-md border p-3 font-mono text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-1"
+              className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full resize-y rounded-lg border p-3 font-mono text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2"
             />
           )}
         </CardContent>

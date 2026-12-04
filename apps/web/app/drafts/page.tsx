@@ -110,11 +110,11 @@ function DraftRow({ draft }: { draft: Draft }) {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {draft.original_path ? (
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             has original
           </Badge>
         ) : null}
-        <span className="text-muted-foreground text-[11px] tabular-nums">
+        <span className="text-muted-foreground text-xs tabular-nums">
           {formatDate(draft.modified_at)}
         </span>
       </div>

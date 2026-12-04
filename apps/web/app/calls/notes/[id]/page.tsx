@@ -217,7 +217,7 @@ export default async function CallNotesDetailPage({
             <CardContent>
               <ul className="space-y-3">
                 {a.key_quotes.map((q, i) => (
-                  <li key={i} className="border-l-2 border-zinc-300 pl-3 text-sm italic dark:border-zinc-600">
+                  <li key={i} className="border-l-2 border-border pl-3 text-sm italic ">
                     {q.text}
                     <div className="text-muted-foreground mt-0.5 text-xs not-italic">
                       — {q.speaker}
@@ -239,7 +239,7 @@ export default async function CallNotesDetailPage({
               <p className="text-muted-foreground text-xs">
                 Conversation saved from the &ldquo;Chat with call&rdquo;
                 panel in Process Call. Persists as the{" "}
-                <code className="bg-muted rounded px-1 font-mono text-[11px]">
+                <code className="bg-muted rounded px-1 font-mono text-xs">
                   ## Chat
                 </code>{" "}
                 section in this note&apos;s markdown file — subsequent

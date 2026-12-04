@@ -314,11 +314,11 @@ function InputsPhase(props: {
             value={props.launchDate}
             onChange={(e) => props.onLaunchDate(e.target.value)}
             disabled={props.disabled}
-            className="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-2.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+            className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 w-full rounded-lg border px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2"
           />
-          <p className="text-muted-foreground mt-1 text-[11px]">
+          <p className="text-muted-foreground mt-1 text-xs">
             Drives the filename (
-            <code className="bg-muted rounded px-1 font-mono text-[10px]">
+            <code className="bg-muted rounded px-1 font-mono text-xs">
               launched-{props.launchDate}.md
             </code>
             ).
@@ -334,7 +334,7 @@ function InputsPhase(props: {
             onChange={(e) => props.onSiteUrl(e.target.value)}
             disabled={props.disabled}
             placeholder="https://example.com"
-            className="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-2.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+            className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 w-full rounded-lg border px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2"
           />
         </div>
       </div>
@@ -378,7 +378,7 @@ function InputsPhase(props: {
         disabled={props.disabled}
         rows={3}
       />
-      <p className="text-muted-foreground text-[11px] italic">
+      <p className="text-muted-foreground text-xs italic">
         Smithers pre-gathers project metadata (vault frontmatter, HM
         partner-knowledge + project info, Linear project metadata) and feeds
         those into the agent automatically. The skill&apos;s MCP-side crawl
@@ -403,13 +403,13 @@ function Field(props: {
       <label className="text-foreground mb-0.5 block text-sm font-medium">
         {props.label}
       </label>
-      <p className="text-muted-foreground mb-1 text-[11px]">{props.hint}</p>
+      <p className="text-muted-foreground mb-1 text-xs">{props.hint}</p>
       <textarea
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         disabled={props.disabled}
         rows={props.rows}
-        className="border-input bg-background focus-visible:ring-ring w-full resize-y rounded-md border p-2.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+        className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full resize-y rounded-lg border p-2.5 text-sm focus-visible:outline-none focus-visible:ring-2"
       />
     </div>
   );
@@ -428,12 +428,12 @@ function ReviewPhase(props: {
   return (
     <div className="space-y-3">
       {props.questions.length > 0 ? (
-        <div className="rounded-md border border-amber-500/30 bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
-          <p className="text-amber-900 dark:text-amber-200 font-medium">
+        <div className="rounded-md border border-warning/30 bg-warning-soft p-3 text-sm ">
+          <p className="text-warning font-medium">
             {props.questions.length} open question
             {props.questions.length === 1 ? "" : "s"}
           </p>
-          <ul className="mt-1 list-disc pl-5 text-amber-900/90 text-[13px] dark:text-amber-200/90">
+          <ul className="mt-1 list-disc pl-5 text-warning text-[13px] ">
             {props.questions.map((q, i) => (
               <li key={i}>{q}</li>
             ))}
@@ -448,10 +448,10 @@ function ReviewPhase(props: {
             Images ({props.imageSlots.filter((s) => s.file).length}/
             {props.imageSlots.length} picked)
           </p>
-          <p className="text-muted-foreground mt-1 text-[11px]">
+          <p className="text-muted-foreground mt-1 text-xs">
             Pick a file for each filename the markdown references. Files write
             to{" "}
-            <code className="bg-muted rounded px-1 font-mono text-[10px]">
+            <code className="bg-muted rounded px-1 font-mono text-xs">
               assets/launched-&lt;date&gt;/
             </code>{" "}
             on save. Empty slots are skipped — you can drop them in the repo
@@ -490,7 +490,7 @@ function ReviewPhase(props: {
           onChange={(e) => props.onChange(e.target.value)}
           disabled={props.disabled}
           rows={24}
-          className="border-input bg-background focus-visible:ring-ring w-full resize-y rounded-md border p-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-1"
+          className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full resize-y rounded-lg border p-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2"
         />
       )}
     </div>
@@ -509,7 +509,7 @@ function ImageSlotRow({
   const inputRef = React.useRef<HTMLInputElement>(null);
   return (
     <li className="flex items-center gap-2 rounded border bg-background px-2 py-1.5 text-xs">
-      <code className="bg-muted shrink-0 rounded px-1 py-0.5 font-mono text-[10px]">
+      <code className="bg-muted shrink-0 rounded px-1 py-0.5 font-mono text-xs">
         {slot.filename}
       </code>
       <span className="text-muted-foreground flex-1 truncate">
@@ -535,7 +535,7 @@ function ImageSlotRow({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={disabled}
-          className="text-primary hover:text-primary/80 text-[11px] underline"
+          className="text-primary hover:text-primary/80 text-xs underline"
         >
           Pick file
         </button>

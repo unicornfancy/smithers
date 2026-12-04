@@ -60,7 +60,7 @@ export function PersonalDevelopmentCard({
         <p className="text-muted-foreground text-xs">
           Running surface for goals, skills you&apos;re learning, and things
           worth revisiting. Saves to{" "}
-          <code className="bg-muted rounded px-1 font-mono text-[11px]">
+          <code className="bg-muted rounded px-1 font-mono text-xs">
             {relativePath ?? "Personal Digest/Development.md"}
           </code>
           . Never auto-modified by Smithers.
@@ -78,7 +78,7 @@ export function PersonalDevelopmentCard({
             rows={16}
             disabled={saving}
             className={cn(
-              "border-input bg-background focus-visible:ring-ring",
+              "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
               "w-full resize-y rounded-md border p-3 font-mono text-sm leading-relaxed",
               "focus-visible:outline-none focus-visible:ring-1",
             )}

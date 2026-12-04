@@ -77,7 +77,7 @@ export function EditableFollowUpRow({ followUp, showCompose, composeSlot }: Prop
     <span
       className={
         followUp.status === "escalated"
-          ? "text-amber-700 dark:text-amber-400"
+          ? "text-warning"
           : "text-foreground"
       }
     >
@@ -134,7 +134,7 @@ export function EditableFollowUpRow({ followUp, showCompose, composeSlot }: Prop
             aria-label={`Mark complete: ${followUp.task}`}
             className={cn(
               "inline-flex size-5 shrink-0 items-center justify-center rounded",
-              "text-muted-foreground hover:text-emerald-600 hover:bg-emerald-500/10",
+              "text-muted-foreground hover:text-success hover:bg-success/10",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity",
               resolving && "opacity-100",

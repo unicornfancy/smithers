@@ -117,7 +117,7 @@ export default async function QaRunDetailPage({
             command={run.failure_kind.slice("unknown-command:".length)}
           />
         ) : run.status === "failed" ? (
-          <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/50 dark:bg-rose-950/20">
+          <Card className="border-destructive/30 bg-destructive-soft ">
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Run failed</CardTitle>
             </CardHeader>
@@ -152,7 +152,7 @@ export default async function QaRunDetailPage({
               <CardTitle className="text-base">Report</CardTitle>
               <p className="text-muted-foreground text-xs">
                 Saved to Hive Mind at{" "}
-                <code className="bg-muted rounded px-1 text-[11px]">
+                <code className="bg-muted rounded px-1 text-xs">
                   {run.report_html_relpath}
                 </code>
               </p>
@@ -179,7 +179,7 @@ export default async function QaRunDetailPage({
               <CardTitle className="text-base">Report (Markdown — legacy)</CardTitle>
               <p className="text-muted-foreground text-xs">
                 Saved to Hive Mind at{" "}
-                <code className="bg-muted rounded px-1 text-[11px]">
+                <code className="bg-muted rounded px-1 text-xs">
                   {run.report_md_relpath}
                 </code>{" "}
                 — pre-Kosh v2 run. Newer runs render as inline HTML instead.
@@ -198,7 +198,7 @@ export default async function QaRunDetailPage({
               <p className="text-muted-foreground text-xs">
                 Markdown generation failed or kosh&apos;s script wasn&apos;t
                 available — the JSON below was saved to Hive Mind at{" "}
-                <code className="bg-muted rounded px-1 text-[11px]">
+                <code className="bg-muted rounded px-1 text-xs">
                   {run.report_json_relpath}
                 </code>
               </p>

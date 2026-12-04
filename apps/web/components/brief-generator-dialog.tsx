@@ -75,9 +75,9 @@ type Phase =
       kind: "review";
       markdown: string;
       /** Answers accumulated across all prior rounds — always passed to
-       *  the agent so it never re-asks a resolved question, even 3+
-       *  rounds later. Not editable in the UI (rendered as a collapsed
-       *  "previously answered" panel). */
+       * the agent so it never re-asks a resolved question, even 3+
+       * rounds later. Not editable in the UI (rendered as a collapsed
+       * "previously answered" panel). */
       resolvedAnswers: QuestionAnswer[];
       /** Questions from the most recent round with editable textareas. */
       activeAnswers: QuestionAnswer[];
@@ -443,7 +443,7 @@ function InputsPhase({
                   />
                   <div className="flex-1">
                     <p className="text-foreground text-sm">{t.title}</p>
-                    <p className="text-muted-foreground text-[11px]">
+                    <p className="text-muted-foreground text-xs">
                       {t.date ?? "(undated)"} · {t.path}
                     </p>
                   </div>
@@ -460,7 +460,7 @@ function InputsPhase({
         </h3>
         <p className="text-muted-foreground mb-3 text-xs">
           Either link the partner's Discovery Doc by URL (saved to
-          <code className="bg-muted ml-1 rounded px-1 text-[10px]">
+          <code className="bg-muted ml-1 rounded px-1 text-xs">
             info.md
           </code>{" "}
           for next time) or paste content directly.
@@ -492,7 +492,7 @@ function InputsPhase({
             onChange={(e) => onDocValueChange(e.target.value)}
             placeholder="https://docs.google.com/document/d/…"
             disabled={generating}
-            className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+            className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full rounded-lg border px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2"
           />
         ) : (
           <textarea
@@ -501,7 +501,7 @@ function InputsPhase({
             placeholder="Paste the Discovery Doc content here…"
             rows={8}
             disabled={generating}
-            className="border-input bg-background focus-visible:ring-ring w-full rounded-md border p-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-1"
+            className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full rounded-lg border p-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-2"
           />
         )}
       </section>
@@ -512,7 +512,7 @@ function InputsPhase({
         </h3>
         <p className="text-muted-foreground mb-3 text-xs">
           Saved to{" "}
-          <code className="bg-muted rounded px-1 text-[10px]">
+          <code className="bg-muted rounded px-1 text-xs">
             partner-knowledge.md
           </code>{" "}
           so future briefs for this partner pre-fill these. Leave blank if not
@@ -527,7 +527,7 @@ function InputsPhase({
               onChange={(e) => onRegistrarChange(e.target.value)}
               placeholder="e.g. Squarespace Domains, Cloudflare Registrar"
               disabled={generating}
-              className="border-input bg-background focus-visible:ring-ring rounded-md border px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+              className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring rounded-lg border px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs">
@@ -538,7 +538,7 @@ function InputsPhase({
               onChange={(e) => onDnsChange(e.target.value)}
               placeholder="(optional — leave blank if same as registrar)"
               disabled={generating}
-              className="border-input bg-background focus-visible:ring-ring rounded-md border px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+              className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring rounded-lg border px-2 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2"
             />
           </label>
         </div>
@@ -572,8 +572,8 @@ function ReviewPhase({
   return (
     <div className="space-y-4">
       {activeAnswers.length > 0 ? (
-        <div className="rounded-md border border-amber-500/40 bg-amber-50 p-3 dark:bg-amber-950/30">
-          <p className="text-amber-900 text-xs font-medium dark:text-amber-200">
+        <div className="rounded-md border border-warning/40 bg-warning-soft p-3 ">
+          <p className="text-warning text-xs font-medium ">
             The skill flagged follow-up questions. Answer any you can and hit
             &ldquo;Re-generate with answers&rdquo; below to fold them in — or
             skip and edit the brief directly.
@@ -581,7 +581,7 @@ function ReviewPhase({
           <div className="mt-2 space-y-3">
             {activeAnswers.map((qa, i) => (
               <div key={i} className="space-y-1">
-                <p className="text-xs text-amber-900 dark:text-amber-200">
+                <p className="text-xs text-warning ">
                   <span className="font-medium">Q:</span> {qa.question}
                 </p>
                 <textarea
@@ -590,13 +590,13 @@ function ReviewPhase({
                   disabled={readOnly}
                   placeholder="Answer (optional — leave blank to skip)"
                   rows={2}
-                  className="border-amber-500/40 bg-background focus-visible:ring-ring w-full rounded-md border px-2 py-1 text-xs focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60"
+                  className="border-warning/40 bg-background focus-visible:ring-ring w-full rounded-md border px-2 py-1 text-xs focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60"
                 />
               </div>
             ))}
           </div>
           {regenerating ? (
-            <p className="mt-2 text-[11px] text-amber-900/70 dark:text-amber-200/70">
+            <p className="mt-2 text-xs text-warning ">
               Re-generating with your answers…
             </p>
           ) : null}
@@ -654,7 +654,7 @@ function ReviewPhase({
           onChange={(e) => onMarkdownChange(e.target.value)}
           readOnly={readOnly}
           rows={24}
-          className="border-input bg-background focus-visible:ring-ring w-full resize-y rounded-md border p-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-1"
+          className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full resize-y rounded-lg border p-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2"
         />
       )}
     </div>

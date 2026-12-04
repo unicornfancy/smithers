@@ -39,10 +39,10 @@ const TEST_LABEL: Record<TestType, string> = {
 
 const STATUS_TONE: Record<RunStatus, string> = {
   queued: "bg-muted text-muted-foreground",
-  running: "bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
+  running: "bg-warning-soft text-warning",
   completed:
-    "bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
-  failed: "bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200",
+    "bg-success-soft text-success",
+  failed: "bg-destructive-soft text-destructive",
   cancelled: "bg-muted text-muted-foreground",
 };
 
@@ -79,14 +79,14 @@ export function QaRunHistoryCard({ projectSlug, runs }: Props) {
                       </span>
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+                          "rounded-full px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide",
                           STATUS_TONE[r.status],
                         )}
                       >
                         {r.status}
                       </span>
                       {r.source === "manual" ? (
-                        <span className="text-muted-foreground rounded-full border px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+                        <span className="text-muted-foreground rounded-full border px-1.5 py-0.5 text-xs uppercase tracking-wide">
                           imported
                         </span>
                       ) : null}
@@ -139,21 +139,21 @@ function CountChip({
 }) {
   if (value === 0) {
     return (
-      <span className="text-muted-foreground/60 rounded px-1 text-[10px]">
+      <span className="text-muted-foreground/60 rounded px-1 text-xs">
         {label} 0
       </span>
     );
   }
   const className =
     tone === "rose"
-      ? "bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+      ? "bg-destructive-soft text-destructive"
       : tone === "amber"
-        ? "bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+        ? "bg-warning-soft text-warning"
         : "bg-muted text-muted-foreground";
   return (
     <span
       className={cn(
-        "rounded px-1 text-[10px] font-semibold",
+        "rounded px-1 text-xs font-semibold",
         className,
       )}
     >

@@ -177,7 +177,7 @@ export function TabbedWorkbench({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                 isActive
-                  ? "bg-background text-foreground border-input border shadow-sm"
+                  ? "bg-background text-foreground border-input border"
                   : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
               )}
             >

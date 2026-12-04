@@ -157,6 +157,15 @@ Re-adding the same unanswered message does nothing, and a message Katie cleared 
 
 Never clear an entry because a draft exists. Only a sent reply, or Katie, clears it.
 
+**Proposals and approvals.** Each open entry can carry what an agent would do about it, shown on the Today page (`/today`) for Katie to approve, send back with a note, or skip:
+
+```
+smithers needs propose <slug> <id> --mode approve|draft|you --summary "<the action>" --detail-file <markdown>
+smithers needs approvals
+```
+
+Only the Today page records an answer; there is no command for it. `smithers-needs-you-check` prepares proposals and `smithers-run-approvals` carries out the approved ones. Changing a proposal's text discards the answer it had.
+
 ## Not here yet
 
 Drafts, call notes, agendas and weekly updates still live only in the web UI at http://localhost:3000. Do not edit those vault files directly.

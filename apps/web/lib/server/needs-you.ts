@@ -39,6 +39,36 @@ export interface NeedsYouEntry {
   /** "agent" when a check found it resolved, "hand" when cleared from the page. */
   cleared_by?: "agent" | "hand";
   cleared_note?: string;
+  /** What the agent would do about it, prepared for the Today page. */
+  proposal?: NeedsYouProposal;
+  /** Katie's answer to the current proposal. Only the Today page writes this. */
+  decision?: NeedsYouDecision;
+}
+
+/**
+ * - `approve`: the agent can do it, and waits for a yes (a Linear date, a project update).
+ * - `draft`: the agent drafted something Katie sends herself.
+ * - `you`: only Katie can do it; the proposal says who to ask or what to decide.
+ */
+export type NeedsYouProposalMode = "approve" | "draft" | "you";
+
+export interface NeedsYouProposal {
+  mode: NeedsYouProposalMode;
+  /** One sentence: the action. */
+  summary: string;
+  /** The prepared content, markdown: the exact change, the draft text, or where the draft is. */
+  detail?: string;
+  prepared_at: string;
+}
+
+export type NeedsYouAnswer = "approved" | "changes" | "skipped";
+
+export interface NeedsYouDecision {
+  answer: NeedsYouAnswer;
+  note?: string;
+  at: string;
+  /** `prepared_at` of the proposal that was answered, so a yes never carries over to a changed proposal. */
+  proposal_at: string;
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -181,4 +211,92 @@ export async function clearNeedsYou(
   }
   if (cleared.length > 0) await writeEntries(slug, entries);
   return cleared;
+}
+
+/**
+ * Attach or replace the proposal on an open entry. A changed proposal drops
+ * any earlier answer: approval is for the exact text Katie saw.
+ */
+export async function proposeNeedsYou(
+  slug: string,
+  id: string,
+  input: { mode: NeedsYouProposalMode; summary: string; detail?: string },
+): Promise<NeedsYouEntry | null> {
+  const entries = await readEntries(slug);
+  const entry = entries.find(
+    (e) => !e.cleared_at && (e.id === id || (id === "reply-owed" && e.kind === "reply-owed")),
+  );
+  if (!entry) return null;
+  const same =
+    entry.proposal?.mode === input.mode &&
+    entry.proposal.summary === input.summary &&
+    (entry.proposal.detail ?? "") === (input.detail ?? "");
+  if (!same) {
+    entry.proposal = {
+      mode: input.mode,
+      summary: input.summary,
+      detail: input.detail,
+      prepared_at: new Date().toISOString(),
+    };
+    delete entry.decision;
+    await writeEntries(slug, entries);
+  }
+  return entry;
+}
+
+/** Record Katie's answer to the current proposal. Called from the Today page only. */
+export async function decideNeedsYou(
+  slug: string,
+  id: string,
+  answer: NeedsYouAnswer | "undo",
+  note?: string,
+): Promise<void> {
+  const entries = await readEntries(slug);
+  const entry = entries.find((e) => e.id === id && !e.cleared_at);
+  if (!entry?.proposal) return;
+  if (answer === "undo") delete entry.decision;
+  else {
+    entry.decision = {
+      answer,
+      note: note?.trim() || undefined,
+      at: new Date().toISOString(),
+      proposal_at: entry.proposal.prepared_at,
+    };
+  }
+  await writeEntries(slug, entries);
+}
+
+/** True when the entry carries an answer to the proposal it currently shows. */
+export function hasCurrentDecision(e: NeedsYouEntry): boolean {
+  return Boolean(e.proposal && e.decision && e.decision.proposal_at === e.proposal.prepared_at);
+}
+
+/** Open entries Katie approved or asked to change, waiting for an agent to act. */
+export async function listAnsweredNeedsYou(): Promise<Array<NeedsYouEntry & { slug: string }>> {
+  return (await listOpenNeedsYou()).filter(
+    (e) => hasCurrentDecision(e) && e.decision?.answer !== "skipped",
+  );
+}
+
+/** Entries an agent cleared in the last `hours`, newest first. */
+export async function listRecentlyClearedByAgent(
+  hours: number,
+): Promise<Array<NeedsYouEntry & { slug: string }>> {
+  let slugs: string[];
+  try {
+    slugs = await readdir(await summariesRoot());
+  } catch {
+    return [];
+  }
+  const cutoff = Date.now() - hours * 3_600_000;
+  const out: Array<NeedsYouEntry & { slug: string }> = [];
+  for (const slug of slugs) {
+    if (!SLUG_RE.test(slug)) continue;
+    for (const e of await readEntries(slug)) {
+      if (e.cleared_at && e.cleared_by === "agent" && new Date(e.cleared_at).getTime() >= cutoff) {
+        out.push({ ...e, slug });
+      }
+    }
+  }
+  return out.sort((a, b) => (b.cleared_at ?? "").localeCompare(a.cleared_at ?? ""));
 }

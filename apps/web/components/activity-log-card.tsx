@@ -58,7 +58,7 @@ export async function ActivityLogCard() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-muted-foreground border-b text-left text-[11px] uppercase tracking-wide">
+                <tr className="text-muted-foreground border-b text-left text-xs uppercase tracking-wide">
                   <th className="py-2 pr-4 font-medium">When</th>
                   <th className="py-2 pr-4 font-medium">Action</th>
                   <th className="py-2 pr-4 font-medium">Entity</th>
@@ -97,14 +97,14 @@ function ActivityRow({
       </td>
       <td className="py-2 pr-4 align-top">
         <span
-          className={`inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide ${actionToneClasses(row.action)}`}
+          className={`inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide ${actionToneClasses(row.action)}`}
         >
           {row.action}
         </span>
       </td>
       <td className="py-2 pr-4 align-top">
         <div className="flex flex-col gap-0.5">
-          <span className="text-muted-foreground text-[11px] uppercase tracking-wide">
+          <span className="text-muted-foreground text-xs uppercase tracking-wide">
             {entityTypeLabel(row.entity_type)}
           </span>
           <p className="text-foreground text-sm leading-snug">
@@ -115,7 +115,7 @@ function ActivityRow({
           ) : null}
           {!description.resolved ? (
             <code
-              className="text-muted-foreground/70 break-all font-mono text-[10px]"
+              className="text-muted-foreground/70 break-all font-mono text-xs"
               title="Entity not found in current vault snapshot"
             >
               {row.entity_id}
@@ -157,13 +157,13 @@ function entityTypeLabel(entityType: UserActionRow["entity_type"]): string {
 function actionToneClasses(action: UserActionRow["action"]): string {
   switch (action) {
     case "pin":
-      return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400";
+      return "bg-success-soft text-success";
     case "demote":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400";
+      return "bg-warning-soft text-warning";
     case "dismiss":
       return "bg-muted text-muted-foreground";
     case "accept":
-      return "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400";
+      return "bg-secondary text-primary";
   }
 }
 

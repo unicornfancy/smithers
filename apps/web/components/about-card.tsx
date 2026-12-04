@@ -69,7 +69,7 @@ export function AboutCard({ version, activeModel, repoRoot }: Props) {
         </div>
 
         <div>
-          <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide mb-1.5">
+          <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide mb-1.5">
             Docs on disk
           </p>
           <ul className="flex flex-col divide-y">
@@ -90,7 +90,7 @@ export function AboutCard({ version, activeModel, repoRoot }: Props) {
                     {doc.blurb}
                   </span>
                 </div>
-                <code className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-[10px] shrink-0">
+                <code className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-xs shrink-0">
                   {doc.filename}
                 </code>
               </li>
@@ -98,7 +98,7 @@ export function AboutCard({ version, activeModel, repoRoot }: Props) {
           </ul>
         </div>
 
-        <p className="text-muted-foreground border-t pt-3 text-[11px]">
+        <p className="text-muted-foreground border-t pt-3 text-xs">
           Smithers runs locally — no remote, no telemetry. Issues and ideas
           go in{" "}
           <code className="bg-muted rounded px-1 py-0.5 font-mono">

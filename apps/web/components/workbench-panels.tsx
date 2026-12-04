@@ -176,7 +176,7 @@ export function ProjectLogPanel({
           {all.map((entry, i) => (
             <div key={`${entry.source}-${entry.date}-${i}`} className="py-3 first:pt-0 last:pb-0">
               <div className="mb-1 flex items-center gap-2">
-                <span className="text-muted-foreground text-[11px] tabular-nums">
+                <span className="text-muted-foreground text-xs tabular-nums">
                   {entry.date}
                 </span>
                 <span className="text-sm font-medium leading-snug">
@@ -184,7 +184,7 @@ export function ProjectLogPanel({
                 </span>
                 {entry.health ? <HealthBadgeInline health={entry.health} /> : null}
                 {entry.author ? (
-                  <span className="text-muted-foreground text-[11px]">
+                  <span className="text-muted-foreground text-xs">
                     {entry.author}
                   </span>
                 ) : null}
@@ -204,9 +204,9 @@ export function ProjectLogPanel({
 
 function HealthBadgeInline({ health }: { health: string }) {
   const styles: Record<string, string> = {
-    onTrack: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-    atRisk: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-    offTrack: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+    onTrack: "bg-success-soft text-success",
+    atRisk: "bg-warning-soft text-warning",
+    offTrack: "bg-destructive-soft text-destructive",
   };
   const label: Record<string, string> = {
     onTrack: "On Track",
@@ -217,7 +217,7 @@ function HealthBadgeInline({ health }: { health: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium",
+        "inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium",
         cls,
       )}
     >
@@ -251,7 +251,7 @@ export function OpenItemsPanel({
       {open.length === 0 && done.length === 0 ? (
         <p className="text-muted-foreground text-sm italic">
           No checkbox items yet. Add one below, or write{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             - [ ] Task
           </code>{" "}
           lines directly in the file.
@@ -278,7 +278,7 @@ export function OpenItemsPanel({
                 />
                 <div className="flex flex-wrap items-center gap-1.5">
                   {t.section ? (
-                    <p className="text-muted-foreground text-[11px] uppercase tracking-wide">
+                    <p className="text-muted-foreground text-xs uppercase tracking-wide">
                       {t.section}
                     </p>
                   ) : null}
@@ -337,7 +337,7 @@ export function OpenItemsPanel({
             </li>
           ))}
           {done.length > 4 ? (
-            <li className="text-muted-foreground/70 py-1 text-[11px]">
+            <li className="text-muted-foreground/70 py-1 text-xs">
               + {done.length - 4} more completed
             </li>
           ) : null}
@@ -354,14 +354,14 @@ function PriorityBadge({
   priority: "high" | "medium" | "low";
 }) {
   const styles = {
-    high: "bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300",
-    medium: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
-    low: "bg-slate-100 text-slate-500 dark:bg-slate-800/50 dark:text-slate-400",
+    high: "bg-destructive-soft text-destructive",
+    medium: "bg-warning-soft text-warning",
+    low: "bg-muted text-muted-foreground",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-1 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+        "inline-flex items-center rounded px-1 py-0.5 text-xs font-medium uppercase tracking-wide",
         styles[priority],
       )}
     >
@@ -383,9 +383,9 @@ function DueDateLabel({ due_date }: { due_date: string }) {
   return (
     <span
       className={cn(
-        "text-[11px]",
+        "text-xs",
         isPast
-          ? "text-amber-600 dark:text-amber-400"
+          ? "text-warning"
           : "text-muted-foreground",
       )}
     >
@@ -429,7 +429,7 @@ export function DraftsForProjectPanel({
         <p className="text-muted-foreground text-sm italic">
           No drafts attached to {projectName} yet. Drafts get attached when
           their frontmatter has{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             project_slug
           </code>{" "}
           set, or when they sit under a project folder.
@@ -443,7 +443,7 @@ export function DraftsForProjectPanel({
             <DraftRow key={d.draft_id} draft={d} dim />
           ))}
           {archived.length > 3 ? (
-            <li className="text-muted-foreground/70 py-1 text-[11px]">
+            <li className="text-muted-foreground/70 py-1 text-xs">
               + {archived.length - 3} more archived
             </li>
           ) : null}
@@ -481,11 +481,11 @@ function DraftRow({ draft, dim = false }: { draft: Draft; dim?: boolean }) {
           >
             {draft.title}
           </p>
-          <p className="text-muted-foreground truncate text-[11px]">
+          <p className="text-muted-foreground truncate text-xs">
             {draft.relative_path}
           </p>
         </div>
-        <span className="text-muted-foreground/80 shrink-0 text-[11px] tabular-nums">
+        <span className="text-muted-foreground/80 shrink-0 text-xs tabular-nums">
           {formatDate(draft.modified_at)}
         </span>
       </a>
@@ -537,7 +537,7 @@ export function FollowUpsForProjectPanel({
               <FollowUpRow key={f.follow_up_id} row={f} dim />
             ))}
             {followUps.resolved.length > 3 ? (
-              <li className="text-muted-foreground/70 py-1 text-[11px]">
+              <li className="text-muted-foreground/70 py-1 text-xs">
                 + {followUps.resolved.length - 3} more resolved
               </li>
             ) : null}
@@ -577,7 +577,7 @@ function FollowUpRow({
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-sm leading-snug">{row.task}</p>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           sent {row.sent}
           {row.follow_up_by ? ` · due ${row.follow_up_by}` : ""}
           {row.status_note ? ` · ${row.status_note}` : ""}
@@ -749,7 +749,7 @@ export function CallNotesPanel({
 
         {unprocessedRecordings.length > 0 ? (
           <div className="space-y-1">
-            <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+            <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
               Unprocessed · matched recordings
             </p>
             <ul className="flex flex-col divide-y">
@@ -856,7 +856,7 @@ function ProcessedCallsList({
   const hidden = notes.slice(TOP_N);
   return (
     <div className="space-y-1">
-      <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+      <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
         Processed · all-time
       </p>
       <ul className="flex flex-col divide-y">
@@ -926,7 +926,7 @@ function ProcessedCallRow({
             })}
           </span>
           <span
-            className="inline-flex items-center gap-1 rounded bg-emerald-100/60 px-1.5 py-0.5 text-[10px] font-medium text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-200"
+            className="inline-flex items-center gap-1 rounded bg-success-soft/60 px-1.5 py-0.5 text-xs font-medium text-success"
             title={savedRelPath ? `Saved at ${savedRelPath}` : undefined}
           >
             Notes saved
@@ -1021,7 +1021,7 @@ export function MilestonesPanel({ deadlines }: { deadlines: SiblingFile | null }
       >
         <ComingSoon>
           No{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             deadlines.md
           </code>{" "}
           file in the project folder. Add one with checkbox items and dates and
@@ -1065,7 +1065,7 @@ export function PartnerInfoPanel({
       {!project.partner ? (
         <ComingSoon>
           This project doesn&rsquo;t have a partner assigned yet. Add{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             partner: &lt;slug&gt;
           </code>{" "}
           to its frontmatter to surface partner info from Hive Mind.
@@ -1075,7 +1075,7 @@ export function PartnerInfoPanel({
           No Hive Mind profile found for{" "}
           <span className="text-foreground font-medium">{project.partner}</span>
           . Once the local Hive Mind clone is wired and the partner has a{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             partner-knowledge.md
           </code>
           , it will load here.
@@ -1087,7 +1087,7 @@ export function PartnerInfoPanel({
               {partner.tags.map((t) => (
                 <li
                   key={t}
-                  className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-[10px] uppercase tracking-wide"
+                  className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs uppercase tracking-wide"
                 >
                   {t}
                 </li>
@@ -1097,7 +1097,7 @@ export function PartnerInfoPanel({
           <Markdown source={partner.summary} />
           {partner.team.length > 0 ? (
             <div>
-              <p className="text-muted-foreground mb-1 text-[11px] font-medium uppercase tracking-wide">
+              <p className="text-muted-foreground mb-1 text-xs font-medium uppercase tracking-wide">
                 Partner team
               </p>
               <ul className="flex flex-col divide-y">

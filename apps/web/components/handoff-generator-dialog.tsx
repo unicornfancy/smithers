@@ -217,7 +217,7 @@ function InputsPhase(props: {
           value={props.preparedBy}
           onChange={(e) => props.onPreparedBy(e.target.value)}
           disabled={props.disabled}
-          className="border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-2.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+          className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 w-full rounded-lg border px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2"
           placeholder="Your name"
         />
       </div>
@@ -253,7 +253,7 @@ function InputsPhase(props: {
         disabled={props.disabled}
         rows={2}
       />
-      <p className="text-muted-foreground text-[11px] italic">
+      <p className="text-muted-foreground text-xs italic">
         Smithers pre-gathers project metadata (vault frontmatter, HM
         partner-knowledge + project info, Linear project metadata) and feeds
         those into the agent automatically. The skill&apos;s MCP-side crawl
@@ -278,13 +278,13 @@ function Field(props: {
       <label className="text-foreground mb-0.5 block text-sm font-medium">
         {props.label}
       </label>
-      <p className="text-muted-foreground mb-1 text-[11px]">{props.hint}</p>
+      <p className="text-muted-foreground mb-1 text-xs">{props.hint}</p>
       <textarea
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         disabled={props.disabled}
         rows={props.rows}
-        className="border-input bg-background focus-visible:ring-ring w-full resize-y rounded-md border p-2.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+        className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full resize-y rounded-lg border p-2.5 text-sm focus-visible:outline-none focus-visible:ring-2"
       />
     </div>
   );
@@ -301,12 +301,12 @@ function ReviewPhase(props: {
   return (
     <div className="space-y-3">
       {props.questions.length > 0 ? (
-        <div className="rounded-md border border-amber-500/30 bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
-          <p className="text-amber-900 dark:text-amber-200 font-medium">
+        <div className="rounded-md border border-warning/30 bg-warning-soft p-3 text-sm ">
+          <p className="text-warning font-medium">
             {props.questions.length} open question
             {props.questions.length === 1 ? "" : "s"}
           </p>
-          <ul className="mt-1 list-disc pl-5 text-amber-900/90 text-[13px] dark:text-amber-200/90">
+          <ul className="mt-1 list-disc pl-5 text-warning text-[13px] ">
             {props.questions.map((q, i) => (
               <li key={i}>{q}</li>
             ))}
@@ -333,7 +333,7 @@ function ReviewPhase(props: {
           onChange={(e) => props.onChange(e.target.value)}
           disabled={props.disabled}
           rows={24}
-          className="border-input bg-background focus-visible:ring-ring w-full resize-y rounded-md border p-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-1"
+          className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full resize-y rounded-lg border p-3 font-mono text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2"
         />
       )}
     </div>

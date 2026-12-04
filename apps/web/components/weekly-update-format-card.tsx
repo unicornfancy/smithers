@@ -148,7 +148,7 @@ export function WeeklyUpdateFormatCard({ initialTemplate }: Props) {
         />
 
         <div className="flex items-center justify-between">
-          <p className="text-muted-foreground text-[11px]">
+          <p className="text-muted-foreground text-xs">
             Saves to{" "}
             <code className="bg-muted rounded px-1 py-0.5 font-mono">
               weekly_update.format_template

@@ -110,7 +110,7 @@ export function ScheduleCard({ initial }: Props) {
             disabled={!draft.enabled}
             onChange={(e) => setDraft((d) => ({ ...d, time: e.target.value }))}
             className={cn(
-              "border-input bg-background focus-visible:ring-ring",
+              "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
               "h-8 rounded-md border px-2 text-sm tabular-nums",
               "focus-visible:outline-none focus-visible:ring-1",
               "disabled:opacity-60",
@@ -152,7 +152,7 @@ export function ScheduleCard({ initial }: Props) {
         </div>
 
         {lastResult ? (
-          <p className="text-muted-foreground border-t pt-2 text-[11px]">
+          <p className="text-muted-foreground border-t pt-2 text-xs">
             Last run: {lastResult}
           </p>
         ) : null}

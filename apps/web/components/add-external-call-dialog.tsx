@@ -161,7 +161,7 @@ export function AddExternalCallDialog({
                 rows={10}
                 disabled={pending}
                 className={cn(
-                  "border-input bg-background focus-visible:ring-ring",
+                  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                   "w-full rounded-md border px-3 py-2 font-mono text-sm leading-relaxed",
                   "focus-visible:outline-none focus-visible:ring-1",
                 )}
@@ -340,7 +340,7 @@ function ModeButton({
 }
 
 const inputCls = cn(
-  "border-input bg-background focus-visible:ring-ring",
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
   "w-full rounded-md border px-2 py-1.5 text-sm",
   "focus-visible:outline-none focus-visible:ring-1",
 );

@@ -130,12 +130,12 @@ export function IntervalJobCard({
               }
               placeholder="https://docs.google.com/spreadsheets/d/…/edit?gid=…"
               className={cn(
-                "border-input bg-background focus-visible:ring-ring",
+                "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                 "h-8 w-full rounded-md border px-2 text-sm",
                 "focus-visible:outline-none focus-visible:ring-1",
               )}
             />
-            <span className="text-muted-foreground text-[11px]">
+            <span className="text-muted-foreground text-xs">
               Include the <code>?gid=</code> or <code>#gid=</code> of the specific tab to ingest — other tabs are ignored.
             </span>
           </label>
@@ -167,7 +167,7 @@ export function IntervalJobCard({
               }))
             }
             className={cn(
-              "border-input bg-background focus-visible:ring-ring",
+              "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
               "h-8 w-20 rounded-md border px-2 text-sm tabular-nums",
               "focus-visible:outline-none focus-visible:ring-1",
               "disabled:opacity-60",
@@ -207,7 +207,7 @@ export function IntervalJobCard({
         </div>
 
         {lastResult ? (
-          <p className="text-muted-foreground border-t pt-2 text-[11px]">
+          <p className="text-muted-foreground border-t pt-2 text-xs">
             Last run: {lastResult}
           </p>
         ) : null}

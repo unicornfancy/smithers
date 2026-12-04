@@ -113,7 +113,7 @@ export function SuggestedZendeskTickets({ projectSlug }: Props) {
       <summary
         className={cn(
           "flex cursor-pointer list-none items-center gap-2",
-          "text-muted-foreground text-[11px] font-medium uppercase tracking-wide",
+          "text-muted-foreground text-xs font-medium uppercase tracking-wide",
           "hover:text-foreground",
         )}
       >
@@ -132,7 +132,7 @@ export function SuggestedZendeskTickets({ projectSlug }: Props) {
             e.stopPropagation();
             void load();
           }}
-          className="text-muted-foreground hover:text-foreground ml-auto text-[10px] normal-case tracking-normal underline-offset-2 hover:underline disabled:opacity-50"
+          className="text-muted-foreground hover:text-foreground ml-auto text-xs normal-case tracking-normal underline-offset-2 hover:underline disabled:opacity-50"
           disabled={state.kind === "loading"}
           title="Re-run search"
         >
@@ -157,7 +157,7 @@ export function SuggestedZendeskTickets({ projectSlug }: Props) {
           <p className="text-muted-foreground text-xs">
             No partner contact emails or per-project search terms configured.
             Add contacts to the partner&apos;s{" "}
-            <code className="bg-muted rounded px-1 py-0.5 text-[10px]">
+            <code className="bg-muted rounded px-1 py-0.5 text-xs">
               partner-knowledge.md
             </code>{" "}
             or per-project search terms via the settings cog above.
@@ -185,7 +185,7 @@ export function SuggestedZendeskTickets({ projectSlug }: Props) {
                     rel="noreferrer"
                     className="text-foreground inline-flex items-center gap-1 text-[13px] leading-snug hover:underline"
                   >
-                    <span className="text-muted-foreground font-mono text-[10px]">
+                    <span className="text-muted-foreground font-mono text-xs">
                       #{t.id}
                     </span>
                     <span className="truncate">
@@ -193,7 +193,7 @@ export function SuggestedZendeskTickets({ projectSlug }: Props) {
                     </span>
                     <ExternalLink className="size-2.5 opacity-60" />
                   </a>
-                  <div className="text-muted-foreground flex items-center gap-2 text-[10px]">
+                  <div className="text-muted-foreground flex items-center gap-2 text-xs">
                     {t.status ? <span>{t.status}</span> : null}
                     {t.updated_at ? (
                       <span>· updated {t.updated_at.slice(0, 10)}</span>
@@ -205,7 +205,7 @@ export function SuggestedZendeskTickets({ projectSlug }: Props) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-6 shrink-0 gap-1 px-2 text-[11px]"
+                  className="h-6 shrink-0 gap-1 px-2 text-xs"
                   onClick={() => void handleAttach(t)}
                   disabled={attaching === t.id}
                 >

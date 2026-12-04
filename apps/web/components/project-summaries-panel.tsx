@@ -13,10 +13,10 @@ function freshness(generatedAt: string): { label: string; className: string } {
   const date = new Date(generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const className =
     days <= 5
-      ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300"
+      ? "bg-success-soft text-success"
       : days <= 14
-        ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
-        : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300";
+        ? "bg-warning-soft text-warning"
+        : "bg-destructive-soft text-destructive";
   return { label: `${date} · ${age}`, className };
 }
 

@@ -24,9 +24,9 @@ interface Props {
 
 /**
  * Inline "Draft reply" button on each Zendesk thread card. Phase H flow:
- *   click → ContextPicker dialog (review pinned context + attach extras)
- *   → user clicks Generate → draft-zendesk-reply agent runs with curated
- *   extra_context → AiDraftDialog opens with the generated reply.
+ * click → ContextPicker dialog (review pinned context + attach extras)
+ * → user clicks Generate → draft-zendesk-reply agent runs with curated
+ * extra_context → AiDraftDialog opens with the generated reply.
  */
 export function DraftZendeskReplyButton({
   projectSlug,
@@ -144,7 +144,7 @@ export function DraftZendeskReplyButton({
         onClick={openPicker}
         disabled={pending}
         title="Draft a reply for this thread"
-        className="h-6 shrink-0 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+        className="h-6 shrink-0 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
       >
         {pending ? (
           <Loader2 className="size-3 animate-spin" />

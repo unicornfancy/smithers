@@ -55,7 +55,7 @@ export function ConvertFollowUpToTaskButton({
       aria-label={`Convert to to-do: ${truncate(label, 60)}`}
       className={cn(
         "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded",
-        "text-muted-foreground hover:text-violet-600 hover:bg-violet-500/10",
+        "text-muted-foreground hover:text-primary hover:bg-primary/10",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
         pending && "opacity-100",

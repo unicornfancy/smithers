@@ -119,7 +119,7 @@ function StallSection({
       <div className="flex items-center gap-2">
         <span
           className={[
-            "inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide",
+            "inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium uppercase tracking-wide",
             toneClasses(tone),
           ].join(" ")}
         >
@@ -209,12 +209,12 @@ function severityLabel(severity: StallItem["severity"]): string {
 function toneClasses(tone: "danger" | "warn" | "neutral" | "info"): string {
   switch (tone) {
     case "danger":
-      return "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400";
+      return "bg-destructive-soft text-destructive";
     case "warn":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400";
+      return "bg-warning-soft text-warning";
     case "neutral":
       return "bg-muted text-muted-foreground";
     case "info":
-      return "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400";
+      return "bg-secondary text-primary";
   }
 }

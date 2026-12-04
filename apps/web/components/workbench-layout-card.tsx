@@ -72,7 +72,7 @@ export function WorkbenchLayoutCard() {
                 <div className="flex items-center gap-2 text-sm font-medium">
                   {opt.label}
                   {isActive ? (
-                    <span className="text-muted-foreground bg-muted rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+                    <span className="text-muted-foreground bg-muted rounded px-1.5 py-0.5 text-xs uppercase tracking-wide">
                       Active
                     </span>
                   ) : null}

@@ -49,7 +49,7 @@ export async function HiveMindReconcileCard() {
     <Card
       className={
         missingCount > 0
-          ? "border-amber-200 dark:border-amber-900/50"
+          ? "border-warning/30"
           : ""
       }
     >
@@ -58,7 +58,7 @@ export async function HiveMindReconcileCard() {
           <Network className="text-muted-foreground size-4" />
           Hive Mind reconciliation
           {missingCount > 0 ? (
-            <span className="bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide">
+            <span className="bg-warning-soft text-warning inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide">
               <CircleAlert className="size-3" />
               {missingCount} missing
             </span>
@@ -103,7 +103,7 @@ function VaultPartnersTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-muted-foreground border-b text-left text-[11px] uppercase tracking-wide">
+              <tr className="text-muted-foreground border-b text-left text-xs uppercase tracking-wide">
                 <th className="py-2 pr-4 font-medium">Partner</th>
                 <th className="py-2 pr-4 font-medium">Project</th>
                 <th className="py-2 pr-4 font-medium">Hive Mind</th>
@@ -121,7 +121,7 @@ function VaultPartnersTable({
                       <span className="text-foreground text-sm font-medium">
                         {p.display_name}
                       </span>
-                      <code className="text-muted-foreground font-mono text-[11px]">
+                      <code className="text-muted-foreground font-mono text-xs">
                         {p.partner_slug}
                       </code>
                     </div>
@@ -131,12 +131,12 @@ function VaultPartnersTable({
                   </td>
                   <td className="py-2 pr-4 align-top">
                     {p.hive_mind_present ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1 rounded bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success ">
                         <CheckCircle2 className="size-3" />
                         in sync
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
+                      <span className="inline-flex items-center gap-1 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning ">
                         <AlertCircle className="size-3" />
                         missing
                       </span>
@@ -176,7 +176,7 @@ function HiveMindPartnersList({
       </h3>
       <p className="text-muted-foreground text-xs">
         Existing partner directories under{" "}
-        <code className="bg-muted rounded px-1 py-0.5 font-mono text-[11px]">
+        <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
           knowledge/partners/
         </code>
         . Read-only reference.
@@ -197,7 +197,7 @@ function HiveMindPartnersList({
               </span>
               {p.nda ? (
                 <span
-                  className="bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 shrink-0 rounded px-1 text-[10px] font-medium uppercase"
+                  className="bg-warning-soft text-warning shrink-0 rounded px-1 text-xs font-medium uppercase"
                   title="NDA partner"
                 >
                   NDA

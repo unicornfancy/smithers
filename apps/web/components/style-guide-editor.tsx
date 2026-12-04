@@ -163,7 +163,7 @@ export function StyleGuideEditor({
 
         {/* Actions + save status */}
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground inline-block w-[120px] text-right text-[11px] tabular-nums">
+          <span className="text-muted-foreground inline-block w-[120px] text-right text-xs tabular-nums">
             {saving
               ? "Saving..."
               : savedFlash
@@ -200,13 +200,13 @@ export function StyleGuideEditor({
           onChange={(e) => setContent(e.target.value)}
           spellCheck
           className={cn(
-            "border-input bg-background focus-visible:ring-ring",
+            "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
             "h-[70vh] w-full rounded-md border p-3 font-mono text-sm leading-relaxed",
             "focus-visible:outline-none focus-visible:ring-1",
             "resize-y",
           )}
         />
-        <div className="border-input bg-background h-[70vh] overflow-y-auto rounded-md border p-4">
+        <div className="border-transparent bg-muted focus-visible:bg-card h-[70vh] overflow-y-auto rounded-lg border p-4">
           {content.trim() ? (
             <Markdown source={content} />
           ) : (
@@ -217,9 +217,9 @@ export function StyleGuideEditor({
         </div>
       </div>
 
-      <p className="text-muted-foreground text-[11px]">
+      <p className="text-muted-foreground text-xs">
         Auto-saves 1.5s after you stop typing. Stored at{" "}
-        <code className="bg-muted rounded px-1 py-0.5 text-[10px] font-mono">
+        <code className="bg-muted rounded px-1 py-0.5 text-xs font-mono">
           {myVoicePath}
         </code>
       </p>

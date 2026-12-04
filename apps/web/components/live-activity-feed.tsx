@@ -133,12 +133,12 @@ export function LiveActivityFeed({
                   aria-pressed={isSelected}
                   title={s.reason}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] transition-colors",
+                    "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isSelected
                       ? "bg-foreground text-background"
                       : s.configured
-                        ? "bg-emerald-100/60 text-emerald-900 hover:bg-emerald-200/70 dark:bg-emerald-900/30 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
+                        ? "bg-success-soft/60 text-success hover:bg-success-soft/70"
                         : "bg-muted text-muted-foreground hover:bg-muted/80",
                     !clickable && "cursor-default opacity-70",
                   )}
@@ -169,7 +169,7 @@ export function LiveActivityFeed({
               <button
                 type="button"
                 onClick={() => setSelected(new Set())}
-                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px]"
+                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs"
                 title="Clear filters"
               >
                 <X className="size-3" />
@@ -252,7 +252,7 @@ function ActivityRow({
               <span
                 className={cn(
                   "text-foreground shrink-0 text-sm font-medium",
-                  event.actor.is_external && "text-amber-700 dark:text-amber-400",
+                  event.actor.is_external && "text-warning",
                 )}
               >
                 {event.actor.name}
@@ -261,7 +261,7 @@ function ActivityRow({
             {event.actor?.is_external ? (
               <Badge
                 variant="outline"
-                className="h-4 shrink-0 border-amber-500/40 px-1 text-[9px] font-normal uppercase text-amber-700 dark:text-amber-400"
+                className="h-4 shrink-0 border-warning/40 px-1 text-xs font-normal uppercase text-warning"
               >
                 partner
               </Badge>
@@ -271,7 +271,7 @@ function ActivityRow({
               <ExternalLink className="size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-60" />
             ) : null}
           </div>
-          <p className="text-muted-foreground truncate text-[11px]">
+          <p className="text-muted-foreground truncate text-xs">
             <SourceLabel source={event.source} />
             {event.excerpt ? <> · {event.excerpt}</> : null}
           </p>
@@ -291,7 +291,7 @@ function ActivityRow({
             }
           />
           <span
-            className="text-muted-foreground/80 mt-0.5 text-[11px] tabular-nums"
+            className="text-muted-foreground/80 mt-0.5 text-xs tabular-nums"
             suppressHydrationWarning
           >
             {formatRelative(event.timestamp)}
@@ -342,7 +342,7 @@ function IssueFollowUpInline({
 
   if (has_activity) {
     return (
-      <div className="ml-6 flex items-center gap-2 rounded border border-amber-500/40 bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+      <div className="ml-6 flex items-center gap-2 rounded border border-warning/40 bg-warning-soft px-2 py-1.5 text-xs text-warning ">
         <span className="flex-1">Response detected — resolve this follow-up?</span>
         <ResolveFollowUpButton
           projectSlug={projectSlug}
@@ -371,7 +371,7 @@ function IssueFollowUpInline({
     : "no due date";
 
   return (
-    <p className="text-muted-foreground pl-6 text-[11px]">
+    <p className="text-muted-foreground pl-6 text-xs">
       Watching for reply · {dueText}
     </p>
   );
@@ -423,7 +423,7 @@ function SourceLabel({ source }: { source: ActivitySource }) {
 
 function MockNotice() {
   return (
-    <div className="bg-muted/40 text-muted-foreground rounded-md border border-dashed p-2 text-[11px]">
+    <div className="bg-muted/40 text-muted-foreground rounded-md border border-dashed p-2 text-xs">
       Demo data — wire ContextA8C to see real activity. Same project + same day
       generates the same mock events so screenshots stay stable.
     </div>
@@ -438,7 +438,7 @@ function DegradedNotice({
   hasCache: boolean;
 }) {
   return (
-    <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-50 p-2 text-[11px] text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+    <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft p-2 text-xs text-warning ">
       <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
       <div>
         <p className="font-medium">Activity feed is degraded</p>

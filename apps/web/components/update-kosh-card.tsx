@@ -38,7 +38,7 @@ type UpdateResponse =
   | { ok: false; reason: string; message: string };
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 rounded-lg border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 /**
  * Diagnostics card for the Kosh clone. Shows current channel + version,
@@ -155,7 +155,7 @@ export function UpdateKoshCard() {
         ) : currentLabel ? (
           <p className="text-muted-foreground text-xs">
             Current:{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono text-[11px]">
+            <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
               {currentLabel}
             </code>
           </p>
@@ -234,7 +234,7 @@ export function UpdateKoshCard() {
                     Pin
                   </Button>
                 </div>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   Locks Kosh at this tag; auto-updates skip until you switch
                   channels or pick a newer tag.
                 </p>
@@ -262,7 +262,7 @@ export function UpdateKoshCard() {
         ) : null}
 
         {lastSync?.ok && lastSync.changed ? (
-          <div className="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-900/50 flex items-start gap-2 rounded-md border p-3 text-xs">
+          <div className="bg-success-soft text-success border-success/30 flex items-start gap-2 rounded-md border p-3 text-xs">
             <CheckCircle2 className="size-3.5 shrink-0" />
             <div className="space-y-1">
               <p className="font-medium">{lastSync.summary}</p>
@@ -299,7 +299,7 @@ function ChannelButton({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-60",
         active
-          ? "border-emerald-500/60 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+          ? "border-success/60 bg-success-soft text-success"
           : "bg-background hover:bg-muted",
       )}
     >

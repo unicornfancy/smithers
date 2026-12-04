@@ -7,6 +7,7 @@ import {
   CalendarOff,
   FileText,
   FolderKanban,
+  Sun,
   Inbox,
   ListChecks,
   Newspaper,
@@ -27,6 +28,7 @@ type NavItem = {
 };
 
 const NAV: NavItem[] = [
+  { href: "/today", label: "Today", icon: Sun },
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/calls", label: "Calls", icon: PhoneCall },
   { href: "/drafts", label: "Drafts", icon: PenLine },
@@ -70,7 +72,7 @@ export function AppSidebar() {
         >
           <Sparkles className="size-3.5" />
           <span className="flex-1 text-left">Ask Smithers</span>
-          <kbd className="bg-sidebar-accent/40 rounded px-1 py-0.5 font-mono text-[10px]">
+          <kbd className="bg-sidebar-accent/40 rounded px-1 py-0.5 font-mono text-xs">
             ⌘K
           </kbd>
         </button>
@@ -87,9 +89,9 @@ export function AppSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  ? "bg-sidebar-accent text-sidebar-primary"
                   : "text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
               )}
             >

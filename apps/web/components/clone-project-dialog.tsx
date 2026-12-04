@@ -29,7 +29,7 @@ interface Props {
 }
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-8 rounded-md border px-2 text-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-8 rounded-lg border px-2 text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 interface Tier1 {
   partner?: string;
@@ -262,7 +262,7 @@ export function CloneProjectDialog({ project }: Props) {
                   placeholder="https://linear.app/team51/project/pocket-nyc-phase-3-abc123"
                   className={inputClass}
                 />
-                <span className="text-muted-foreground text-[11px]">
+                <span className="text-muted-foreground text-xs">
                   ID and slug fill in below automatically.
                 </span>
               </label>
@@ -299,7 +299,7 @@ export function CloneProjectDialog({ project }: Props) {
               <p className="text-foreground text-xs font-medium">
                 Partner identity — always copied
               </p>
-              <ul className="text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+              <ul className="text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                 {[
                   ["partner", tier1.partner],
                   ["hive_mind_partner_slug", tier1.hive_mind_partner_slug],
@@ -374,7 +374,7 @@ export function CloneProjectDialog({ project }: Props) {
               <p className="text-foreground text-xs font-medium">
                 Always fresh — not carried
               </p>
-              <p className="text-muted-foreground text-[11px]">
+              <p className="text-muted-foreground text-xs">
                 Zendesk tickets, call notes, follow-ups, personal notes,
                 Open Items, project ID, agenda file, Fathom search terms
                 — all belong to the source phase and won't follow.

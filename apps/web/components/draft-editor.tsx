@@ -162,7 +162,7 @@ export function DraftEditor({ draftId, initialBody, archived }: Props) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs">
           {archived
             ? "Read-only · archived"
             : saving
@@ -240,7 +240,7 @@ export function DraftEditor({ draftId, initialBody, archived }: Props) {
           readOnly={archived}
           spellCheck
           className={cn(
-            "border-input bg-background focus-visible:ring-ring",
+            "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
             "min-h-[60vh] w-full rounded-md border p-3 font-mono text-sm leading-relaxed",
             "focus-visible:outline-none focus-visible:ring-1",
             "resize-y",
@@ -255,7 +255,7 @@ export function DraftEditor({ draftId, initialBody, archived }: Props) {
       </div>
 
       {!archived ? (
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           Auto-saves 1.5s after you stop typing. Cmd/Ctrl-S to save now.
         </p>
       ) : null}
@@ -266,17 +266,17 @@ export function DraftEditor({ draftId, initialBody, archived }: Props) {
 /**
  * Convert a rich-text HTML clipboard payload to plain text with
  * markdown links preserved. Two passes:
- *   1. Walk every `<a href>` and replace it with `[text](href)`.
- *   2. Strip all remaining HTML to leave only the text content.
+ * 1. Walk every `<a href>` and replace it with `[text](href)`.
+ * 2. Strip all remaining HTML to leave only the text content.
  *
  * We parse with the browser's DOMParser — no `dangerouslySetInnerHTML`,
  * no script execution risk (DOMParser produces an inert document).
  *
  * Edge cases handled:
- *   - Nested anchors (rare; outer wins, inner becomes its text)
- *   - Anchors with no href (treated as plain text)
- *   - Empty/whitespace anchor text (uses the href as the label)
- *   - Block-level elements rendered with newline separators
+ * - Nested anchors (rare; outer wins, inner becomes its text)
+ * - Anchors with no href (treated as plain text)
+ * - Empty/whitespace anchor text (uses the href as the label)
+ * - Block-level elements rendered with newline separators
  */
 function htmlToMarkdownLinks(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");

@@ -29,12 +29,12 @@ export function HiveMindDraftsSection({ drafts }: Props) {
                 </p>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {d.frontmatter.date ? (
-                    <span className="text-muted-foreground text-[11px] tabular-nums">
+                    <span className="text-muted-foreground text-xs tabular-nums">
                       {d.frontmatter.date}
                     </span>
                   ) : null}
                   {d.frontmatter.type ? (
-                    <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+                    <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-xs uppercase tracking-wide">
                       {d.frontmatter.type}
                     </span>
                   ) : null}
@@ -54,15 +54,15 @@ export function HiveMindDraftsSection({ drafts }: Props) {
 function DraftStatusBadge({ status }: { status: string }) {
   const lower = status.toLowerCase();
   const styles: Record<string, string> = {
-    draft: "bg-slate-100 text-slate-600 dark:bg-slate-800/50 dark:text-slate-300",
-    "in-progress": "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-    review: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-    approved: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-    sent: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
+    draft: "bg-muted text-muted-foreground",
+    "in-progress": "bg-secondary text-primary",
+    review: "bg-warning-soft text-warning",
+    approved: "bg-success-soft text-success",
+    sent: "bg-success-soft text-success",
   };
   return (
     <span className={cn(
-      "rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+      "rounded px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide",
       styles[lower] ?? "bg-muted text-muted-foreground",
     )}>
       {status}

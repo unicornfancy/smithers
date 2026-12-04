@@ -95,8 +95,8 @@ function DaysChip({ days }: { days: number }) {
     return (
       <span
         className={cn(
-          "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
-          "bg-rose-50 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200",
+          "shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+          "bg-destructive-soft text-destructive",
         )}
         title={`${Math.abs(days)} day(s) overdue`}
       >
@@ -108,8 +108,8 @@ function DaysChip({ days }: { days: number }) {
     return (
       <span
         className={cn(
-          "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
-          "bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
+          "shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+          "bg-warning-soft text-warning",
         )}
       >
         {days === 0 ? "today" : `${days}d`}
@@ -117,7 +117,7 @@ function DaysChip({ days }: { days: number }) {
     );
   }
   return (
-    <span className="bg-muted text-foreground shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
+    <span className="bg-muted text-foreground shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold tabular-nums">
       {days}d
     </span>
   );
@@ -131,8 +131,8 @@ function humanizeHealth(health: string): string {
 
 function healthClass(health: string): string {
   if (health === "offTrack")
-    return "text-rose-700 dark:text-rose-300 font-medium";
+    return "text-destructive font-medium";
   if (health === "atRisk")
-    return "text-amber-700 dark:text-amber-300 font-medium";
+    return "text-warning font-medium";
   return "";
 }

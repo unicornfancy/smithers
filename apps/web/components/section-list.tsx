@@ -186,7 +186,7 @@ function SectionWrapper({
         <Button
           variant="ghost"
           size="sm"
-          className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-[11px]"
+          className="text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-xs"
           onClick={onToggleHidden}
           title={hidden ? "Show this section" : "Hide this section"}
         >

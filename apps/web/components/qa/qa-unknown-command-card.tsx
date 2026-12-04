@@ -57,10 +57,10 @@ export function QaUnknownCommandCard({ command }: Props) {
   }
 
   return (
-    <Card className="border-rose-200 bg-rose-50 dark:border-rose-900/50 dark:bg-rose-950/20">
+    <Card className="border-destructive/30 bg-destructive-soft ">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <PackageOpen className="size-4 text-rose-700 dark:text-rose-300" />
+          <PackageOpen className="size-4 text-destructive " />
           Kosh doesn&apos;t recognize{" "}
           <code className="rounded bg-muted px-1 font-mono text-sm">
             /kosh:{command}
@@ -87,7 +87,7 @@ export function QaUnknownCommandCard({ command }: Props) {
           )}
           {pending ? "Pulling…" : "Update Kosh"}
         </Button>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           Same as Settings → Diagnostics → Update Kosh. Runs
           <code className="mx-1 font-mono">git pull --ff-only</code> in
           your Kosh clone.

@@ -44,9 +44,9 @@ export function HighlightBanner({ isoWeek, windowLabel }: Props) {
   }
 
   return (
-    <Card className="border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20">
+    <Card className="border-warning/30 bg-warning-soft ">
       <CardContent className="flex items-center gap-3 py-3">
-        <Sparkles className="size-4 shrink-0 text-amber-700 dark:text-amber-300" />
+        <Sparkles className="size-4 shrink-0 text-warning " />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">
             Capture this week&apos;s highlight ({isoWeek})

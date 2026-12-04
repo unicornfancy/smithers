@@ -1,0 +1,40 @@
+---
+name: smithers-run-approvals
+description: Carry out the proposals Katie approved on the Smithers Today page, and revise the ones she sent back with a note. Use when asked "run my approvals", "do what I approved", "carry out today's approvals", or "I've answered the Today page".
+---
+
+# Run approvals
+
+Katie answers proposals on the Today page (`/today`). This carries out what she approved. See the `smithers` skill for the CLI.
+
+## 1. Read her answers
+
+```
+smithers needs approvals
+```
+
+Each entry has `proposal` (`mode`, `summary`, `detail`) and `decision` (`answer`, `note`). Only `approved` and `changes` come back; skipped entries are left alone.
+
+## 2. Carry out each one
+
+Work through them one at a time.
+
+**`approved`, mode `approve`.** Do exactly what the proposal's `detail` says, no more. Her approval is for that text. If her `note` changes it ("yes, but Jan 20"), apply the note where it is unambiguous and say so in the report; if the note is unclear, treat it as `changes`.
+
+- Before writing, re-read the target. If it has changed since the proposal was prepared (someone already set the date, posted an update, closed the issue), do not write. Clear the entry if it is settled, or prepare a fresh proposal.
+- Writes that are allowed after an approval: Linear target dates, project updates, assignees, labels and issue status, through the Linear connector.
+- After the write, read the target back to confirm it took, then `smithers needs clear <slug> <id> --note "<what you did, with the date>"`.
+
+**`approved`, mode `draft` or `you`.** These are hers to send or decide; an approval here means the draft or the plan is fine. Do nothing outward. Leave a reply-owed entry open until the thread shows her reply; clear an `item` with a note.
+
+**`changes`.** Revise the proposal using her note and save it again with `smithers needs propose`. That puts it back on the Today page for a new answer. Do not carry it out in the same run.
+
+## 3. Limits
+
+- Never send, post or reply to a partner or on a public or team channel: Zendesk, P2, Slack, email and GitHub comments stay drafts, whatever the proposal says. If an approved proposal asks for one of those, do not do it; say so and turn it into a `draft`.
+- An approval covers one proposal once. Do not reuse it for a similar change elsewhere.
+- If a write fails, leave the entry open, do not retry in a loop, and report the error.
+
+## 4. Report
+
+One line per entry: what was done, with a link to the thing changed; what was revised and is back on the Today page; what was left alone and why.

@@ -34,7 +34,7 @@ export function PartnerCard({
         <CardTitle className="flex items-center gap-2 text-base">
           <span>{partner.title ?? "Partner"}</span>
           {partner.nda ? (
-            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium bg-warning-soft text-warning ">
               NDA
             </span>
           ) : null}
@@ -69,7 +69,7 @@ export function PartnerCard({
               <li
                 key={t}
                 className={cn(
-                  "bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-[10px] uppercase tracking-wide",
+                  "bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs uppercase tracking-wide",
                 )}
               >
                 {t}
@@ -79,7 +79,7 @@ export function PartnerCard({
         ) : null}
         {(partner.contacts ?? []).length > 0 ? (
           <div className="space-y-1">
-            <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+            <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
               Contacts
             </p>
             <ul className="flex flex-col gap-1">

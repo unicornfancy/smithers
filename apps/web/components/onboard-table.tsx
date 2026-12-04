@@ -469,14 +469,14 @@ function SetupDialog({
               onChange={(e) => setProjectSlug(e.target.value)}
               className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm"
             />
-            <p className="text-muted-foreground mt-1 text-[11px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               Use a partner-specific slug. Generic slugs like{" "}
               <code className="bg-muted rounded px-1">phase-2</code> or{" "}
               <code className="bg-muted rounded px-1">redesign</code> collide
               with other projects when matching follow-ups.
             </p>
             {isGenericSlug(projectSlug) && partnerSlug.trim() ? (
-              <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">
+              <p className="mt-1 text-xs text-warning ">
                 Too generic — the vault will be created as{" "}
                 <code className="bg-muted rounded px-1">
                   {partnerSlug.trim()}-{projectSlug}
@@ -732,14 +732,14 @@ function ConnectDialog({
               onChange={(e) => setProjectSlug(e.target.value)}
               className="mt-1 w-full rounded-md border bg-background px-2 py-1.5 text-sm"
             />
-            <p className="text-muted-foreground mt-1 text-[11px]">
+            <p className="text-muted-foreground mt-1 text-xs">
               Use a partner-specific slug. Generic slugs like{" "}
               <code className="bg-muted rounded px-1">phase-2</code> or{" "}
               <code className="bg-muted rounded px-1">redesign</code> collide
               with other projects when matching follow-ups.
             </p>
             {isGenericSlug(projectSlug) && partnerSlug.trim() ? (
-              <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">
+              <p className="mt-1 text-xs text-warning ">
                 Too generic — the vault will be created as{" "}
                 <code className="bg-muted rounded px-1">
                   {partnerSlug.trim()}-{projectSlug}

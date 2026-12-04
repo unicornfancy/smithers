@@ -39,7 +39,7 @@ const GATE_HINT: Record<GateType, string> = {
 };
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 font-mono text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 w-full rounded-lg border px-3 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 /**
  * Renders when a QA run failed because Kosh v2's reachability-gate
@@ -92,10 +92,10 @@ export function QaGateFailedCard({
   }
 
   return (
-    <Card className="border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20">
+    <Card className="border-warning/30 bg-warning-soft ">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldAlert className="size-4 text-amber-700 dark:text-amber-300" />
+          <ShieldAlert className="size-4 text-warning " />
           Site is gated — Kosh needs access to audit
         </CardTitle>
         <p className="text-muted-foreground text-xs">
@@ -105,15 +105,15 @@ export function QaGateFailedCard({
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex items-start gap-2.5 rounded-md border border-sky-200 bg-sky-50 p-3 text-xs dark:border-sky-900/50 dark:bg-sky-950/20">
-          <Info className="size-4 shrink-0 text-sky-700 dark:text-sky-300" />
+        <div className="flex items-start gap-2.5 rounded-md border border-primary/30 bg-secondary p-3 text-xs ">
+          <Info className="size-4 shrink-0 text-primary " />
           <div className="space-y-1">
             <p className="font-medium">Workaround: paste a Share Link URL</p>
             <p className="text-muted-foreground">
               The WordPress.com <span className="font-medium">Share Link</span>{" "}
               URL carries access without a login, so it bypasses all three
               gates. In WP-Admin:{" "}
-              <span className="font-mono text-[11px]">
+              <span className="font-mono text-xs">
                 Settings → General → Privacy → Share preview
               </span>
               . Copy the resulting URL and paste it below.
@@ -137,7 +137,7 @@ export function QaGateFailedCard({
             disabled={pending}
             placeholder="https://example.com/?share=abc123"
           />
-          <p className="text-muted-foreground text-[11px]">
+          <p className="text-muted-foreground text-xs">
             Pre-filled with the original URL. Replace with the Share Link and
             hit Retry.
           </p>

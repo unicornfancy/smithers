@@ -15,7 +15,10 @@ export type LinkedFollowUpMap = Map<string, LinkedFollowUpEntry>;
 import { LiveActivityFeed } from "@/components/live-activity-feed";
 import { NeedsDecisionPanel } from "@/components/needs-decision-panel";
 import { ZendeskThreadsPanel } from "@/components/zendesk-threads-panel";
+import { NeedsYouList, type NeedsYouItem } from "@/components/needs-you-list";
 import { PageShell } from "@/components/page-shell";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { listNeedsYou } from "@/lib/server/needs-you";
 import { type SectionDef } from "@/components/section-list";
 import { WorkbenchLayoutSwitcher } from "@/components/workbench-layout-switcher";
 import { WorkbenchHeader } from "@/components/workbench-header";
@@ -801,6 +804,11 @@ export default async function ProjectWorkbenchPage({
     last_touched_at: detail.modified_at,
   };
 
+  const needsYouItems: NeedsYouItem[] = (await listNeedsYou(detail.slug).catch(() => []))
+    .filter((e) => !e.cleared_at)
+    .sort((x, y) => x.since.localeCompare(y.since))
+    .map((e) => ({ ...e, slug: detail.slug, projectName: detail.name }));
+
   return (
     <>
       <WorkbenchHeader
@@ -809,6 +817,21 @@ export default async function ProjectWorkbenchPage({
         counts={workbenchCounts}
       />
       <PageShell className="max-w-5xl">
+        {needsYouItems.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                Needs you
+                <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">
+                  {needsYouItems.length}
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <NeedsYouList items={needsYouItems} showProject={false} />
+            </CardContent>
+          </Card>
+        ) : null}
         <WorkbenchLayoutSwitcher
           projectSlug={detail.slug}
           sections={sections}

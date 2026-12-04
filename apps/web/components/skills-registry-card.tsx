@@ -30,7 +30,7 @@ export function SkillsRegistryCard({ skills, hiveMindPath }: Props) {
         {!hiveMindPath ? (
           <p className="text-muted-foreground text-sm">
             Hive Mind path isn&apos;t configured yet — set{" "}
-            <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+            <code className="bg-muted rounded px-1 py-0.5 text-xs">
               paths.hive_mind
             </code>{" "}
             in <a href="/settings?tab=setup" className="underline">Setup</a>{" "}
@@ -39,7 +39,7 @@ export function SkillsRegistryCard({ skills, hiveMindPath }: Props) {
         ) : skills.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             No skills found at{" "}
-            <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+            <code className="bg-muted rounded px-1 py-0.5 text-xs">
               {hiveMindPath}/.claude/skills/
             </code>
             . Drop SKILL.md files there to register them.
@@ -52,7 +52,7 @@ export function SkillsRegistryCard({ skills, hiveMindPath }: Props) {
           </ul>
         )}
 
-        <p className="text-muted-foreground border-t pt-3 text-[11px]">
+        <p className="text-muted-foreground border-t pt-3 text-xs">
           Skills run via the{" "}
           <code className="bg-muted rounded px-1 py-0.5 font-mono">
             /&lt;slug&gt;
@@ -74,7 +74,7 @@ function SkillRow({ skill }: { skill: HiveMindSkill }) {
           /{skill.slug}
         </code>
         {skill.user_invocable ? null : (
-          <span className="text-muted-foreground text-[10px] uppercase tracking-wide">
+          <span className="text-muted-foreground text-xs uppercase tracking-wide">
             internal
           </span>
         )}
@@ -82,7 +82,7 @@ function SkillRow({ skill }: { skill: HiveMindSkill }) {
       {skill.description ? (
         <p className="text-foreground text-sm leading-snug">{skill.description}</p>
       ) : null}
-      <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+      <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
         <span className="inline-flex items-center gap-1">
           <Terminal className="size-3" />
           {skill.allowed_tools.length > 0

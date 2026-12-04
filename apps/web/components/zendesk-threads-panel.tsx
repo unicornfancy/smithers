@@ -163,7 +163,7 @@ export function ZendeskThreadsPanel({
           </p>
         ) : null}
         {suggestedPrimary ? (
-          <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-50 p-2 text-[12px] text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft p-2 text-xs text-warning ">
             <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span>
@@ -239,10 +239,10 @@ export function ZendeskThreadsPanel({
         ) : null}
         {unattributed.length > 0 ? (
           <div className="rounded-md border border-dashed bg-muted/30 px-3 py-2">
-            <p className="text-muted-foreground mb-1.5 text-[11px] font-medium uppercase tracking-wide">
+            <p className="text-muted-foreground mb-1.5 text-xs font-medium uppercase tracking-wide">
               Unattributed follow-ups · {unattributed.length}
             </p>
-            <p className="text-muted-foreground/80 mb-2 text-[11px] italic">
+            <p className="text-muted-foreground/80 mb-2 text-xs italic">
               These don&rsquo;t mention a Zendesk ticket id in the task
               text. Add <code className="bg-muted rounded px-1 py-0.5">
                 #&lt;id&gt;
@@ -299,7 +299,7 @@ function LinkedFollowUpInline({
 
   if (has_activity) {
     return (
-      <div className="flex items-center gap-2 rounded border border-amber-500/40 bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+      <div className="flex items-center gap-2 rounded border border-warning/40 bg-warning-soft px-2 py-1.5 text-xs text-warning ">
         <span className="flex-1">Response detected — resolve this follow-up?</span>
         <ResolveFollowUpButton
           projectSlug={projectSlug}
@@ -328,7 +328,7 @@ function LinkedFollowUpInline({
     : "no due date";
 
   return (
-    <p className="text-muted-foreground text-[11px]">
+    <p className="text-muted-foreground text-xs">
       Watching for reply · {dueText}
     </p>
   );
@@ -381,7 +381,7 @@ function ThreadCard({
       />
       {followUps.length > 0 ? (
         <div className="border-t pt-2">
-          <p className="text-muted-foreground mb-1 text-[11px] font-medium uppercase tracking-wide">
+          <p className="text-muted-foreground mb-1 text-xs font-medium uppercase tracking-wide">
             Follow-ups · {activeFu.length} active
             {resolvedFu.length > 0 ? ` · ${resolvedFu.length} resolved` : ""}
           </p>
@@ -404,7 +404,7 @@ function ThreadCard({
               />
             ))}
             {resolvedFu.length > 3 ? (
-              <li className="text-muted-foreground/70 py-1 text-[11px]">
+              <li className="text-muted-foreground/70 py-1 text-xs">
                 + {resolvedFu.length - 3} more resolved
               </li>
             ) : null}
@@ -416,7 +416,7 @@ function ThreadCard({
           <summary
             className={cn(
               "flex cursor-pointer list-none items-center gap-2 pt-2",
-              "text-muted-foreground text-[11px] font-medium uppercase tracking-wide",
+              "text-muted-foreground text-xs font-medium uppercase tracking-wide",
               "hover:text-foreground",
             )}
           >
@@ -469,9 +469,9 @@ function FollowUpRow({
           className={cn(
             "mt-0.5 size-3.5 shrink-0",
             showHint
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-success"
               : highlight
-                ? "text-amber-600 dark:text-amber-400"
+                ? "text-warning"
                 : "text-muted-foreground",
           )}
         />
@@ -486,7 +486,7 @@ function FollowUpRow({
         >
           {fu.task}
         </p>
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           sent {fu.sent}
           {fu.follow_up_by ? ` · due ${fu.follow_up_by}` : ""}
           {fu.status_note ? ` · ${fu.status_note}` : ""}
@@ -494,10 +494,10 @@ function FollowUpRow({
         {showHint ? (
           <span
             className={cn(
-              "mt-0.5 inline-flex w-fit items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
+              "mt-0.5 inline-flex w-fit items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium",
               stallHint!.level === "strong"
-                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                : "bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300",
+                ? "bg-success-soft text-success"
+                : "bg-secondary text-primary",
             )}
             title="Suggested cleanup based on thread state"
           >
@@ -541,10 +541,10 @@ function FollowUpRow({
  * state and the most recent external (partner) comment we know about.
  *
  * Returns the strongest signal available:
- *   - "thread closed" — ticket is solved/closed (overrides partner-replied)
- *   - "partner replied" — last external comment is newer than the
- *     follow-up's `sent` date (we owed the partner a reply, they
- *     beat us to it, follow-up probably reflects work that's done)
+ * - "thread closed" — ticket is solved/closed (overrides partner-replied)
+ * - "partner replied" — last external comment is newer than the
+ * follow-up's `sent` date (we owed the partner a reply, they
+ * beat us to it, follow-up probably reflects work that's done)
  */
 function detectStallHint(
   fu: FollowUp,
@@ -588,14 +588,14 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
               className={cn(
                 "shrink-0 text-sm font-medium",
                 event.actor.is_external
-                  ? "text-amber-700 dark:text-amber-400"
+                  ? "text-warning"
                   : "text-foreground",
               )}
             >
               {event.actor.name}
             </span>
           ) : null}
-          <span className="text-muted-foreground/80 text-[11px] tabular-nums">
+          <span className="text-muted-foreground/80 text-xs tabular-nums">
             {formatRelative(event.timestamp)}
           </span>
         </div>
@@ -680,7 +680,7 @@ function ZendeskRow({
         <div className="flex items-center gap-2">
           {primary ? (
             <span
-              className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
+              className="inline-flex items-center gap-1 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-warning"
               title="Primary thread"
             >
               <Star className="size-2.5" />
@@ -751,7 +751,7 @@ function ZendeskRow({
 
 function StatusBadge({ status }: { status: string }) {
   const classes = cn(
-    "inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+    "inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide",
     statusColor(status),
   );
   return <span className={classes}>{status}</span>;
@@ -761,10 +761,10 @@ function statusColor(status: string): string {
   switch (status.toLowerCase()) {
     case "open":
     case "new":
-      return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400";
+      return "bg-success-soft text-success";
     case "pending":
     case "hold":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400";
+      return "bg-warning-soft text-warning";
     case "solved":
     case "closed":
       return "bg-muted text-muted-foreground";

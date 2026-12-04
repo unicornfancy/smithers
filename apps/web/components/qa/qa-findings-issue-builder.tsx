@@ -49,11 +49,11 @@ const SEVERITY_LABEL: Record<Severity, string> = {
 
 const SEVERITY_TONE: Record<Severity, string> = {
   critical:
-    "bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-900/60",
-  high: "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-900/60",
+    "bg-destructive-soft text-destructive border-destructive/30",
+  high: "bg-warning-soft text-warning border-warning/30",
   medium:
-    "bg-zinc-50 text-zinc-900 border-zinc-200 dark:bg-zinc-900/60 dark:text-zinc-200 dark:border-zinc-700",
-  low: "bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-zinc-900/60 dark:text-zinc-400 dark:border-zinc-700",
+    "bg-muted text-muted-foreground border-border",
+  low: "bg-muted text-muted-foreground border-border",
 };
 
 export function QaFindingsIssueBuilder({
@@ -306,7 +306,7 @@ function FindingRow({
         <div className="flex items-start gap-2">
           <span
             className={cn(
-              "shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+              "shrink-0 rounded border px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide",
               SEVERITY_TONE[finding.severity],
             )}
           >

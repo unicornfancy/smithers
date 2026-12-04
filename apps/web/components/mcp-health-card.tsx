@@ -49,7 +49,7 @@ export async function McpHealthCard() {
             · {rows.length}
           </span>
           {issues ? (
-            <CircleAlert className="size-4 text-amber-600 dark:text-amber-400" />
+            <CircleAlert className="size-4 text-warning " />
           ) : null}
         </CardTitle>
         <p className="text-muted-foreground text-xs">
@@ -74,7 +74,7 @@ export async function McpHealthCard() {
               return (
                 <div
                   key={label}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/40 bg-warning/5 px-3 py-2"
                 >
                   <div className="min-w-0 text-xs leading-snug">
                     <p className="font-medium">
@@ -101,7 +101,7 @@ export async function McpHealthCard() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-muted-foreground border-b text-left text-[11px] uppercase tracking-wide">
+                <tr className="text-muted-foreground border-b text-left text-xs uppercase tracking-wide">
                   <th className="py-2 pr-4 font-medium">Source</th>
                   <th className="py-2 pr-4 font-medium">Status</th>
                   <th className="py-2 pr-4 font-medium">Last success</th>
@@ -145,7 +145,7 @@ function McpHealthRow({ row }: { row: SourceHealth }) {
       </td>
       <td className="py-2 pr-4 align-top tabular-nums text-xs">
         {row.consecutive_failures > 0 ? (
-          <span className="text-amber-700 dark:text-amber-400 font-medium">
+          <span className="text-warning font-medium">
             {row.consecutive_failures}
           </span>
         ) : (
@@ -154,7 +154,7 @@ function McpHealthRow({ row }: { row: SourceHealth }) {
       </td>
       <td className="text-muted-foreground py-2 align-top text-xs">
         {row.last_error ? (
-          <code className="font-mono text-[11px] break-all">
+          <code className="font-mono text-xs break-all">
             {truncate(row.last_error, 120)}
           </code>
         ) : (
@@ -169,28 +169,28 @@ function StatusChip({ status }: { status: SourceHealth["status"] }) {
   switch (status) {
     case "ok":
       return (
-        <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1 rounded bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success ">
           <CheckCircle2 className="size-3" />
           ok
         </span>
       );
     case "degraded":
       return (
-        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
+        <span className="inline-flex items-center gap-1 rounded bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning ">
           <CircleAlert className="size-3" />
           degraded
         </span>
       );
     case "down":
       return (
-        <span className="inline-flex items-center gap-1 rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-950/40 dark:text-red-400">
+        <span className="inline-flex items-center gap-1 rounded bg-destructive-soft px-1.5 py-0.5 text-xs font-medium text-destructive ">
           <AlertCircle className="size-3" />
           down
         </span>
       );
     case "unknown":
       return (
-        <span className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium">
+        <span className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium">
           <Circle className="size-3" />
           unknown
         </span>

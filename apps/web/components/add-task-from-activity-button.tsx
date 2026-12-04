@@ -78,7 +78,7 @@ export function AddTaskFromActivityButton({
         onClick={() => setOpen(true)}
         className={cn(
           "text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5",
-          "rounded px-1 py-0.5 text-[10px] opacity-0 transition-opacity",
+          "rounded px-1 py-0.5 text-xs opacity-0 transition-opacity",
           "focus-visible:opacity-100 group-hover:opacity-100",
           "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
         )}
@@ -110,13 +110,13 @@ export function AddTaskFromActivityButton({
               disabled={saving}
               autoFocus
               className={cn(
-                "border-input bg-background focus-visible:ring-ring",
+                "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                 "w-full resize-none rounded-md border p-2 text-sm",
                 "focus-visible:outline-none focus-visible:ring-1",
               )}
             />
             {event.url ? (
-              <p className="text-muted-foreground text-[11px]">
+              <p className="text-muted-foreground text-xs">
                 Source:{" "}
                 <code className="bg-muted rounded px-1 truncate inline-block max-w-full align-bottom">
                   {event.url}

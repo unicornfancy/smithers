@@ -19,7 +19,7 @@ interface Props {
 }
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-8 rounded-md border px-2 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-8 rounded-lg border px-2 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 /**
  * Settings → Workflow card for the active-hours gate. Toggle the
@@ -79,7 +79,7 @@ export function ActiveHoursCard({ initial }: Props) {
           the APIs. Keeps after-hours and weekend runs from burning tokens
           when you&apos;re not around to look at the results. Daily
           briefing bypasses this gate — it fires at{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             schedule.daily_briefing.time
           </code>{" "}
           regardless.
@@ -122,7 +122,7 @@ export function ActiveHoursCard({ initial }: Props) {
           </span>
         </div>
 
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           Workdays:{" "}
           {(initial.workdays ?? []).length > 0
             ? initial.workdays.join(", ")

@@ -122,12 +122,12 @@ export function TranscriptionProviderCard({
                 <div className="flex items-center gap-2 text-sm font-medium">
                   {p.label}
                   {isActive ? (
-                    <span className="text-muted-foreground bg-muted rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+                    <span className="text-muted-foreground bg-muted rounded px-1.5 py-0.5 text-xs uppercase tracking-wide">
                       Active
                     </span>
                   ) : null}
                   {p.status === "stub" ? (
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+                    <span className="rounded bg-warning-soft px-1.5 py-0.5 text-xs uppercase tracking-wide text-warning ">
                       Stub
                     </span>
                   ) : null}
@@ -140,9 +140,9 @@ export function TranscriptionProviderCard({
           );
         })}
         {needsGranolaKey ? (
-          <p className="text-xs text-amber-700 dark:text-amber-300">
+          <p className="text-xs text-warning ">
             Granola is selected but{" "}
-            <code className="bg-muted rounded px-1 font-mono text-[11px]">
+            <code className="bg-muted rounded px-1 font-mono text-xs">
               GRANOLA_API_KEY
             </code>{" "}
             isn&apos;t set. Set it via the API keys section on{" "}

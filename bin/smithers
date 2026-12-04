@@ -32,6 +32,9 @@ const USAGE = `smithers <command>
   needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
   needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
   needs clear <slug> <id|reply-owed> [--note <why>]
+  needs propose <slug> <id|reply-owed> --mode approve|draft|you --summary <text> [--detail-file <markdown>]
+                                       What you would do about it, for Katie to answer on the Today page
+  needs approvals                      Entries Katie approved or asked to change, waiting to be carried out
   followup list
   followup add <project name> <task> [--by YYYY-MM-DD] [--source <text>]
   qa start <slug> [--target staging|production | --url <url>]
@@ -281,10 +284,25 @@ async function main() {
         }),
       );
     }
+    if (sub === "approvals") {
+      return out(await api("GET", "/api/agent/needs-you?answered=1"));
+    }
+    if (sub === "propose" && slug && rest[0]) {
+      if (!flags.mode || !flags.summary) fail("bad-input", "Pass --mode approve|draft|you and --summary <one sentence>");
+      const detail = flags["detail-file"] ? (await import("node:fs")).readFileSync(flags["detail-file"], "utf8") : flags.detail;
+      return out(
+        await api("POST", `/api/agent/projects/${enc(slug)}/needs-you/proposal`, {
+          id: rest[0],
+          mode: flags.mode,
+          summary: flags.summary,
+          detail,
+        }),
+      );
+    }
     if (sub === "clear" && slug && rest[0]) {
       return out(await api("DELETE", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], note: flags.note }));
     }
-    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] | needs clear <slug> <id|reply-owed> [--note]");
+    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] | needs approvals");
   }
 
   if (cmd === "followup") {

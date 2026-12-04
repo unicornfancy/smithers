@@ -33,11 +33,11 @@ export function ProjectLaunchPostSection({
           partner + project context, your pasted P2/Linear/Slack notes, the
           features you want to highlight, and any lessons-learned to surface
           for A8C product teams. Saves to{" "}
-          <code className="bg-muted rounded px-1 font-mono text-[11px]">
+          <code className="bg-muted rounded px-1 font-mono text-xs">
             launched-YYYY-MM-DD.md
           </code>{" "}
           in the project&apos;s Hive Mind folder, with images written to{" "}
-          <code className="bg-muted rounded px-1 font-mono text-[11px]">
+          <code className="bg-muted rounded px-1 font-mono text-xs">
             assets/launched-…/
           </code>
           .

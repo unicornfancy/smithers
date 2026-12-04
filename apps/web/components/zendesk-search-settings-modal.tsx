@@ -112,14 +112,14 @@ export function ZendeskSearchSettingsModal({
             placeholder={"martin@thepocketnyc.com\nMartin Porter"}
             disabled={pending}
             className={cn(
-              "border-input bg-background focus-visible:ring-ring",
+              "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
               "w-full resize-y rounded-md border px-3 py-2 text-sm",
               "focus-visible:outline-none focus-visible:ring-1",
               "disabled:opacity-60",
               "font-mono",
             )}
           />
-          <p className="text-muted-foreground text-[11px]">
+          <p className="text-muted-foreground text-xs">
             Saved to{" "}
             <code className="bg-muted rounded px-1 py-0.5">
               zendesk_search_terms

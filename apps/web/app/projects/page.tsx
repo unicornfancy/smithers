@@ -5,7 +5,6 @@ import type { ProjectStatus } from "@smithers/vault";
 
 import { AppHeader } from "@/components/app-header";
 import { EmptyState, VaultMissingNotice } from "@/components/empty-state";
-import { NeedsYouStrip, type NeedsYouRow } from "@/components/needs-you-strip";
 import { PageShell } from "@/components/page-shell";
 import { ProjectCard } from "@/components/project-card";
 import {
@@ -13,7 +12,6 @@ import {
   type ProjectsSortKey,
 } from "@/components/projects-filter-bar";
 import { Button } from "@/components/ui/button";
-import { listOpenNeedsYou } from "@/lib/server/needs-you";
 import { getVault } from "@/lib/server/vault";
 
 // Same ordering as the filter-bar dropdown — kept in sync by hand because
@@ -78,18 +76,6 @@ export default async function ProjectsPage({
     } catch (err) {
       listError = err instanceof Error ? err.message : String(err);
     }
-  }
-
-  // Open "needs you" entries, for projects that still exist and are not archived.
-  let needsYou: NeedsYouRow[] = [];
-  if (status.exists && !listError) {
-    const bySlug = new Map(projects.map((p) => [p.slug, p]));
-    needsYou = (await listOpenNeedsYou().catch(() => [])).flatMap((e) => {
-      const project = bySlug.get(e.slug);
-      return project && project.status !== "archived"
-        ? [{ ...e, projectName: project.name }]
-        : [];
-    });
   }
 
   // Count per status across the unfiltered list so the dropdown can show
@@ -163,8 +149,6 @@ export default async function ProjectsPage({
             Could not list projects: {listError}
           </div>
         ) : null}
-
-        <NeedsYouStrip rows={needsYou} />
 
         {status.exists && !listError && projects.length > 0 ? (
           <ProjectsFilterBar

@@ -88,7 +88,7 @@ export function CallTranscriptPromptCard({ initialPrompt, defaultPrompt }: Props
         </div>
 
         {showDefault ? (
-          <pre className="bg-muted/40 max-h-56 overflow-auto rounded-md border p-3 text-[11px] leading-relaxed whitespace-pre-wrap">
+          <pre className="bg-muted/40 max-h-56 overflow-auto rounded-md border p-3 text-xs leading-relaxed whitespace-pre-wrap">
             {defaultPrompt}
           </pre>
         ) : null}
@@ -102,7 +102,7 @@ export function CallTranscriptPromptCard({ initialPrompt, defaultPrompt }: Props
         />
 
         <div className="flex items-center justify-between">
-          <p className="text-muted-foreground text-[11px]">
+          <p className="text-muted-foreground text-xs">
             Saves to{" "}
             <code className="bg-muted rounded px-1 py-0.5 font-mono">
               agents.analyze_call_transcript_prompt

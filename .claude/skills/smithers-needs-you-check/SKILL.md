@@ -7,7 +7,7 @@ description: Re-check what is waiting on Katie across all her active Smithers pr
 
 Goes through every active project, works out whether Katie owes a reply or an action, updates the "Needs you" list on the Smithers projects home, and reports. See the `smithers` skill for the CLI and for how "Needs you" entries behave.
 
-This reads Zendesk, Linear and GitHub and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 5. It never sends, posts, replies or comments anywhere, and never runs another skill without her say-so.
+This reads Zendesk, Linear and GitHub and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 5. It never sends, posts, replies or comments anywhere. It prepares proposals for the Today page and carries none of them out.
 
 ## 1. Gather
 
@@ -32,13 +32,32 @@ For each open `item` entry, open its `url` if that is a place you can read (a Li
 
 Never clear an entry because a draft exists.
 
-## 4. Match skills
+## 4. Prepare a proposal for each open entry
 
-For each entry still open, check whether a skill in the session covers the work (`my-voice` for a reply she will send, `smithers-whats-open` when the project's summary is more than 5 days old, the Hive Mind skills for briefs, project updates and launch posts). Name the skill next to the item and ask whether to run it. Do not run it.
+The Today page (`/today`) shows each entry with what you would do about it, and Katie answers there. Prepare the work now so her morning is a list of answers. Pick one mode per entry:
+
+| Mode | When | What goes in `--detail-file` |
+| --- | --- | --- |
+| `approve` | You can do it yourself once she says yes: a Linear target date, a Linear project update, an assignee, a label | The exact change, field by field, and the full text of anything you would post |
+| `draft` | She sends it: a reply to a partner, a P2 post, a Slack message | Where the draft is saved, and its text. Write it with `my-voice` and save it to the vault's Drafts folder first |
+| `you` | Only a person can: a decision, getting someone assigned | Who to ask or what to decide, and the one or two facts she needs for it |
+
+```
+smithers needs propose <slug> <id|reply-owed> --mode approve \
+  --summary "Move the Linear target date to Jan 15 and post a project update" --detail-file <markdown>
+```
+
+Rules for proposals:
+
+- Write the summary as the action, verb first, one sentence.
+- An `approve` proposal must be complete enough to carry out without another question. If it depends on something you do not know (a date, a name), make it a `you` proposal that asks for that.
+- Do not re-propose an entry she skipped unless something changed since. Re-proposing with different text discards her earlier answer, so leave an unchanged proposal alone.
+- Things you can settle without touching anything outside her vault, do now and clear the entry with a note saying what you did: re-reading a source, refreshing a stale summary, checking whether old open items shipped. Those appear on Today under "Done for you".
+- Preparing is not doing. Nothing in `approve` mode is carried out here; that is `smithers-run-approvals`, after her yes.
 
 ## 5. Report
 
-In the thread, lead with the count, then one line per open entry, replies owed first and longest-waiting first: project, what is asked, days waiting, link, and the skill that fits if there is one. Then, briefly:
+In the thread, lead with the count and point her to the Today page (`/today` on the Smithers server). Then one line per open entry, replies owed first and longest-waiting first: project, what is asked, days waiting, and what you proposed. Then, briefly:
 
 - what this run added and cleared, and why
 - active projects with no `reply_thread`, since those cannot show a reply owed

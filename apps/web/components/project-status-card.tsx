@@ -55,7 +55,7 @@ export function ProjectStatusCard({
 
         {linearPhaseIssues.length > 0 ? (
           <div>
-            <p className="text-muted-foreground mb-1.5 text-[11px] font-medium uppercase tracking-wide">
+            <p className="text-muted-foreground mb-1.5 text-xs font-medium uppercase tracking-wide">
               Phases
             </p>
             <ul className="flex flex-col divide-y">
@@ -65,7 +65,7 @@ export function ProjectStatusCard({
                 return (
                   <li key={issue.identifier} className="py-1.5 first:pt-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-[10px] font-mono shrink-0">
+                      <span className="text-muted-foreground text-xs font-mono shrink-0">
                         {issue.team.key}-{issue.identifier.split("-")[1]}
                       </span>
                       <span
@@ -78,7 +78,7 @@ export function ProjectStatusCard({
                       </span>
                       <IssueBadge state={issue.state} />
                       {issue.assignee ? (
-                        <span className="text-muted-foreground shrink-0 text-[11px]">
+                        <span className="text-muted-foreground shrink-0 text-xs">
                           {issue.assignee.displayName}
                         </span>
                       ) : null}
@@ -90,7 +90,7 @@ export function ProjectStatusCard({
                             key={sub.identifier}
                             className="flex items-center gap-2 text-xs"
                           >
-                            <span className="text-muted-foreground font-mono text-[10px] shrink-0">
+                            <span className="text-muted-foreground font-mono text-xs shrink-0">
                               {sub.identifier}
                             </span>
                             <span className="flex-1 text-muted-foreground leading-snug">
@@ -98,7 +98,7 @@ export function ProjectStatusCard({
                             </span>
                             <IssueBadge state={sub.state} small />
                             {sub.assignee ? (
-                              <span className="text-muted-foreground/70 shrink-0 text-[11px]">
+                              <span className="text-muted-foreground/70 shrink-0 text-xs">
                                 {sub.assignee.displayName}
                               </span>
                             ) : null}
@@ -123,11 +123,11 @@ function ProgressBar({ percent }: { percent: number }) {
     <div className="space-y-1">
       <div className="bg-muted h-1.5 w-full rounded-full overflow-hidden">
         <div
-          className="h-full rounded-full bg-blue-500 transition-[width]"
+          className="h-full rounded-full bg-primary transition-[width]"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <p className="text-muted-foreground text-[11px]">{pct}% complete</p>
+      <p className="text-muted-foreground text-xs">{pct}% complete</p>
     </div>
   );
 }
@@ -135,12 +135,12 @@ function ProgressBar({ percent }: { percent: number }) {
 function StateBadge({ state }: { state: string }) {
   const lower = state.toLowerCase();
   const styles: Record<string, string> = {
-    started: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-    inprogress: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-    completed: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-    cancelled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-    canceled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-    paused: "bg-gray-100 text-gray-600 dark:bg-gray-800/60 dark:text-gray-300",
+    started: "bg-secondary text-primary",
+    inprogress: "bg-secondary text-primary",
+    completed: "bg-success-soft text-success",
+    cancelled: "bg-destructive-soft text-destructive",
+    canceled: "bg-destructive-soft text-destructive",
+    paused: "bg-muted text-muted-foreground",
   };
   const cls =
     styles[lower] ??
@@ -148,7 +148,7 @@ function StateBadge({ state }: { state: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+        "inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide",
         cls,
       )}
     >
@@ -159,9 +159,9 @@ function StateBadge({ state }: { state: string }) {
 
 function HealthBadge({ health }: { health: string }) {
   const styles: Record<string, string> = {
-    onTrack: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-    atRisk: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-    offTrack: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+    onTrack: "bg-success-soft text-success",
+    atRisk: "bg-warning-soft text-warning",
+    offTrack: "bg-destructive-soft text-destructive",
   };
   const label: Record<string, string> = {
     onTrack: "On Track",
@@ -172,7 +172,7 @@ function HealthBadge({ health }: { health: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium",
+        "inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium",
         cls,
       )}
     >
@@ -190,17 +190,17 @@ function IssueBadge({
 }) {
   const type = state.type.toLowerCase();
   const styles: Record<string, string> = {
-    started: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-    completed: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-    cancelled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-    canceled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+    started: "bg-secondary text-primary",
+    completed: "bg-success-soft text-success",
+    cancelled: "bg-destructive-soft text-destructive",
+    canceled: "bg-destructive-soft text-destructive",
   };
   const cls = styles[type] ?? "bg-muted text-muted-foreground";
   return (
     <span
       className={cn(
         "inline-flex shrink-0 items-center rounded px-1 py-0.5 font-medium uppercase tracking-wide",
-        small ? "text-[9px]" : "text-[10px]",
+        small ? "text-xs" : "text-xs",
         cls,
       )}
     >

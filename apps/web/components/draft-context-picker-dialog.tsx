@@ -323,10 +323,10 @@ export function DraftContextPickerDialog({
               onChange={(e) => setIntent(e.target.value)}
               placeholder="e.g. delivering the dev site for review · soft reminder about the open question from last week · scheduling a kickoff call"
               rows={2}
-              className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-1"
+              className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full rounded-lg border px-3 py-2 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2"
               disabled={busy}
             />
-            <p className="text-muted-foreground/70 text-[11px]">
+            <p className="text-muted-foreground/70 text-xs">
               Smithers infers tone + intent from the thread otherwise. Use
               this when the next message is a different kind from the last
               (e.g. last message was a thank-you, but you&apos;re actually
@@ -364,7 +364,7 @@ export function DraftContextPickerDialog({
                       <div className="flex min-w-0 items-center gap-1.5">
                         <Badge
                           variant="secondary"
-                          className="shrink-0 font-normal text-[10px]"
+                          className="shrink-0 font-normal text-xs"
                         >
                           {row.type}
                         </Badge>
@@ -372,7 +372,7 @@ export function DraftContextPickerDialog({
                           {row.label}
                         </div>
                       </div>
-                      <div className="text-muted-foreground mt-0.5 flex max-w-full items-center gap-1.5 text-[11px]">
+                      <div className="text-muted-foreground mt-0.5 flex max-w-full items-center gap-1.5 text-xs">
                         <span className="truncate">{row.sourceLabel}</span>
                         {row.timestamp ? (
                           <>
@@ -421,7 +421,7 @@ export function DraftContextPickerDialog({
                       <div className="flex min-w-0 items-center gap-1.5">
                         <Badge
                           variant="secondary"
-                          className="shrink-0 font-normal text-[10px]"
+                          className="shrink-0 font-normal text-xs"
                         >
                           {row.type}
                         </Badge>
@@ -433,7 +433,7 @@ export function DraftContextPickerDialog({
                         href={row.ref}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-muted-foreground hover:text-foreground mt-0.5 block max-w-full truncate text-[11px] hover:underline"
+                        className="text-muted-foreground hover:text-foreground mt-0.5 block max-w-full truncate text-xs hover:underline"
                       >
                         {row.ref}
                       </a>
@@ -456,7 +456,7 @@ export function DraftContextPickerDialog({
                   if (e.key === "Enter") void attachUrl();
                 }}
                 placeholder="Paste Slack / GitHub / Linear / Zendesk URL"
-                className="border-input bg-background focus-visible:ring-ring flex-1 rounded-md border px-2.5 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-1"
+                className="border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring flex-1 rounded-lg border px-2.5 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2"
                 disabled={resolving}
               />
               <Button
@@ -490,7 +490,7 @@ export function DraftContextPickerDialog({
                       <div className="flex min-w-0 items-center gap-1.5">
                         <Badge
                           variant="secondary"
-                          className="shrink-0 font-normal text-[10px]"
+                          className="shrink-0 font-normal text-xs"
                         >
                           {item.type}
                         </Badge>
@@ -498,7 +498,7 @@ export function DraftContextPickerDialog({
                           {item.label}
                         </div>
                       </div>
-                      <div className="text-muted-foreground mt-0.5 max-w-full truncate text-[11px]">
+                      <div className="text-muted-foreground mt-0.5 max-w-full truncate text-xs">
                         {item.ref}
                       </div>
                     </div>

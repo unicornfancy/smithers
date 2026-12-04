@@ -130,9 +130,9 @@ function FirstRunBanner({ status }: { status: SetupStatus }) {
   }
 
   return (
-    <div className="bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-200 dark:border-amber-900/50 flex flex-col gap-1 rounded-md border px-4 py-3 text-sm">
+    <div className="bg-warning-soft text-warning border-warning/30 flex flex-col gap-1 rounded-md border px-4 py-3 text-sm">
       <p className="font-medium">Finish setup to use Smithers</p>
-      <ul className="text-amber-800/85 dark:text-amber-100/80 list-disc space-y-0.5 pl-5 text-xs">
+      <ul className="text-warning list-disc space-y-0.5 pl-5 text-xs">
         {lines.map((l) => (
           <li key={l}>{l}</li>
         ))}
@@ -252,7 +252,7 @@ function PathRow({
           placeholder="~/path/to/folder"
           onChange={(e) => setValue(e.target.value)}
           className={cn(
-            "border-input bg-background focus-visible:ring-ring",
+            "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
             "h-8 flex-1 rounded-md border px-2.5 font-mono text-xs",
             "focus-visible:outline-none focus-visible:ring-1",
             "disabled:opacity-60",
@@ -271,9 +271,9 @@ function PathRow({
         </Button>
       </div>
       {entry.resolved && entry.resolved !== entry.value ? (
-        <p className="text-muted-foreground text-[11px]">
+        <p className="text-muted-foreground text-xs">
           Resolves to{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[10px] font-mono">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs font-mono">
             {entry.resolved}
           </code>
         </p>
@@ -375,7 +375,7 @@ export function IdentitySection({
                   setDraft((d) => ({ ...d, [field.key]: e.target.value }))
                 }
                 className={cn(
-                  "border-input bg-background focus-visible:ring-ring",
+                  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                   "h-8 rounded-md border px-2.5 text-xs",
                   "focus-visible:outline-none focus-visible:ring-1",
                   "disabled:opacity-60",
@@ -518,7 +518,7 @@ function ApiKeyRow({
           placeholder={isSet ? "•••••• (set; type to replace)" : "Paste key here"}
           onChange={(e) => setValue(e.target.value)}
           className={cn(
-            "border-input bg-background focus-visible:ring-ring",
+            "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
             "h-8 flex-1 rounded-md border px-2.5 font-mono text-xs",
             "focus-visible:outline-none focus-visible:ring-1",
             "disabled:opacity-60",
@@ -629,7 +629,7 @@ function HiveMindBuildHint({
   if (!enabled) return null;
   if (!hiveMindPath) {
     return (
-      <p className="pl-6 text-xs text-amber-700 dark:text-amber-400">
+      <p className="pl-6 text-xs text-warning ">
         <AlertTriangle className="mr-1 inline size-3" />
         Set the Hive Mind path above. Clone{" "}
         <code className="bg-muted rounded px-1 py-0.5 font-mono">
@@ -641,14 +641,14 @@ function HiveMindBuildHint({
   }
   if (built) {
     return (
-      <p className="pl-6 text-xs text-emerald-700 dark:text-emerald-400">
+      <p className="pl-6 text-xs text-success ">
         <CheckCircle2 className="mr-1 inline size-3" />
         Server built and ready.
       </p>
     );
   }
   return (
-    <p className="pl-6 text-xs text-amber-700 dark:text-amber-400">
+    <p className="pl-6 text-xs text-warning ">
       <AlertTriangle className="mr-1 inline size-3" />
       Server not built. Run{" "}
       <code className="bg-muted rounded px-1 py-0.5 font-mono">
@@ -722,7 +722,7 @@ function StatusBadge({
 }) {
   if (state === "ok") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300/40 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-md border border-success/40 bg-success-soft px-2 py-0.5 text-xs font-medium text-success ">
         <CheckCircle2 className="size-3" />
         {okLabel}
       </span>
@@ -730,13 +730,13 @@ function StatusBadge({
   }
   if (state === "off") {
     return (
-      <span className="text-muted-foreground inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium">
+      <span className="text-muted-foreground inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium">
         {warnLabel}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-amber-300/40 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300">
+    <span className="inline-flex items-center gap-1 rounded-md border border-warning/40 bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning ">
       <AlertTriangle className="size-3" />
       {warnLabel}
     </span>

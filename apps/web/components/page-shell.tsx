@@ -31,7 +31,7 @@ export function PlaceholderCard({
   todo?: string[];
 }) {
   return (
-    <div className="bg-card flex flex-col gap-4 rounded-xl border p-6 shadow-sm">
+    <div className="bg-card flex flex-col gap-4 rounded-lg border p-6 ">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         <p className="text-muted-foreground text-sm">{description}</p>

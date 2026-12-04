@@ -66,9 +66,9 @@ export function NeedsDecisionPanel({ summary, apiKeyConfigured }: Props) {
     <Card
       className={
         headerTone === "danger"
-          ? "border-red-200 dark:border-red-900/50"
+          ? "border-destructive/30"
           : headerTone === "warn"
-            ? "border-amber-200 dark:border-amber-900/50"
+            ? "border-warning/30"
             : ""
       }
     >
@@ -110,7 +110,7 @@ function StallRow({
       <div className="flex min-w-0 flex-1 items-start gap-2">
         <span
           className={[
-            "mt-0.5 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+            "mt-0.5 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide",
             toneClasses(tone),
           ].join(" ")}
         >
@@ -168,12 +168,12 @@ function composeLabel(severity: StallItem["severity"]): string {
 function toneClasses(tone: "danger" | "warn" | "neutral" | "info"): string {
   switch (tone) {
     case "danger":
-      return "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400";
+      return "bg-destructive-soft text-destructive";
     case "warn":
-      return "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400";
+      return "bg-warning-soft text-warning";
     case "neutral":
       return "bg-muted text-muted-foreground";
     case "info":
-      return "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400";
+      return "bg-secondary text-primary";
   }
 }

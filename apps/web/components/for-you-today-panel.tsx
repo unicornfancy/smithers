@@ -128,18 +128,18 @@ function Picks({ data }: { data: SuggestNextStepOutput }) {
               key={i}
               className="flex items-start gap-2.5 py-2 first:pt-0 last:pb-0"
             >
-              <span className="text-muted-foreground mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium tabular-nums">
+              <span className="text-muted-foreground mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums">
                 {i + 1}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className="text-foreground text-sm leading-snug">
                   {p.action}
                 </p>
-                <p className="text-muted-foreground text-[11px] leading-snug">
+                <p className="text-muted-foreground text-xs leading-snug">
                   {p.rationale}
                 </p>
                 {p.target.kind !== "none" ? (
-                  <p className="text-muted-foreground/80 mt-0.5 inline-flex items-center gap-1 text-[10px]">
+                  <p className="text-muted-foreground/80 mt-0.5 inline-flex items-center gap-1 text-xs">
                     <ChevronRight className="size-2.5" />
                     {targetLabel(p.target)}
                   </p>
@@ -168,16 +168,16 @@ function targetLabel(target: SuggestNextStepOutput["picks"][number]["target"]): 
 
 function NotConfiguredNotice() {
   return (
-    <div className="flex items-start gap-2 rounded-md border border-dashed bg-muted/30 p-3 text-[12px] text-muted-foreground">
+    <div className="flex items-start gap-2 rounded-md border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground">
       <KeyRound className="mt-0.5 size-3.5 shrink-0" />
       <div>
         <p className="text-foreground font-medium">Agent runtime not configured</p>
         <p className="opacity-90">
           Set{" "}
-          <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          <code className="bg-muted rounded px-1 py-0.5 text-xs">
             ANTHROPIC_API_KEY
           </code>{" "}
-          in <code className="bg-muted rounded px-1 py-0.5 text-[11px]">
+          in <code className="bg-muted rounded px-1 py-0.5 text-xs">
             .env.local
           </code>{" "}
           at the repo root and restart the dev server. Suggestions will
@@ -218,9 +218,9 @@ function ErrorNotice({
   return (
     <div
       className={cn(
-        "flex items-start gap-2 rounded-md border border-amber-500/30",
-        "bg-amber-50 p-2 text-[12px] text-amber-900",
-        "dark:bg-amber-950/30 dark:text-amber-200",
+        "flex items-start gap-2 rounded-md border border-warning/30",
+        "bg-warning-soft p-2 text-xs text-warning",
+        " ",
       )}
     >
       <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
@@ -233,7 +233,7 @@ function ErrorNotice({
           size="sm"
           onClick={onRetry}
           disabled={disabled}
-          className="h-6 w-fit gap-1 px-1.5 text-[11px]"
+          className="h-6 w-fit gap-1 px-1.5 text-xs"
         >
           <RefreshCw className="size-3" />
           Try again

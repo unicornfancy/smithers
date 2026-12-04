@@ -192,14 +192,14 @@ function ReadyPanel({
     <div className="space-y-4 py-2">
       {data.channel === "email" && data.subject ? (
         <div>
-          <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+          <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
             Subject
           </p>
           <p className="text-sm font-medium">{data.subject}</p>
         </div>
       ) : null}
       <div>
-        <p className="text-muted-foreground text-[11px] font-medium uppercase tracking-wide">
+        <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
           Draft
         </p>
         <p className="whitespace-pre-wrap text-sm leading-relaxed">

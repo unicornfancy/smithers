@@ -24,10 +24,10 @@ export function HotPings({ pings, totalCount }: Props) {
   if (pings.length === 0) return null;
 
   return (
-    <Card className="border-orange-200/70 bg-orange-50/40 dark:border-orange-900/40 dark:bg-orange-950/20">
+    <Card className="border-warning/70 bg-warning-soft/40 ">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Flame className="size-4 text-orange-600 dark:text-orange-400" />
+          <Flame className="size-4 text-warning " />
           Hot today
           <span className="text-muted-foreground text-xs font-normal">
             · {pings.length}
@@ -37,7 +37,7 @@ export function HotPings({ pings, totalCount }: Props) {
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col divide-y divide-orange-200/50 dark:divide-orange-900/30">
+      <CardContent className="flex flex-col divide-y divide-warning/50 ">
         {pings.map((p) => (
           <div
             key={p.id}
@@ -45,18 +45,18 @@ export function HotPings({ pings, totalCount }: Props) {
           >
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-center gap-1.5">
-                <Badge variant="outline" className="font-normal text-[10px]">
+                <Badge variant="outline" className="font-normal text-xs">
                   {p.source}
                 </Badge>
                 {p.from?.is_external ? (
                   <Badge
                     variant="secondary"
-                    className="font-normal text-[10px]"
+                    className="font-normal text-xs"
                   >
                     {p.from.name ?? "partner"}
                   </Badge>
                 ) : null}
-                <span className="text-muted-foreground text-[10px] uppercase tracking-wide">
+                <span className="text-muted-foreground text-xs uppercase tracking-wide">
                   {formatRelative(p.timestamp)}
                 </span>
               </div>

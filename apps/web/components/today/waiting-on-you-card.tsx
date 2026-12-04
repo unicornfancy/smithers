@@ -80,7 +80,7 @@ export function WaitingOnYouCard({ rows }: Props) {
           ))}
         </ul>
         {hidden.length > 0 ? (
-          <p className="text-muted-foreground px-6 py-2 text-[11px]">
+          <p className="text-muted-foreground px-6 py-2 text-xs">
             + {hidden.length} more. Open the project workbench to see them.
           </p>
         ) : null}

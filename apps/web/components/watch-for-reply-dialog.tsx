@@ -41,7 +41,7 @@ function addDays(days: number): string {
 }
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 disabled:opacity-60";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 w-full rounded-lg border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60";
 
 export function WatchForReplyDialog({
   projectSlug,
@@ -104,7 +104,7 @@ export function WatchForReplyDialog({
       title="Watch for reply"
       className={cn(
         "inline-flex items-center gap-1 rounded px-1.5 py-0.5",
-        "text-[11px] text-muted-foreground hover:text-foreground",
+        "text-xs text-muted-foreground hover:text-foreground",
         "hover:bg-muted/60 transition-colors",
         "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

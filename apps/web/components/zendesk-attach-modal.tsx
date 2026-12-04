@@ -164,7 +164,7 @@ export function ZendeskAttachModal({
               autoFocus
               placeholder="e.g. partner name, ticket subject, tag…"
               className={cn(
-                "border-input bg-background focus-visible:ring-ring",
+                "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
                 "h-9 w-full rounded-md border pl-8 pr-3 text-sm",
                 "focus-visible:outline-none focus-visible:ring-1",
               )}
@@ -194,7 +194,7 @@ export function ZendeskAttachModal({
           ) : results.length === 0 && !searching ? (
             <p className="text-muted-foreground py-6 text-center text-sm italic">
               No tickets matched. Try a different keyword or use Zendesk
-              syntax (e.g. <code className="bg-muted rounded px-1 py-0.5 text-[11px]">organization:foo</code>).
+              syntax (e.g. <code className="bg-muted rounded px-1 py-0.5 text-xs">organization:foo</code>).
             </p>
           ) : (
             <ul className="flex flex-col divide-y">
@@ -214,7 +214,7 @@ export function ZendeskAttachModal({
                         </span>{" "}
                         {t.subject ?? <em className="opacity-70">(no subject)</em>}
                       </p>
-                      <p className="text-muted-foreground text-[11px]">
+                      <p className="text-muted-foreground text-xs">
                         {t.status ? <StatusBadge status={t.status} /> : null}
                         {t.updated_at ? (
                           <span className="ml-1.5">
@@ -253,14 +253,14 @@ export function ZendeskAttachModal({
 function StatusBadge({ status }: { status: string }) {
   const tint =
     status === "open"
-      ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
+      ? "border-success/40 text-success"
       : status === "pending"
-        ? "border-amber-500/40 text-amber-700 dark:text-amber-400"
+        ? "border-warning/40 text-warning"
         : "border-muted-foreground/30 text-muted-foreground";
   return (
     <Badge
       variant="outline"
-      className={cn("h-4 px-1 text-[9px] font-normal uppercase", tint)}
+      className={cn("h-4 px-1 text-xs font-normal uppercase", tint)}
     >
       {status}
     </Badge>
@@ -269,7 +269,7 @@ function StatusBadge({ status }: { status: string }) {
 
 function DegradedNotice({ message }: { message: string }) {
   return (
-    <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-50 p-2 text-[11px] text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+    <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft p-2 text-xs text-warning ">
       <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
       <div>
         <p className="font-medium">Zendesk search failed</p>

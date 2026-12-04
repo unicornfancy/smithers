@@ -62,6 +62,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       source: stringField(body, "source"),
     });
     revalidatePath("/projects");
+    revalidatePath("/today");
     return NextResponse.json({ ok: true, data: result });
   } catch (err) {
     return agentError(500, "error", err instanceof Error ? err.message : String(err));
@@ -79,6 +80,7 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
   try {
     const cleared = await clearNeedsYou(slug, id, "agent", stringField(body, "note"));
     revalidatePath("/projects");
+    revalidatePath("/today");
     return NextResponse.json({ ok: true, data: { cleared } });
   } catch (err) {
     return agentError(500, "error", err instanceof Error ? err.message : String(err));

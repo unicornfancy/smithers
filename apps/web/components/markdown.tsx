@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
  * Notes:
  * - GFM is on (tables, task list checkboxes, autolinks, strikethrough).
  * - Checkbox tasks render as plain disabled inputs that match the body
- *   typography rather than as a separate "Open Items" surface — those go
- *   through the dedicated parser in @smithers/vault.
+ * typography rather than as a separate "Open Items" surface — those go
+ * through the dedicated parser in @smithers/vault.
  * - We keep all anchor links external-by-default with `noreferrer` so a stray
- *   markdown link in a draft doesn't carry referrer info.
+ * markdown link in a draft doesn't carry referrer info.
  */
 export function Markdown({
   source,
@@ -80,7 +80,7 @@ const prose = [
   // Links — `text-primary` is essentially body color in the zinc theme,
   // so links became invisible. Use a real blue so anchors stand out at
   // a glance in both themes; the underline reinforces it.
-  "[&_a]:text-sky-600 dark:[&_a]:text-sky-400 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-sky-700 dark:hover:[&_a]:text-sky-300",
+  "[&_a]:text-primary dark:[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary dark:hover:[&_a]:text-primary",
   // Tables
   "[&_table]:my-3 [&_table]:w-full [&_table]:text-xs [&_table]:border-collapse",
   "[&_th]:bg-muted [&_th]:text-left [&_th]:font-medium [&_th]:px-2 [&_th]:py-1 [&_th]:border [&_th]:border-border",

@@ -90,11 +90,11 @@ export function WorkbenchHeader({
           </Button>
           <div className="flex min-w-0 flex-col">
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="text-foreground truncate text-base font-semibold leading-tight">
+              <h1 className="text-foreground truncate font-serif text-lg font-semibold leading-tight">
                 {project.name}
               </h1>
               {project.nda ? (
-                <Badge variant="outline" className="gap-1 text-[10px] uppercase">
+                <Badge variant="outline" className="gap-1 text-xs uppercase">
                   <ShieldAlert className="size-3" />
                   NDA
                 </Badge>
@@ -107,12 +107,12 @@ export function WorkbenchHeader({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <Badge variant="outline" className="text-[10px] uppercase">
+          <Badge variant="outline" className="text-xs uppercase">
             {KIND_LABEL[project.kind]}
           </Badge>
           <Badge
             variant={STATUS_VARIANT[project.status]}
-            className="text-[10px]"
+            className="text-xs"
           >
             {project.status}
           </Badge>
@@ -161,7 +161,7 @@ export function WorkbenchHeader({
 
 function CountsRow({ counts }: { counts: WorkbenchCounts }) {
   return (
-    <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-[11px]">
+    <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
       <CountChip
         icon={<CheckSquare className="size-3" />}
         label="open tasks"
@@ -317,10 +317,10 @@ function collectQuickLinks(p: Project): QuickLink[] {
 /**
  * Build a chip-ready label + href for the `slack_channel` frontmatter
  * value. Accepts three forms:
- *   - A bare name (`team-51` / `#team-51`) — deep-link to Slack search.
- *   - A channel-archive URL (`https://<ws>.slack.com/archives/<id>`) —
- *     link straight at the URL, label down to "Slack · <id>".
- *   - A bare ID (`C0981BSREQ0`) — link via the standard client URL.
+ * - A bare name (`team-51` / `#team-51`) — deep-link to Slack search.
+ * - A channel-archive URL (`https://<ws>.slack.com/archives/<id>`) —
+ * link straight at the URL, label down to "Slack · <id>".
+ * - A bare ID (`C0981BSREQ0`) — link via the standard client URL.
  */
 function slackChannelLink(value: string): { label: string; href: string } {
   const trimmed = value.trim();

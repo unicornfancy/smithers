@@ -307,14 +307,14 @@ export function NewProjectForm() {
           <CardTitle className="text-base">Preview</CardTitle>
           <p className="text-muted-foreground text-xs">
             Frontmatter that will be written to{" "}
-            <code className="bg-muted rounded px-1 py-0.5 font-mono text-[11px]">
+            <code className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
               Projects/{state.name || "<name>"}.md
             </code>
             . You can edit the file directly afterwards if you want to add fields the form doesn&rsquo;t expose.
           </p>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <pre className="bg-muted overflow-auto rounded p-3 text-[11px] leading-relaxed">
+          <pre className="bg-muted overflow-auto rounded p-3 text-xs leading-relaxed">
             {previewYaml}
           </pre>
           {error ? (
@@ -362,7 +362,7 @@ function Field({
 }
 
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring h-9 rounded-lg border px-3 text-sm focus-visible:outline-none focus-visible:ring-2";
 
 function slugify(input: string): string {
   return input
@@ -414,7 +414,7 @@ function buildPreviewYaml(s: PreviewState): string {
   if (tickets.length > 0) {
     lines.push("zendesk_tickets:");
     for (const t of tickets) {
-      lines.push(`  - "${t.replace(/"/g, '\\"')}"`);
+      lines.push(` - "${t.replace(/"/g, '\\"')}"`);
     }
   }
   if (s.p2_url.trim()) lines.push(`p2_url: ${s.p2_url.trim()}`);

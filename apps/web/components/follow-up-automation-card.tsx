@@ -21,7 +21,7 @@ interface Props {
 }
 
 const inputClass = cn(
-  "border-input bg-background focus-visible:ring-ring",
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
   "h-8 w-24 rounded-md border px-2 text-sm tabular-nums",
   "focus-visible:outline-none focus-visible:ring-1",
 );
@@ -128,7 +128,7 @@ export function FollowUpAutomationCard({ initial }: Props) {
         </div>
 
         <div className="flex items-center justify-between">
-          <p className="text-muted-foreground text-[11px]">
+          <p className="text-muted-foreground text-xs">
             Saves to{" "}
             <code className="bg-muted rounded px-1 py-0.5 font-mono">
               stall_thresholds.*

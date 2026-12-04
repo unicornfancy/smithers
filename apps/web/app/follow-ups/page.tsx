@@ -110,7 +110,7 @@ function FollowUpTable({
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-muted-foreground border-b text-left text-[11px] uppercase tracking-wide">
+          <tr className="text-muted-foreground border-b text-left text-xs uppercase tracking-wide">
             <th className="py-2 pr-4 font-medium">Project</th>
             <th className="py-2 pr-4 font-medium">Task</th>
             <th className="py-2 pr-4 font-medium">Sent</th>
@@ -168,9 +168,9 @@ function FollowUpTable({
                   <span
                     className={
                       r.status === "resolved"
-                        ? "text-emerald-700 dark:text-emerald-400"
+                        ? "text-success"
                         : r.status === "escalated"
-                          ? "text-amber-700 dark:text-amber-400"
+                          ? "text-warning"
                           : "text-foreground"
                     }
                   >

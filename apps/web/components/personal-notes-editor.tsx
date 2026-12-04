@@ -21,7 +21,7 @@ interface Props {
 
 const SAVE_DEBOUNCE_MS = 1500;
 const inputClass =
-  "border-input bg-background focus-visible:ring-ring w-full rounded-md border p-3 font-mono text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1";
+  "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring w-full rounded-lg border p-3 font-mono text-sm focus-visible:outline-none focus-visible:ring-2";
 
 /**
  * Auto-saving editor for a project's personal notes. Same debounce
@@ -80,11 +80,11 @@ export function PersonalNotesEditor({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-muted-foreground text-[11px]">
+        <span className="text-muted-foreground text-xs">
           {pathLabel ? (
             <>
               Saved at{" "}
-              <code className="bg-muted rounded px-1 font-mono text-[10px]">
+              <code className="bg-muted rounded px-1 font-mono text-xs">
                 {pathLabel}
               </code>
               {" · "}private, never synced to Hive Mind
@@ -94,7 +94,7 @@ export function PersonalNotesEditor({
           )}
         </span>
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-[11px]">
+          <span className="text-muted-foreground text-xs">
             {saving ? (
               <span className="inline-flex items-center gap-1">
                 <Loader2 className="size-3 animate-spin" />
@@ -104,7 +104,7 @@ export function PersonalNotesEditor({
               "Unsaved"
             ) : lastSavedAt ? (
               <span className="inline-flex items-center gap-1">
-                <CheckCircle2 className="size-3 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="size-3 text-success " />
                 Saved {timeAgo(lastSavedAt)}
               </span>
             ) : null}

@@ -21,9 +21,9 @@ interface Props {
 
 /**
  * Inline "Draft nudge" button on each follow-up row. Phase H flow:
- *   click → ContextPicker dialog → user clicks Generate →
- *   compose-followup-nudge runs with curated extra_context →
- *   AiDraftDialog opens with the generated nudge.
+ * click → ContextPicker dialog → user clicks Generate →
+ * compose-followup-nudge runs with curated extra_context →
+ * AiDraftDialog opens with the generated nudge.
  */
 export function DraftFollowUpNudgeButton({
   projectSlug,
@@ -110,7 +110,7 @@ export function DraftFollowUpNudgeButton({
         onClick={() => setPickerOpen(true)}
         disabled={pending}
         title="Draft a nudge for this follow-up"
-        className="h-6 shrink-0 gap-1 px-1.5 text-[11px]"
+        className="h-6 shrink-0 gap-1 px-1.5 text-xs"
       >
         {pending ? (
           <Loader2 className="size-3 animate-spin" />

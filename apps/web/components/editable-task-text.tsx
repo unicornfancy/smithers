@@ -79,7 +79,7 @@ export function EditableTaskText({
         }}
         onBlur={(e) => commit(e.currentTarget.value)}
         className={cn(
-          "border-input bg-background focus-visible:ring-ring",
+          "border-transparent bg-muted focus-visible:bg-card focus-visible:ring-ring",
           "w-full rounded border px-1.5 py-0.5 text-sm leading-snug",
           "focus-visible:outline-none focus-visible:ring-1",
           "disabled:opacity-60",
