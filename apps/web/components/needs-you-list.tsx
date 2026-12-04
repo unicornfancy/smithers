@@ -65,16 +65,15 @@ function Proposal({ item }: { item: NeedsYouItem }) {
             {ANSWER_LABEL[decided.answer]}
           </Badge>
           {decided.note ? <span className="text-muted-foreground">“{decided.note}”</span> : null}
-          <form action={answerNeedsYouProposal} className="ml-auto">
+          <form action={answerNeedsYouProposal.bind(null, "undo")} className="ml-auto">
             <Hidden item={item} />
-            <input type="hidden" name="answer" value="undo" />
             <Button type="submit" size="sm" variant="ghost">
               Undo answer
             </Button>
           </form>
         </div>
       ) : (
-        <form action={answerNeedsYouProposal} className="mt-3 flex flex-wrap items-center gap-2">
+        <form className="mt-3 flex flex-wrap items-center gap-2">
           <Hidden item={item} />
           <label className="sr-only" htmlFor={`note-${item.slug}-${item.id}`}>
             Note for the agent
@@ -88,14 +87,14 @@ function Proposal({ item }: { item: NeedsYouItem }) {
             className="bg-card focus-visible:ring-ring h-7 min-w-40 flex-1 rounded-lg px-3 text-[13px] focus-visible:outline-none focus-visible:ring-2"
           />
           {proposal.mode === "approve" ? (
-            <Button type="submit" name="answer" value="approved" size="sm" variant="secondary">
+            <Button type="submit" formAction={answerNeedsYouProposal.bind(null, "approved")} size="sm" variant="secondary">
               Approve
             </Button>
           ) : null}
-          <Button type="submit" name="answer" value="changes" size="sm" variant="ghost">
+          <Button type="submit" formAction={answerNeedsYouProposal.bind(null, "changes")} size="sm" variant="ghost">
             Ask for changes
           </Button>
-          <Button type="submit" name="answer" value="skipped" size="sm" variant="ghost">
+          <Button type="submit" formAction={answerNeedsYouProposal.bind(null, "skipped")} size="sm" variant="ghost">
             Skip today
           </Button>
         </form>

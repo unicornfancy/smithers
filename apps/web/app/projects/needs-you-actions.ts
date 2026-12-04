@@ -22,11 +22,17 @@ export async function clearNeedsYouByHand(formData: FormData): Promise<void> {
 /**
  * Record Katie's answer to an agent's proposal. This is the only place an
  * approval is written; agents read it and act, they cannot set it.
+ *
+ * The answer is bound per button (`formAction={action.bind(null, "approved")}`)
+ * rather than read from the clicked button's name and value: React leaves
+ * the submitter out of the form data it sends to a server action.
  */
-export async function answerNeedsYouProposal(formData: FormData): Promise<void> {
+export async function answerNeedsYouProposal(
+  answer: "approved" | "changes" | "skipped" | "undo",
+  formData: FormData,
+): Promise<void> {
   const slug = formData.get("slug");
   const id = formData.get("id");
-  const answer = formData.get("answer");
   const note = formData.get("note");
   if (typeof slug !== "string" || typeof id !== "string" || !slug || !id) return;
   if (answer !== "approved" && answer !== "changes" && answer !== "skipped" && answer !== "undo") return;
