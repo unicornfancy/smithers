@@ -191,6 +191,7 @@ export function IntervalJobCard({
             Run now
           </Button>
           <Button
+            variant={dirty ? "default" : "secondary"}
             onClick={handleSave}
             disabled={saving || !dirty}
             size="sm"

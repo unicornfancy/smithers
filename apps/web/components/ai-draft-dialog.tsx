@@ -376,6 +376,7 @@ export function AiDraftDialog({
                 />
                 <div className="flex justify-end">
                   <Button
+                    variant="secondary"
                     type="button"
                     size="sm"
                     onClick={async () => {
@@ -489,7 +490,12 @@ export function AiDraftDialog({
           >
             Close
           </Button>
-          <Button type="button" onClick={copyToClipboard} className="gap-1.5">
+          <Button
+            type="button"
+            variant={p2Confirming ? "secondary" : "default"}
+            onClick={copyToClipboard}
+            className="gap-1.5"
+          >
             {copied ? (
               <Check className="size-3.5" />
             ) : (

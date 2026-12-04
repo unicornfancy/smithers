@@ -135,6 +135,7 @@ export function AddProjectFollowUpForm({
           disabled={pending}
         />
         <Button
+          variant="secondary"
           type="submit"
           size="sm"
           disabled={pending || !task.trim()}

@@ -156,6 +156,7 @@ export function WeeklyUpdateFormatCard({ initialTemplate }: Props) {
             in config.local.yaml.
           </p>
           <Button
+            variant={template !== initialTemplate ? "default" : "secondary"}
             onClick={handleSave}
             disabled={saving || template === initialTemplate}
             className="gap-1.5"

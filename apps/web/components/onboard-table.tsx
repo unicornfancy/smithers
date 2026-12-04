@@ -493,14 +493,16 @@ function SetupDialog({
             <div className="flex gap-2">
               <Button
                 size="sm"
-                variant={mode === "existing" ? "default" : "outline"}
+                variant={mode === "existing" ? "secondary" : "ghost"}
+                aria-pressed={mode === "existing"}
                 onClick={() => setMode("existing")}
               >
                 Existing
               </Button>
               <Button
                 size="sm"
-                variant={mode === "new" ? "default" : "outline"}
+                variant={mode === "new" ? "secondary" : "ghost"}
+                aria-pressed={mode === "new"}
                 onClick={() => setMode("new")}
               >
                 Create new
@@ -664,14 +666,16 @@ function ConnectDialog({
             <div className="flex gap-2">
               <Button
                 size="sm"
-                variant={mode === "existing" ? "default" : "outline"}
+                variant={mode === "existing" ? "secondary" : "ghost"}
+                aria-pressed={mode === "existing"}
                 onClick={() => setMode("existing")}
               >
                 Existing
               </Button>
               <Button
                 size="sm"
-                variant={mode === "new" ? "default" : "outline"}
+                variant={mode === "new" ? "secondary" : "ghost"}
+                aria-pressed={mode === "new"}
                 onClick={() => setMode("new")}
               >
                 Create new

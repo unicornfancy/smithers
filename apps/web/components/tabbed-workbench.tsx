@@ -13,6 +13,7 @@ import {
 
 import { SectionList, type SectionDef } from "@/components/section-list";
 import type { LayoutScope } from "@/lib/use-layout-prefs";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 export type WorkbenchTabId = "now" | "comms" | "knowledge" | "drafts";
@@ -159,38 +160,30 @@ export function TabbedWorkbench({
 
   return (
     <div className="space-y-3">
-      <div
-        role="tablist"
-        aria-label="Workbench sections"
-        className="bg-background/95 backdrop-blur sticky top-[var(--workbench-header-h,8rem)] z-20 -mx-3 flex items-center gap-1 border-b px-3 py-1.5"
-      >
-        {TABS.map((tab) => {
-          const isActive = tab.id === active;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => selectTab(tab.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                isActive
-                  ? "bg-background text-foreground border-input border"
-                  : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-              )}
-            >
-              <Icon className="size-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="bg-background/95 backdrop-blur sticky top-[var(--workbench-header-h,8rem)] z-20 -mx-3 flex flex-wrap items-center gap-1 border-b px-3 py-1.5">
+        <TabsList aria-label="Workbench sections">
+          {TABS.map((tab) => {
+            const isActive = tab.id === active;
+            const Icon = tab.icon;
+            return (
+              <TabsTrigger
+                key={tab.id}
+                id={`tab-${tab.id}`}
+                active={isActive}
+                onClick={() => selectTab(tab.id)}
+                className="h-7 text-[13px]"
+              >
+                <Icon className="size-3.5" />
+                {tab.label}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
         <Link
           href={`/projects/${projectSlug}/qa`}
           className={cn(
-            "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+            "text-muted-foreground hover:bg-muted hover:text-foreground",
+            "inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors",
           )}
         >
           <ClipboardCheck className="size-3.5" />

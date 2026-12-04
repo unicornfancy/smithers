@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { cn } from "@/lib/utils";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export interface SettingsTab {
   id: string;
@@ -24,7 +24,7 @@ interface Props {
 }
 
 /**
- * Top tab strip for /settings. Underline-style tabs; clicking a tab
+ * Top tab strip for /settings. Segmented pill tabs; clicking a tab
  * swaps the visible section. State persists via `?tab=<id>` search
  * param so URLs are shareable and browser back/forward works.
  *
@@ -57,33 +57,20 @@ export function SettingsTabs({ tabs, defaultTabId, children }: Props) {
 
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label="Settings sections"
-        className="border-border flex flex-wrap items-end gap-1 border-b"
-      >
+      <TabsList aria-label="Settings sections">
         {tabs.map((tab) => {
           const active = tab.id === activeId;
           return (
-            <button
+            <TabsTrigger
               key={tab.id}
-              role="tab"
-              type="button"
-              aria-selected={active}
+              active={active}
               onClick={() => switchTab(tab.id)}
-              className={cn(
-                "relative -mb-px border-b-2 px-3 py-2 text-sm transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                active
-                  ? "border-foreground text-foreground font-medium"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
             >
               {tab.label}
-            </button>
+            </TabsTrigger>
           );
         })}
-      </div>
+      </TabsList>
 
       <div role="tabpanel">{childrenArray[safeIndex]}</div>
     </div>

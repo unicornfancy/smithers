@@ -30,7 +30,7 @@ export function GenerateBriefButton({
   initialDns,
   label = "Generate brief",
   size = "sm",
-  variant = "default",
+  variant = "outline",
 }: Props) {
   const [open, setOpen] = React.useState(false);
 

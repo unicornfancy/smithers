@@ -216,6 +216,7 @@ export function WeeklyUpdateEditor({
           />
           <div className="flex flex-wrap gap-2">
             <Button
+              variant={!body.trim() ? "default" : "secondary"}
               size="sm"
               onClick={handleGenerate}
               disabled={generating}
@@ -230,7 +231,7 @@ export function WeeklyUpdateEditor({
             </Button>
             <Button
               size="sm"
-              variant="outline"
+              variant={body.trim() && !p2Confirming ? "default" : "secondary"}
               onClick={handleSave}
               disabled={saving || !body.trim()}
               className="gap-1.5"

@@ -135,6 +135,7 @@ export function ActiveHoursCard({ initial }: Props) {
 
         <div className="flex items-center justify-end gap-3 border-t pt-3">
           <Button
+            variant={dirty ? "default" : "secondary"}
             onClick={handleSave}
             disabled={saving || !dirty}
             size="sm"

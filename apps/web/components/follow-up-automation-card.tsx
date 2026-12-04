@@ -127,6 +127,7 @@ export function FollowUpAutomationCard({ initial }: Props) {
             in config.local.yaml.
           </p>
           <Button
+            variant={dirty ? "default" : "secondary"}
             onClick={handleSave}
             disabled={saving || !dirty}
             className="gap-1.5"

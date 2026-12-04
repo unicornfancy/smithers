@@ -121,6 +121,7 @@ export function AddProjectLogNoteInput({
       />
       <div className="flex items-center gap-2">
         <Button
+          variant="secondary"
           type="submit"
           size="sm"
           disabled={!heading.trim() || !body.trim() || pending}

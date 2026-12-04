@@ -226,7 +226,7 @@ export function QaLauncherCard({
           {(["functional-design", "performance", "a11y", "aeo"] as TestType[]).map((t) => (
             <Button
               key={t}
-              variant="default"
+              variant="secondary"
               size="sm"
               disabled={disabled || pendingType !== null || queueingAll}
               onClick={() => handleStart(t)}

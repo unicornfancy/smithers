@@ -45,7 +45,7 @@ export function ProjectLaunchPostSection({
         <GenerateLaunchPostButton
           projectSlug={projectSlug}
           defaultSiteUrl={defaultSiteUrl}
-          variant="default"
+          variant="secondary"
         />
       </CardContent>
     </Card>

@@ -595,6 +595,11 @@ function ActivityRow({ event }: { event: ActivityEvent }) {
               {event.actor.name}
             </span>
           ) : null}
+          {event.actor?.is_external ? (
+            <span className="bg-warning-soft text-warning shrink-0 rounded-sm px-1 text-xs uppercase">
+              partner
+            </span>
+          ) : null}
           <span className="text-muted-foreground/80 text-xs tabular-nums">
             {formatRelative(event.timestamp)}
           </span>

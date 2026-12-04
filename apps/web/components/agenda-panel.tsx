@@ -254,6 +254,7 @@ export function AgendaPanel({
                 className="flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
               />
               <Button
+                variant="secondary"
                 size="sm"
                 onClick={handleAdd}
                 disabled={pending || !newItem.trim()}
@@ -368,7 +369,7 @@ function EmptyState({ partnerSlug }: { partnerSlug: string | undefined }) {
       {partnerSlug ? (
         <Button
           size="sm"
-          variant="default"
+          variant="secondary"
           onClick={handleCreate}
           disabled={pending}
           className="mt-2 gap-1.5"

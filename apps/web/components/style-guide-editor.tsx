@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { readStyleFileAction, saveStyleFileAction } from "@/app/style-guide/actions";
 import { MY_VOICE_FILES } from "@/lib/my-voice-files";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -142,24 +143,17 @@ export function StyleGuideEditor({
       {/* Header row: tabs + actions */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* File picker tabs */}
-        <div className="flex flex-wrap gap-1">
+        <TabsList aria-label="Style guide files">
           {MY_VOICE_FILES.map((f) => (
-            <button
+            <TabsTrigger
               key={f.filename}
-              type="button"
+              active={activeFilename === f.filename}
               onClick={() => void handleTabSwitch(f.filename)}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                activeFilename === f.filename
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
             >
               {f.label}
-            </button>
+            </TabsTrigger>
           ))}
-        </div>
+        </TabsList>
 
         {/* Actions + save status */}
         <div className="flex items-center gap-2">

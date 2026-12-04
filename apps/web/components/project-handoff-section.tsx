@@ -38,7 +38,7 @@ export function ProjectHandoffSection({ projectSlug, preparedBy }: Props) {
         <GenerateHandoffButton
           projectSlug={projectSlug}
           defaultPreparedBy={preparedBy}
-          variant="default"
+          variant="outline"
           label="Generate handoff"
         />
       </CardContent>

@@ -86,6 +86,7 @@ export function PersonalDevelopmentCard({
         )}
         <div className="flex items-center gap-2">
           <Button
+            variant={dirty ? "default" : "secondary"}
             size="sm"
             onClick={handleSave}
             disabled={saving || !dirty}

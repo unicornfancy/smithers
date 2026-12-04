@@ -221,6 +221,7 @@ export function UpdateKoshCard() {
                     ))}
                   </select>
                   <Button
+                    variant="secondary"
                     type="button"
                     size="sm"
                     onClick={() => saveChannel("pinned", pinnedTag)}
@@ -296,10 +297,11 @@ function ChannelButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
+      aria-pressed={active}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-60",
         active
-          ? "border-success/60 bg-success-soft text-success"
+          ? "border-transparent bg-secondary text-primary"
           : "bg-background hover:bg-muted",
       )}
     >

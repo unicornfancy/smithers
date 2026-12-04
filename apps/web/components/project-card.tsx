@@ -49,7 +49,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group bg-card hover:bg-accent/30 flex flex-col gap-3 rounded-lg border p-5 transition-colors"
+      className="group bg-card hover:bg-accent/30 flex flex-col gap-3 rounded-lg p-5 transition-colors"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">

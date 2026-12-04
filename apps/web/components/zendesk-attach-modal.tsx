@@ -171,6 +171,7 @@ export function ZendeskAttachModal({
             />
           </div>
           <Button
+            variant="secondary"
             type="submit"
             size="sm"
             disabled={!query.trim() || searching}

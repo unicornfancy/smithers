@@ -91,6 +91,7 @@ export function GenerateSitrepButton({
   return (
     <>
       <Button
+        variant="secondary"
         type="button"
         onClick={() => generate(lastIntent)}
         disabled={pending}

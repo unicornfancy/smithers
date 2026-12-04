@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   Activity,
   AlertTriangle,
+  Check,
   ExternalLink,
   FileText,
   GitCommit,
@@ -143,6 +144,12 @@ export function LiveActivityFeed({
                     !clickable && "cursor-default opacity-70",
                   )}
                 >
+                  {s.configured ? (
+                    <>
+                      <Check className="size-3 shrink-0" aria-hidden="true" />
+                      <span className="sr-only">Connected:</span>
+                    </>
+                  ) : null}
                   {s.label}
                   {count > 0 ? (
                     <span

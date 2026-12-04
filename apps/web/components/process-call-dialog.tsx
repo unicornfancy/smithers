@@ -998,7 +998,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                               className={cn(
                                 "max-w-[90%] rounded-md px-2.5 py-1.5 text-xs leading-relaxed",
                                 msg.role === "user"
-                                  ? "bg-primary text-primary-foreground"
+                                  ? "bg-secondary text-foreground"
                                   : "bg-muted text-foreground",
                               )}
                             >
@@ -1033,6 +1033,7 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                         className="min-w-0 flex-1 resize-none rounded-md border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                       />
                       <Button
+                        variant="secondary"
                         type="button"
                         size="sm"
                         onClick={sendChatMessage}

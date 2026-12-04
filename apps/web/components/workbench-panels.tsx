@@ -2,6 +2,7 @@ import * as React from "react";
 import {
   Archive,
   CheckCircle2,
+  CircleAlert,
   Clock,
   FileEdit,
   Inbox,
@@ -382,12 +383,18 @@ function DueDateLabel({ due_date }: { due_date: string }) {
   return (
     <span
       className={cn(
-        "text-xs",
+        "inline-flex items-center gap-1 text-xs",
         isPast
           ? "text-warning"
           : "text-muted-foreground",
       )}
     >
+      {isPast ? (
+        <>
+          <CircleAlert className="size-3 shrink-0" aria-hidden="true" />
+          <span className="sr-only">Overdue:</span>
+        </>
+      ) : null}
       due {formatted}
     </span>
   );

@@ -110,6 +110,7 @@ export function CallTranscriptPromptCard({ initialPrompt, defaultPrompt }: Props
             in config.local.yaml.
           </p>
           <Button
+            variant={prompt !== initialPrompt ? "default" : "secondary"}
             onClick={handleSave}
             disabled={saving || prompt === initialPrompt}
             className="gap-1.5"
