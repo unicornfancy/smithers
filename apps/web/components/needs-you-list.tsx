@@ -34,7 +34,7 @@ function answered(item: NeedsYouItem): boolean {
 
 const ANSWER_LABEL = {
   approved: "Approved",
-  changes: "Changes asked",
+  changes: "Sent back",
   skipped: "Skipped",
 } as const;
 
@@ -73,30 +73,51 @@ function Proposal({ item }: { item: NeedsYouItem }) {
           </form>
         </div>
       ) : (
-        <form className="mt-3 flex flex-wrap items-center gap-2">
+        <form className="mt-3">
           <Hidden item={item} />
-          <label className="sr-only" htmlFor={`note-${item.slug}-${item.id}`}>
-            Note for the agent
+          <label className="text-[13px] font-medium" htmlFor={`note-${item.slug}-${item.id}`}>
+            Note (optional)
           </label>
-          <input
+          <textarea
             id={`note-${item.slug}-${item.id}`}
             name="note"
-            placeholder={
-              proposal.mode === "approve" ? "Yes, but make it Jan 20" : "Shorter, and mention the call"
-            }
-            className="bg-card focus-visible:ring-ring h-7 min-w-40 flex-1 rounded-lg px-3 text-[13px] focus-visible:outline-none focus-visible:ring-2"
+            rows={3}
+            placeholder="Use Jan 20 instead of Jan 29, and drop the last sentence"
+            className="bg-card focus-visible:ring-ring mt-1.5 block w-full resize-y rounded-lg px-3 py-2 text-sm leading-5 focus-visible:outline-none focus-visible:ring-2"
           />
-          {proposal.mode === "approve" ? (
-            <Button type="submit" formAction={answerNeedsYouProposal.bind(null, "approved")} size="sm" variant="secondary">
-              Approve
+          <p className="text-muted-foreground mt-1.5 text-xs">
+            {proposal.mode === "approve"
+              ? "Approve carries this out, with your note applied. Send back returns a revised proposal for another look first."
+              : "Send back returns a revised version here. Nothing is sent from this page."}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {proposal.mode === "approve" ? (
+              <Button
+                type="submit"
+                formAction={answerNeedsYouProposal.bind(null, "approved")}
+                size="sm"
+                variant="secondary"
+              >
+                Approve
+              </Button>
+            ) : null}
+            <Button
+              type="submit"
+              formAction={answerNeedsYouProposal.bind(null, "changes")}
+              size="sm"
+              variant={proposal.mode === "approve" ? "ghost" : "secondary"}
+            >
+              Send back for a new draft
             </Button>
-          ) : null}
-          <Button type="submit" formAction={answerNeedsYouProposal.bind(null, "changes")} size="sm" variant="ghost">
-            Ask for changes
-          </Button>
-          <Button type="submit" formAction={answerNeedsYouProposal.bind(null, "skipped")} size="sm" variant="ghost">
-            Skip today
-          </Button>
+            <Button
+              type="submit"
+              formAction={answerNeedsYouProposal.bind(null, "skipped")}
+              size="sm"
+              variant="ghost"
+            >
+              Skip today
+            </Button>
+          </div>
         </form>
       )}
     </div>
