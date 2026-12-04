@@ -153,7 +153,7 @@ smithers needs clear <slug> reply-owed --note "Replied Dec 4"
 
 Re-adding the same unanswered message does nothing, and a message Katie cleared by hand (she answered on a call, say) stays cleared, so it is safe to run on every read. A newer partner message replaces the older entry.
 
-**Other items.** `--kind item` (the default) files anything else that is waiting on her. Add these only when Katie asks, as with open items.
+**Other items.** `--kind item` (the default) files anything else that is waiting on her. Two skills manage these on their own: `smithers-whats-open` files and closes them for the project it is refreshing, and `smithers-needs-you-check` closes settled ones across every project. Outside those, add one only when Katie asks, as with open items.
 
 Never clear an entry because a draft exists. Only a sent reply, or Katie, clears it.
 

@@ -41,7 +41,19 @@ smithers summary save <slug> whats-open --file <path> --title "What's open" \
 
 List only the sources actually read. Saving replaces the previous "what's open" for that project.
 
-If the project has a `reply_thread`, update the reply owed entry from its last public message (`smithers needs add --kind reply-owed` or `smithers needs clear <slug> reply-owed`; see "Needs you" in the `smithers` skill). Then give Katie the same content in the reply, leading with "Needs you".
+Then bring the project's entries on the cross-project "Needs you" list in line with what you just wrote (commands are under "Needs you" in the `smithers` skill):
+
+1. **Reply owed.** If the project has a `reply_thread`, update the entry from its last public message: `smithers needs add --kind reply-owed`, or `smithers needs clear <slug> reply-owed` when we wrote last.
+2. **Look at what is already there.** `smithers needs list <slug>` shows the project's open and cleared entries.
+3. **Close what is resolved.** For each open `item` entry that the sources now show as done or no longer hers, `smithers needs clear <slug> <id> --note "<what settled it, with the date>"`. A draft waiting to be sent does not settle anything.
+4. **File what is new.** For each line under "Needs you" in the summary that no open entry already covers, `smithers needs add <slug> "<one sentence>" --since <date> --url <link> --source "<label>"`. `--since` is the day the ask reached her (the comment, the assignment, the message), not today. `--url` is the one place she would go to act on it.
+
+Two things keep the list honest across refreshes:
+
+- An entry is matched by its exact text. When an open entry already covers an item, leave it alone; do not add a reworded copy.
+- If Katie cleared an entry by hand and nothing has happened on it since, leave it cleared and keep the item out of "Needs you" in the summary. Bring it back only when there is something new, and say what changed in the new entry's sentence.
+
+Give Katie the same content in the reply, leading with "Needs you", and say in one line what was added to and cleared from the list.
 
 ## 4. Offer the skill that fits
 
