@@ -29,6 +29,9 @@ const USAGE = `smithers <command>
   summary save <slug> <kind> --file <markdown> [--title <text>] [--sources <a,b>]
                                        Save an agent summary to show on the project page
   summary list <slug>
+  needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
+  needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
+  needs clear <slug> <id|reply-owed> [--note <why>]
   followup list
   followup add <project name> <task> [--by YYYY-MM-DD] [--source <text>]
   qa start <slug> [--target staging|production | --url <url>]
@@ -259,6 +262,29 @@ async function main() {
       return out({ ...saved, page: BASE + saved.page });
     }
     fail("bad-input", "Usage: smithers summary save <slug> <kind> --file <path> [--title <text>] [--sources <a,b>] | summary list <slug>");
+  }
+
+  if (cmd === "needs") {
+    const [sub, slug, ...rest] = positional;
+    if (sub === "list") {
+      return out(await api("GET", slug ? `/api/agent/projects/${enc(slug)}/needs-you` : "/api/agent/needs-you"));
+    }
+    if (sub === "add" && slug && rest.length > 0) {
+      if (!flags.since) fail("bad-input", "Pass --since YYYY-MM-DD: the day it started waiting");
+      return out(
+        await api("POST", `/api/agent/projects/${enc(slug)}/needs-you`, {
+          kind: flags.kind,
+          text: rest.join(" "),
+          since: flags.since,
+          url: flags.url,
+          source: flags.source,
+        }),
+      );
+    }
+    if (sub === "clear" && slug && rest[0]) {
+      return out(await api("DELETE", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], note: flags.note }));
+    }
+    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] | needs clear <slug> <id|reply-owed> [--note]");
   }
 
   if (cmd === "followup") {

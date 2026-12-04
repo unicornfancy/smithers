@@ -39,7 +39,9 @@ smithers summary save <slug> whats-open --file <path> --title "What's open" \
   --sources "GitHub issues and PRs,Linear project and issues,Zendesk <id>,Smithers open items and follow-ups"
 ```
 
-List only the sources actually read. Saving replaces the previous "what's open" for that project. Then give Katie the same content in the reply, leading with "Needs you".
+List only the sources actually read. Saving replaces the previous "what's open" for that project.
+
+If the project has a `reply_thread`, update the reply owed entry from its last public message (`smithers needs add --kind reply-owed` or `smithers needs clear <slug> reply-owed`; see "Needs you" in the `smithers` skill). Then give Katie the same content in the reply, leading with "Needs you".
 
 ## 4. Offer the skill that fits
 

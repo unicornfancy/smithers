@@ -1,0 +1,184 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { loadConfig } from "./config";
+
+/**
+ * Things waiting on Katie, per project. Agents write them; the projects
+ * home lists the open ones across every project.
+ *
+ * One file per project at `<vault>/Summaries/<project-slug>/needs-you.json`,
+ * next to the agent summaries and outside `Projects/` for the same reason.
+ *
+ * Two kinds:
+ * - `reply-owed`: the partner wrote last on the project's reply thread.
+ *   Identified by the date of that message, so the same unanswered
+ *   message is never listed twice and stays cleared once cleared.
+ * - `item`: anything else an agent filed under "Needs you".
+ *
+ * An entry is cleared, never deleted, so a hand-cleared entry is not
+ * re-opened by the next agent check.
+ */
+export type NeedsYouKind = "reply-owed" | "item";
+
+export interface NeedsYouEntry {
+  id: string;
+  kind: NeedsYouKind;
+  text: string;
+  /** Where to act: the ticket, issue or thread. */
+  url?: string;
+  /** Day it started waiting, YYYY-MM-DD. */
+  since: string;
+  /** Where the agent found it, e.g. "Zendesk 123". */
+  source?: string;
+  created_at: string;
+  cleared_at?: string;
+  /** "agent" when a check found it resolved, "hand" when cleared from the page. */
+  cleared_by?: "agent" | "hand";
+  cleared_note?: string;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+
+export function isValidSince(since: string): boolean {
+  return DATE_RE.test(since) && !Number.isNaN(new Date(`${since}T00:00:00Z`).getTime());
+}
+
+async function summariesRoot(): Promise<string> {
+  const config = await loadConfig();
+  return join(config.paths.vault, "Summaries");
+}
+
+async function readEntries(slug: string): Promise<NeedsYouEntry[]> {
+  const raw = await readFile(join(await summariesRoot(), slug, "needs-you.json"), "utf8").catch(
+    () => null,
+  );
+  if (raw === null) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as NeedsYouEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeEntries(slug: string, entries: NeedsYouEntry[]): Promise<void> {
+  const dir = join(await summariesRoot(), slug);
+  await mkdir(dir, { recursive: true });
+  const path = join(dir, "needs-you.json");
+  const tmp = `${path}.${process.pid}.tmp`;
+  await writeFile(tmp, `${JSON.stringify(entries, null, 2)}\n`, "utf8");
+  await rename(tmp, path);
+}
+
+function entryId(kind: NeedsYouKind, since: string, text: string): string {
+  if (kind === "reply-owed") return `reply-owed:${since}`;
+  return `item:${createHash("sha1").update(text.toLowerCase()).digest("hex").slice(0, 10)}`;
+}
+
+/** Every entry for one project, open and cleared. */
+export async function listNeedsYou(slug: string): Promise<NeedsYouEntry[]> {
+  return readEntries(slug);
+}
+
+/** Open entries across all projects: replies owed first, then longest-waiting first. */
+export async function listOpenNeedsYou(): Promise<Array<NeedsYouEntry & { slug: string }>> {
+  let slugs: string[];
+  try {
+    slugs = await readdir(await summariesRoot());
+  } catch {
+    return [];
+  }
+  const out: Array<NeedsYouEntry & { slug: string }> = [];
+  for (const slug of slugs) {
+    if (!SLUG_RE.test(slug)) continue;
+    for (const e of await readEntries(slug)) {
+      if (!e.cleared_at) out.push({ ...e, slug });
+    }
+  }
+  return out.sort((a, b) => {
+    if (a.kind !== b.kind) return a.kind === "reply-owed" ? -1 : 1;
+    return a.since.localeCompare(b.since);
+  });
+}
+
+export interface AddNeedsYouResult {
+  entry: NeedsYouEntry;
+  /** "added", "updated" (same entry, new text or link), or "stays-cleared". */
+  outcome: "added" | "updated" | "stays-cleared";
+}
+
+/**
+ * Add an entry, or update the open one with the same identity. A newer
+ * reply-owed entry replaces the project's older open one. An entry that
+ * was already cleared stays cleared.
+ */
+export async function addNeedsYou(
+  slug: string,
+  input: { kind: NeedsYouKind; text: string; since: string; url?: string; source?: string },
+): Promise<AddNeedsYouResult> {
+  const entries = await readEntries(slug);
+  const id = entryId(input.kind, input.since, input.text);
+  const now = new Date().toISOString();
+  const existing = entries.find((e) => e.id === id);
+  if (existing?.cleared_at) return { entry: existing, outcome: "stays-cleared" };
+
+  if (input.kind === "reply-owed") {
+    for (const e of entries) {
+      if (e.kind === "reply-owed" && !e.cleared_at && e.id !== id) {
+        e.cleared_at = now;
+        e.cleared_by = "agent";
+        e.cleared_note = "Replaced by a newer partner message";
+      }
+    }
+  }
+  if (existing) {
+    existing.text = input.text;
+    existing.url = input.url ?? existing.url;
+    existing.source = input.source ?? existing.source;
+    await writeEntries(slug, entries);
+    return { entry: existing, outcome: "updated" };
+  }
+  const entry: NeedsYouEntry = {
+    id,
+    kind: input.kind,
+    text: input.text,
+    url: input.url,
+    since: input.since,
+    source: input.source,
+    created_at: now,
+  };
+  entries.push(entry);
+  await writeEntries(slug, entries);
+  return { entry, outcome: "added" };
+}
+
+/**
+ * Clear open entries. `idOrKind` is an entry id, or "reply-owed" to clear
+ * whatever reply is currently owed. Returns the entries it cleared.
+ */
+export async function clearNeedsYou(
+  slug: string,
+  idOrKind: string,
+  by: "agent" | "hand",
+  note?: string,
+): Promise<NeedsYouEntry[]> {
+  const entries = await readEntries(slug);
+  const now = new Date().toISOString();
+  const cleared: NeedsYouEntry[] = [];
+  for (const e of entries) {
+    if (e.cleared_at) continue;
+    if (e.id === idOrKind || (idOrKind === "reply-owed" && e.kind === "reply-owed")) {
+      e.cleared_at = now;
+      e.cleared_by = by;
+      if (note) e.cleared_note = note;
+      cleared.push(e);
+    }
+  }
+  if (cleared.length > 0) await writeEntries(slug, entries);
+  return cleared;
+}

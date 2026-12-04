@@ -135,6 +135,28 @@ smithers followup list
 - `followup add` takes the project's display name, not the slug, because that is what the Follow-ups table shows.
 - Add only what Katie asked for. If you notice something that looks like it should be tracked, suggest it instead of writing it.
 
+## Needs you
+
+The projects home lists what is waiting on Katie across every project, longest-waiting first, with replies owed at the top.
+
+```
+smithers needs list
+smithers needs add <slug> "Jo asked for the launch date" --kind reply-owed --since 2026-12-01 \
+  --url https://a8c.zendesk.com/agent/tickets/1234567 --source "Zendesk 1234567"
+smithers needs clear <slug> reply-owed --note "Replied Dec 4"
+```
+
+**Reply owed.** Whenever you read a project's `reply_thread`, look at the last public message:
+
+- From the partner: `needs add --kind reply-owed`, with `--since` set to that message's date and one sentence on what they asked. If an earlier ask on the thread is also unanswered, say so in the same sentence.
+- From us: `needs clear <slug> reply-owed`.
+
+Re-adding the same unanswered message does nothing, and a message Katie cleared by hand (she answered on a call, say) stays cleared, so it is safe to run on every read. A newer partner message replaces the older entry.
+
+**Other items.** `--kind item` (the default) files anything else that is waiting on her. Add these only when Katie asks, as with open items.
+
+Never clear an entry because a draft exists. Only a sent reply, or Katie, clears it.
+
 ## Not here yet
 
 Drafts, call notes, agendas and weekly updates still live only in the web UI at http://localhost:3000. Do not edit those vault files directly.
