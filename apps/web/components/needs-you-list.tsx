@@ -3,6 +3,7 @@ import { Check, ExternalLink, MailQuestion } from "lucide-react";
 
 import { answerNeedsYouProposal, clearNeedsYouByHand } from "@/app/projects/needs-you-actions";
 import { Markdown } from "@/components/markdown";
+import { NeedsYouAnswerForm } from "@/components/needs-you-answer-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { NeedsYouEntry } from "@/lib/server/needs-you";
@@ -73,52 +74,7 @@ function Proposal({ item }: { item: NeedsYouItem }) {
           </form>
         </div>
       ) : (
-        <form className="mt-3">
-          <Hidden item={item} />
-          <label className="text-[13px] font-medium" htmlFor={`note-${item.slug}-${item.id}`}>
-            Note (optional)
-          </label>
-          <textarea
-            id={`note-${item.slug}-${item.id}`}
-            name="note"
-            rows={3}
-            placeholder="Use Jan 20 instead of Jan 29, and drop the last sentence"
-            className="bg-card focus-visible:ring-ring mt-1.5 block w-full resize-y rounded-lg px-3 py-2 text-sm leading-5 focus-visible:outline-none focus-visible:ring-2"
-          />
-          <p className="text-muted-foreground mt-1.5 text-xs">
-            {proposal.mode === "approve"
-              ? "Approve carries this out, with your note applied. Send back returns a revised proposal for another look first."
-              : "Send back returns a revised version here. Nothing is sent from this page."}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {proposal.mode === "approve" ? (
-              <Button
-                type="submit"
-                formAction={answerNeedsYouProposal.bind(null, "approved")}
-                size="sm"
-                variant="secondary"
-              >
-                Approve
-              </Button>
-            ) : null}
-            <Button
-              type="submit"
-              formAction={answerNeedsYouProposal.bind(null, "changes")}
-              size="sm"
-              variant={proposal.mode === "approve" ? "ghost" : "secondary"}
-            >
-              Send back for a new draft
-            </Button>
-            <Button
-              type="submit"
-              formAction={answerNeedsYouProposal.bind(null, "skipped")}
-              size="sm"
-              variant="ghost"
-            >
-              Skip today
-            </Button>
-          </div>
-        </form>
+        <NeedsYouAnswerForm slug={item.slug} id={item.id} canApprove={proposal.mode === "approve"} />
       )}
     </div>
   );
