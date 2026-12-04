@@ -41,4 +41,8 @@ smithers summary save <slug> whats-open --file <path> --title "What's open" \
 
 List only the sources actually read. Saving replaces the previous "what's open" for that project. Then give Katie the same content in the reply, leading with "Needs you".
 
+## 4. Offer the skill that fits
+
+Check each "Needs you" item against the skills available in the session (the Smithers skills, the Hive Mind skills such as `create-brief`, `linear-project-update` and `create-launch-post`, and `my-voice` for anything she will send). When one covers the task, name it and ask Katie whether to run it. Ask; do not run it unprompted.
+
 Other summary kinds use the same command with a different kind, for example `kosh-results`.
