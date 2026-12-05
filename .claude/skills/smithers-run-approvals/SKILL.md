@@ -29,6 +29,8 @@ Work through them one at a time.
 
 **`changes`.** Revise the proposal using her note and save it again with `smithers needs propose`. That puts it back on the Today page for a new answer. Do not carry it out in the same run.
 
+When the revised proposal is a `draft` (a `draft` she sent back, or an approved proposal you had to turn into one), write the new text with `my-voice`, propose it, then save it with `smithers draft save <slug> --title "<title>" --file <markdown> --channel <channel> --thread <url or ticket id> --needs <id>` so the proposal links to it. Propose before saving: a draft cannot be linked to a proposal she has already answered. The draft is never sent and never clears the entry.
+
 ## 3. Limits
 
 - Never send, post or reply to a partner or on a public or team channel: Zendesk, P2, Slack, email and GitHub comments stay drafts, whatever the proposal says. If an approved proposal asks for one of those, do not do it; say so and turn it into a `draft`.

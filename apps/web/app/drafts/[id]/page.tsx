@@ -61,6 +61,23 @@ export default async function DraftEditorPage({
             ) : null}
             <span className="text-muted-foreground/60">·</span>
             <span>{draft.state === "archived" ? "archived" : "in progress"}</span>
+            {draft.channel || draft.thread ? (
+              <>
+                <span className="text-muted-foreground/60">·</span>
+                {draft.thread && /^https?:\/\//.test(draft.thread) ? (
+                  <a
+                    href={draft.thread}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-foreground underline-offset-2 hover:underline"
+                  >
+                    {draft.channel ? `${draft.channel} thread` : "thread"}
+                  </a>
+                ) : (
+                  <span>{[draft.channel, draft.thread].filter(Boolean).join(" ")}</span>
+                )}
+              </>
+            ) : null}
           </span>
         }
         actions={

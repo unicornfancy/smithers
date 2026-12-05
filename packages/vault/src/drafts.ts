@@ -82,6 +82,14 @@ export interface CreateDraftFromAiInput {
   subject?: string;
   /** Optional channel hint ("email" / "slack" / "zendesk" / "p2"). */
   channel?: string;
+  /** The thread the draft answers: a URL or a ticket id. */
+  thread?: string;
+  /**
+   * Also write the first pass as a plain file in `Drafts/Originals/` under
+   * the same filename. Agents that write drafts outside the app compare
+   * against that copy, so drafts saved for them keep it.
+   */
+  save_original_copy?: boolean;
   /** Read-only context block (e.g. latest partner reply) shown above the editor. */
   context_preview?: string;
   context_preview_label?: string;
@@ -92,6 +100,8 @@ export interface CreateDraftFromAiResult {
   draft_id: string;
   absolute_path: string;
   relative_path: string;
+  /** Set when `save_original_copy` wrote the baseline to `Drafts/Originals/`. */
+  original_relative_path?: string;
 }
 
 /**
@@ -115,7 +125,13 @@ export async function createDraftFromAi(
   await mkdir(paths.drafts, { recursive: true });
 
   const draftId = newId();
-  const fileName = await pickFreshDraftFilename(paths.drafts, trimmedTitle);
+  // A name already taken in Originals/ belongs to an earlier draft's
+  // baseline, which must never be overwritten or mistaken for this one's.
+  const fileName = await pickFreshDraftFilename(
+    paths.drafts,
+    trimmedTitle,
+    input.save_original_copy ? [paths.draftsOriginals] : [],
+  );
   const absolutePath = join(paths.drafts, fileName);
 
   const frontmatter: Record<string, unknown> = {
@@ -130,6 +146,7 @@ export async function createDraftFromAi(
   }
   if (input.subject) frontmatter["subject"] = input.subject;
   if (input.channel) frontmatter["channel"] = input.channel;
+  if (input.thread) frontmatter["thread"] = input.thread;
   if (input.context_preview) {
     frontmatter["context_preview"] = input.context_preview;
   }
@@ -145,21 +162,35 @@ export async function createDraftFromAi(
   const body = `# ${trimmedTitle}\n\n${input.body}\n`;
   await writeFileAtomic(absolutePath, serializeMarkdown(frontmatter, body));
 
+  let originalRelativePath: string | undefined;
+  if (input.save_original_copy) {
+    const { writeFile } = await import("node:fs/promises");
+    const originalPath = join(paths.draftsOriginals, fileName);
+    await mkdir(paths.draftsOriginals, { recursive: true });
+    // "wx": fail rather than replace a baseline that appeared meanwhile.
+    await writeFile(originalPath, body, { encoding: "utf8", flag: "wx" });
+    originalRelativePath = relative(opts.vaultPath, originalPath);
+  }
+
   return {
     draft_id: draftId,
     absolute_path: absolutePath,
     relative_path: relative(opts.vaultPath, absolutePath),
+    original_relative_path: originalRelativePath,
   };
 }
 
 async function pickFreshDraftFilename(
   draftsDir: string,
   title: string,
+  alsoFreeIn: string[] = [],
 ): Promise<string> {
   const safe = sanitizeDraftFilename(title);
+  const taken = (name: string) =>
+    [draftsDir, ...alsoFreeIn].some((dir) => fileExists(join(dir, name)));
   let candidate = `${safe}.md`;
   let n = 2;
-  while (await tryReadFile(join(draftsDir, candidate))) {
+  while (taken(candidate)) {
     candidate = `${safe} (${n}).md`;
     n += 1;
   }
@@ -395,6 +426,11 @@ async function readDraftFile(
           : undefined,
     body: content,
     modified_at: mtime,
+    channel: typeof fm.channel === "string" ? fm.channel : undefined,
+    thread:
+      typeof fm.thread === "string" || typeof fm.thread === "number"
+        ? String(fm.thread)
+        : undefined,
     context_preview: fm.context_preview,
     context_preview_label: fm.context_preview_label,
     context_preview_meta: fm.context_preview_meta,

@@ -29,12 +29,24 @@ const USAGE = `smithers <command>
   summary save <slug> <kind> --file <markdown> [--title <text>] [--sources <a,b>]
                                        Save an agent summary to show on the project page
   summary list <slug>
+  weekly show [<isoWeek>]              Saved weekly update for a week (2026-W19 form) and the Mon-Fri it covers
+  weekly save [<isoWeek>] --file <markdown> [--sources <a,b>] [--force]
+                                       Save a weekly update draft for the editor at /weekly-updates. Weeks are named
+                                       for the Monday the update is posted; with no week, Mon-Thu means this week
+                                       and Fri-Sun means next week. --force replaces a saved week (old file kept
+                                       as a timestamped backup beside it)
   needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
   needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
   needs clear <slug> <id|reply-owed> [--note <why>] [--url <where to check what was done>]
   needs propose <slug> <id|reply-owed> --mode approve|draft|you --summary <text> [--detail-file <markdown>]
-                                       What you would do about it, for Katie to answer on the Today page
+                [--draft <draft id>]   What you would do about it, for Katie to answer on the Today page
   needs approvals                      Entries Katie approved or asked to change, waiting to be carried out
+  draft save <slug> --title <title> --file <markdown> [--channel zendesk|p2|slack|email|linear|github]
+             [--thread <url or ticket id>] [--needs <needs entry id>]
+                                       Save a draft for Katie to review and send herself. Shows on /drafts and the
+                                       project's Drafts tab; --needs adds a "Review draft" link to that entry's
+                                       proposal on the Today page. Never sends anything and never clears an entry
+  draft list [slug]                    Saved drafts (all, or one project's), newest first
   followup list
   followup add <project name> <task> [--by YYYY-MM-DD] [--source <text>]
   qa start <slug> [--target staging|production | --url <url>]
@@ -61,7 +73,9 @@ function parseArgs(argv) {
   const flags = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a.startsWith("--")) {
+    if (a === "--force") {
+      flags.force = true; // the one flag that takes no value
+    } else if (a.startsWith("--")) {
       const key = a.slice(2);
       const next = argv[i + 1];
       if (next === undefined || next.startsWith("--")) fail("bad-input", `--${key} needs a value`);
@@ -267,6 +281,27 @@ async function main() {
     fail("bad-input", "Usage: smithers summary save <slug> <kind> --file <path> [--title <text>] [--sources <a,b>] | summary list <slug>");
   }
 
+  if (cmd === "weekly") {
+    const [sub, isoWeek] = positional;
+    if (sub === "show") {
+      const shown = await api("GET", `/api/agent/weekly-updates${isoWeek ? `?week=${enc(isoWeek)}` : ""}`);
+      return out({ ...shown, page: BASE + shown.page });
+    }
+    if (sub === "save") {
+      if (!flags.file) fail("bad-input", "Pass --file <markdown file> with the update text");
+      const { readFile } = await import("node:fs/promises");
+      const body = await readFile(flags.file, "utf8").catch((e) => fail("bad-input", `Cannot read ${flags.file}: ${e.message}`));
+      const saved = await api("PUT", "/api/agent/weekly-updates", {
+        iso_week: isoWeek,
+        body,
+        sources: flags.sources ? flags.sources.split(",").map((t) => t.trim()) : [],
+        force: flags.force === true,
+      });
+      return out({ ...saved, page: BASE + saved.page });
+    }
+    fail("bad-input", "Usage: smithers weekly show [<isoWeek>] | weekly save [<isoWeek>] --file <path> [--sources <a,b>] [--force]");
+  }
+
   if (cmd === "needs") {
     const [sub, slug, ...rest] = positional;
     if (sub === "list") {
@@ -296,13 +331,37 @@ async function main() {
           mode: flags.mode,
           summary: flags.summary,
           detail,
+          draft_id: flags.draft,
         }),
       );
     }
     if (sub === "clear" && slug && rest[0]) {
       return out(await api("DELETE", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], note: flags.note, url: flags.url }));
     }
-    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] | needs approvals");
+    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] [--draft <draft id>] | needs approvals");
+  }
+
+  if (cmd === "draft") {
+    const [sub, slug] = positional;
+    const withUrl = (d) => ({ ...d, url: BASE + d.page });
+    if (sub === "list") {
+      const rows = await api("GET", slug ? `/api/agent/projects/${enc(slug)}/drafts` : "/api/agent/drafts");
+      return out(rows.map(withUrl));
+    }
+    if (sub === "save" && slug) {
+      if (!flags.title || !flags.file) fail("bad-input", "Pass --title <title> and --file <markdown file> with the draft text");
+      const { readFile } = await import("node:fs/promises");
+      const body = await readFile(flags.file, "utf8").catch((e) => fail("bad-input", `Cannot read ${flags.file}: ${e.message}`));
+      const saved = await api("POST", `/api/agent/projects/${enc(slug)}/drafts`, {
+        title: flags.title,
+        body,
+        channel: flags.channel,
+        thread: flags.thread,
+        needs: flags.needs,
+      });
+      return out(withUrl(saved));
+    }
+    fail("bad-input", "Usage: smithers draft save <slug> --title <title> --file <path> [--channel zendesk|p2|slack|email|linear|github] [--thread <url or ticket id>] [--needs <needs entry id>] | draft list [slug]");
   }
 
   if (cmd === "followup") {

@@ -39,13 +39,22 @@ The Today page (`/today`) shows each entry with what you would do about it, and 
 | Mode | When | What goes in `--detail-file` |
 | --- | --- | --- |
 | `approve` | You can do it yourself once she says yes: a Linear target date, a Linear project update, an assignee, a label | The exact change, field by field, and the full text of anything you would post |
-| `draft` | She sends it: a reply to a partner, a P2 post, a Slack message | Where the draft is saved, and its text. Write it with `my-voice` and save it to the vault's Drafts folder first |
+| `draft` | She sends it: a reply to a partner, a P2 post, a Slack message | The draft's text, written with `my-voice`. After proposing, save the same text with `smithers draft save ... --needs <id>` (below) |
 | `you` | Only a person can: a decision, getting someone assigned | Who to ask or what to decide, and the one or two facts she needs for it |
 
 ```
 smithers needs propose <slug> <id|reply-owed> --mode approve \
   --summary "Move the Linear target date to Jan 15 and post a project update" --detail-file <markdown>
 ```
+
+For a `draft` proposal, propose first, then save the draft against the entry. That puts it on the project's Drafts tab and adds a "Review draft" link to the proposal on the Today page:
+
+```
+smithers draft save <slug> --title "<project> - <what it is>" --file <markdown with the draft text> \
+  --channel zendesk|p2|slack|email|linear|github --thread <url or ticket id> --needs <id>
+```
+
+Do not write the file into the vault's Drafts folder by hand. An entry whose proposal already has a `draft_id` and has not changed needs no new draft. A saved draft is never sent and never clears the entry.
 
 Rules for proposals:
 

@@ -49,6 +49,10 @@ export interface WeeklyUpdateFrontmatter {
    * the user hand-wrote (no AI generation step).
    */
   original_body?: string;
+  /** Who produced the first pass when it was not the web editor (e.g. "agent"). */
+  generated_by?: string;
+  /** Source labels an agent read to write the first pass. */
+  sources?: string[];
 }
 
 /**
@@ -117,12 +121,26 @@ export interface SaveWeeklyUpdateInput {
    * untouched.
    */
   original_body?: string | null;
+  /** Optional patches, same rule: omitted leaves the existing value. */
+  generated_by?: string;
+  sources?: string[];
+  /**
+   * When a file for the week already exists, copy it byte-for-byte to
+   * `YYYY-WNN.backup-<timestamp>.md` beside it before writing. The
+   * backup name does not match the weekly filename pattern, so the
+   * list and the learn-from-archives loop ignore it.
+   */
+  backup_existing?: boolean;
 }
 
 export async function saveWeeklyUpdate(
   opts: ResolvedVaultOptions,
   input: SaveWeeklyUpdateInput,
-): Promise<{ relative_path: string; absolute_path: string }> {
+): Promise<{
+  relative_path: string;
+  absolute_path: string;
+  backup_relative_path?: string;
+}> {
   const m = /^(\d{4})-W(\d{2})$/i.exec(input.iso_week);
   if (!m) throw new Error(`Invalid iso_week "${input.iso_week}"`);
   const paths = vaultPaths(opts);
@@ -133,6 +151,14 @@ export async function saveWeeklyUpdate(
   const existing = await tryReadFile(abs);
   const existingFm = existing ? (matter(existing).data as WeeklyUpdateFrontmatter) : {};
 
+  let backupRelativePath: string | undefined;
+  if (existing !== null && input.backup_existing) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+    const backupAbs = join(paths.weeklyUpdates, `${m[1]}-W${m[2]}.backup-${stamp}.md`);
+    await writeFileAtomic(backupAbs, existing);
+    backupRelativePath = relative(opts.vaultPath, backupAbs);
+  }
+
   const fm: WeeklyUpdateFrontmatter = {
     ...existingFm,
     iso_week: input.iso_week,
@@ -140,6 +166,11 @@ export async function saveWeeklyUpdate(
   };
   if (input.generated_at) fm.generated_at = input.generated_at;
   if (input.format_template) fm.format_template = input.format_template;
+  if (input.generated_by) fm.generated_by = input.generated_by;
+  if (input.sources) {
+    if (input.sources.length > 0) fm.sources = input.sources;
+    else delete fm.sources;
+  }
   // original_body semantics: null = clear, string = overwrite,
   // undefined = leave whatever was in the file alone. The "preserve
   // existing through edits" behavior comes from the spread of
@@ -155,6 +186,7 @@ export async function saveWeeklyUpdate(
   return {
     relative_path: relative(opts.vaultPath, abs),
     absolute_path: abs,
+    ...(backupRelativePath ? { backup_relative_path: backupRelativePath } : {}),
   };
 }
 

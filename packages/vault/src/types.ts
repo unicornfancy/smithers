@@ -258,6 +258,10 @@ export interface DraftFrontmatter {
   updated_at?: string;
   archived_at?: string;
   source?: string;
+  /** Where it will be sent: "zendesk", "p2", "slack", "email", "linear", "github". */
+  channel?: string;
+  /** The thread it answers: a URL or a ticket id. */
+  thread?: string;
   tags?: string[];
   context_preview?: string;
   context_preview_label?: string;
@@ -279,6 +283,8 @@ export interface Draft {
   archived_path?: string;
   body: string;
   modified_at: string;
+  channel?: string;
+  thread?: string;
   context_preview?: string;
   context_preview_label?: string;
   context_preview_meta?: string;

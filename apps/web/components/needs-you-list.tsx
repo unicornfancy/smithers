@@ -6,6 +6,7 @@ import { Markdown } from "@/components/markdown";
 import { NeedsYouAnswerForm } from "@/components/needs-you-answer-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { encodeDraftIdForUrl } from "@/lib/draft-id-url";
 import type { NeedsYouEntry } from "@/lib/server/needs-you";
 
 const DAY_MS = 86_400_000;
@@ -57,6 +58,16 @@ function Proposal({ item }: { item: NeedsYouItem }) {
       <p className="text-sm font-medium">{proposal.summary}</p>
       {proposal.detail ? (
         <Markdown source={proposal.detail} className="text-muted-foreground mt-2 text-sm" />
+      ) : null}
+      {proposal.draft_id ? (
+        <p className="mt-2 text-sm">
+          <Link
+            href={`/drafts/${encodeDraftIdForUrl(proposal.draft_id)}`}
+            className="text-primary hover:underline"
+          >
+            Review draft
+          </Link>
+        </p>
       ) : null}
 
       {decided ? (

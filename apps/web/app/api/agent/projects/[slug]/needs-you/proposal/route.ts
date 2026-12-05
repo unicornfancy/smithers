@@ -8,6 +8,7 @@ import {
   stringField,
 } from "@/lib/server/agent-api";
 import { proposeNeedsYou } from "@/lib/server/needs-you";
+import { getVault } from "@/lib/server/vault";
 
 export const dynamic = "force-dynamic";
 
@@ -30,11 +31,20 @@ export async function POST(request: Request, context: Context): Promise<Response
   if (mode !== "approve" && mode !== "draft" && mode !== "you") {
     return agentError(400, "bad-input", 'mode must be "approve", "draft" or "you"');
   }
+  const draftId = stringField(body, "draft_id");
   try {
+    if (draftId) {
+      // Only a saved draft of this project (or one not attached to any) can be linked.
+      const draft = await (await getVault()).readDraft(draftId);
+      if (!draft || (draft.project_slug && draft.project_slug !== slug)) {
+        return agentError(404, "not-found", `No draft "${draftId}" on "${slug}"`);
+      }
+    }
     const entry = await proposeNeedsYou(slug, id, {
       mode,
       summary,
       detail: stringField(body, "detail"),
+      draft_id: draftId,
     });
     if (!entry) return agentError(404, "not-found", `No open entry "${id}" on "${slug}"`);
     revalidatePath("/today");

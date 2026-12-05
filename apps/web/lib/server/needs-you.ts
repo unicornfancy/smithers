@@ -60,6 +60,12 @@ export interface NeedsYouProposal {
   summary: string;
   /** The prepared content, markdown: the exact change, the draft text, or where the draft is. */
   detail?: string;
+  /**
+   * The saved draft this proposal is about (`draft_id` in the vault's
+   * Drafts folder), shown as a "Review draft" link. A pointer only: it is
+   * not part of the text an answer covers, and it is never an answer.
+   */
+  draft_id?: string;
   prepared_at: string;
 }
 
@@ -224,28 +230,102 @@ export async function clearNeedsYou(
 export async function proposeNeedsYou(
   slug: string,
   id: string,
-  input: { mode: NeedsYouProposalMode; summary: string; detail?: string },
+  input: { mode: NeedsYouProposalMode; summary: string; detail?: string; draft_id?: string },
 ): Promise<NeedsYouEntry | null> {
   const entries = await readEntries(slug);
-  const entry = entries.find(
-    (e) => !e.cleared_at && (e.id === id || (id === "reply-owed" && e.kind === "reply-owed")),
-  );
+  const entry = findOpenEntry(entries, id);
   if (!entry) return null;
+  // Leaving `draft_id` out keeps the link an unchanged proposal already has,
+  // so re-running the same propose neither drops the link nor the answer.
+  const draftId = input.draft_id ?? entry.proposal?.draft_id;
   const same =
     entry.proposal?.mode === input.mode &&
     entry.proposal.summary === input.summary &&
-    (entry.proposal.detail ?? "") === (input.detail ?? "");
+    (entry.proposal.detail ?? "") === (input.detail ?? "") &&
+    entry.proposal.draft_id === draftId;
   if (!same) {
+    const textChanged =
+      entry.proposal?.mode !== input.mode ||
+      entry.proposal.summary !== input.summary ||
+      (entry.proposal.detail ?? "") !== (input.detail ?? "");
     entry.proposal = {
       mode: input.mode,
       summary: input.summary,
       detail: input.detail,
+      // New text without a draft named starts clean: the old link was for the old text.
+      draft_id: textChanged ? input.draft_id : draftId,
       prepared_at: new Date().toISOString(),
     };
     delete entry.decision;
     await writeEntries(slug, entries);
   }
   return entry;
+}
+
+function findOpenEntry(entries: NeedsYouEntry[], id: string): NeedsYouEntry | undefined {
+  return entries.find(
+    (e) => !e.cleared_at && (e.id === id || (id === "reply-owed" && e.kind === "reply-owed")),
+  );
+}
+
+export type DraftLinkCheck =
+  | { ok: true; entry: NeedsYouEntry }
+  | { ok: false; reason: "not-found" | "no-proposal" | "answered"; message: string };
+
+/**
+ * Whether a draft can be linked to an open entry's current proposal without
+ * touching an answer. Read-only, so a caller can check before it writes a draft.
+ */
+export async function checkDraftLink(slug: string, id: string): Promise<DraftLinkCheck> {
+  return draftLinkState(findOpenEntry(await readEntries(slug), id), slug, id);
+}
+
+function draftLinkState(entry: NeedsYouEntry | undefined, slug: string, id: string): DraftLinkCheck {
+  if (!entry) {
+    return { ok: false, reason: "not-found", message: `No open entry "${id}" on "${slug}"` };
+  }
+  if (!entry.proposal) {
+    return {
+      ok: false,
+      reason: "no-proposal",
+      message: `"${entry.id}" has no proposal to link a draft to. Run needs propose first, or pass --draft to it.`,
+    };
+  }
+  if (hasCurrentDecision(entry)) {
+    return {
+      ok: false,
+      reason: "answered",
+      message:
+        `Katie already answered the proposal on "${entry.id}" (${entry.decision?.answer}). ` +
+        "A draft cannot be linked under an answer she gave without seeing it. " +
+        "Prepare a new proposal with needs propose --draft, which puts it back on Today for a new answer.",
+    };
+  }
+  return { ok: true, entry };
+}
+
+/**
+ * Point an open entry's current, unanswered proposal at a saved draft.
+ *
+ * This is a link and nothing else: the proposal's text and `prepared_at`
+ * stay as they are, no decision is written, and the entry is not cleared.
+ * A proposal Katie has already answered is refused rather than changed, so
+ * linking can neither discard her answer nor carry it over to a proposal
+ * that now shows something she did not see.
+ */
+export async function linkDraftToNeedsYou(
+  slug: string,
+  id: string,
+  draftId: string,
+): Promise<DraftLinkCheck> {
+  const entries = await readEntries(slug);
+  const state = draftLinkState(findOpenEntry(entries, id), slug, id);
+  if (!state.ok || !state.entry.proposal) return state;
+  if (state.entry.proposal.draft_id !== draftId) {
+    state.entry.proposal.draft_id = draftId;
+    await writeEntries(slug, entries);
+  }
+  return state;
 }
 
 /** Record Katie's answer to the current proposal. Called from the Today page only. */

@@ -166,6 +166,40 @@ smithers needs approvals
 
 Only the Today page records an answer; there is no command for it. `smithers-needs-you-check` prepares proposals and `smithers-run-approvals` carries out the approved ones. Changing a proposal's text discards the answer it had.
 
+## Drafts
+
+Anything Katie will send herself (a partner reply, a P2 post, a Slack message) is saved as a draft on the project. Write the text with `my-voice`, put it in a markdown file, then:
+
+```
+smithers draft save <slug> --title "Acme - reply on launch date" --file <markdown> \
+  --channel zendesk --thread https://example.zendesk.com/agent/tickets/1234567 --needs <needs entry id>
+smithers draft list <slug>
+```
+
+- `--channel` is one of `zendesk`, `p2`, `slack`, `email`, `linear`, `github`. `--thread` is the URL or ticket id the draft answers. Both are optional; set them when you know them.
+- The file holds the draft text only. The title becomes its heading, so do not repeat it in the file.
+- The result has `draft_id`, `file` and `url`. Give Katie the `url`: it opens the draft in the editor, where she edits and archives it. The draft also shows on `/drafts` and the project's Drafts tab.
+- The save keeps your first pass as the baseline for learning from her edits (in the draft's frontmatter and as a copy in `Drafts/Originals/`). Do not write either by hand, and do not edit a saved draft's file; to revise, save a new draft.
+- `--needs <id>` adds a "Review draft" link to that entry's proposal on the Today page. The entry needs a proposal first (`needs propose`), and one Katie has already answered is refused: prepare the new proposal, then save the draft. `needs propose ... --draft <draft_id>` links a draft that is already saved.
+- Saving a draft sends nothing, answers nothing and clears nothing. Never send it yourself.
+
+`smithers draft list` with no slug lists every draft.
+
+## Weekly updates
+
+One file per ISO week, shown and edited at `/weekly-updates`. A week is named for the Monday the update is posted: Week N debriefs the Monday to Friday before it.
+
+```
+smithers weekly show [<isoWeek>]
+smithers weekly save [<isoWeek>] --file <markdown> [--sources "Linear,Zendesk,GitHub"]
+```
+
+- `show` returns the saved body, the dates the update `covers`, and `edited_since_first_pass`. With no week it uses the current ISO week Monday to Thursday and the next one Friday to Sunday.
+- `save` refuses to replace a saved week (`exists`). `--force` replaces it and keeps the old file as a timestamped backup beside it; use it only on Katie's yes.
+- Week ids look like `2026-W19`.
+
+To write one, use the `smithers-weekly-update` skill. Saving is local; nothing is posted to P2.
+
 ## Not here yet
 
-Drafts, call notes, agendas and weekly updates still live only in the web UI at http://localhost:3000. Do not edit those vault files directly.
+Call notes and agendas still live only in the web UI at http://localhost:3000. Do not edit those vault files directly.
