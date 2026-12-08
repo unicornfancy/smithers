@@ -52,7 +52,7 @@ When you uncover one of these facts while doing other work, record it. Do not le
 | Found | Do |
 | --- | --- |
 | A fact from a system of record (a ticket from a known contact, a repo, a staging detail you verified, who authored a PR or design) | Save it, and mention it in one line of your reply |
-| A person you are inferring (an address cc'd on partner email, a name in a call transcript, an unknown sender) | Ask Katie first: "X was cc'd on N tickets. Add as a partner contact?" Save on her yes |
+| A person you are inferring (an address cc'd on partner email, a name in saved call notes, an unknown sender) | Ask Katie first: "X was cc'd on N tickets. Add as a partner contact?" Save on her yes |
 | Which ticket is the reply thread | Always confirmed by Katie, never assumed |
 | Something that contradicts what is saved | Show both and ask; do not overwrite |
 
@@ -203,3 +203,5 @@ To write one, use the `smithers-weekly-update` skill. Saving is local; nothing i
 ## Not here yet
 
 Call notes and agendas still live only in the web UI at http://localhost:3000. Do not edit those vault files directly.
+
+Call transcripts stay in the web UI for good: its Process Call step is the only place a transcript is analysed, because it runs on the company API key. In a session, read the saved call notes it produces and never the raw transcript or recording, wherever that is stored.

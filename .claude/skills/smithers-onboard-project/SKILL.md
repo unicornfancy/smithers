@@ -22,7 +22,7 @@ No project yet: run `smithers-new-project` first, then come back. Note which reg
 Run the sources in parallel where you can. For each, collect records, people, and open asks. Keep a list of what you could not read.
 
 **Hive Mind** (`~/Team51-Hive-Mind/knowledge/partners/<partner>/`)
-- `partner-knowledge.md` frontmatter `contacts`, plus the project folder (call transcripts, zendesk notes). Read-only.
+- `partner-knowledge.md` frontmatter `contacts`, plus the project folder (zendesk notes and other written notes). Read-only. Do not open call transcript files there; see **Calls**.
 
 **Zendesk** (context-a8c `zendesk` provider)
 - Start from the linked ticket: its requester and organization. `type:ticket organization:<name>` returns the partner's whole history in one search, including tickets from other requesters in the org.
@@ -44,7 +44,8 @@ Run the sources in parallel where you can. For each, collect records, people, an
 - Search the partner name, the site domain and open ticket numbers. Public channels only; say so. Read any thread Katie links.
 
 **Calls**
-- Call notes in the vault and transcripts in the Hive Mind project folder, for names and roles.
+- Saved call notes in the vault's `Call Notes/` folder, for names and roles.
+- Never read a raw call transcript or recording in a session, wherever it is stored (the Hive Mind project folder, Drive, the transcription service). Transcripts are processed only by the Smithers web app's Process Call step, which runs on the company API key. If a call has a transcript but no saved notes, list it with what could not be read and ask Katie to run Process Call on it in the web UI.
 
 **Unknown requesters**
 - When a requester id will not resolve, open one of that requester's tickets with `get-ticket` and read `via.source.from`. Shared mailboxes show up this way: notification emails from the store or a contact form, sent from one partner address.
