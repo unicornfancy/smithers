@@ -62,12 +62,15 @@ Every due update gets an `approve` proposal with the full text, ready to post. B
 
 Then write it with `my-voice`. Loading `my-voice` here is covered by Katie's standing rule to load it before writing anything she will publish; it does not need a separate yes.
 
-- Say what moved since the last update, what is waiting and on whom, and what happens next. A few sentences. Do not restate the previous update.
-- If nothing moved, say that in a sentence or two and name what it is waiting on. The reminder still needs an answer.
-- Link every source inline, as in the proposal rules below.
+The voice skill decides the update's shape: its length, how much detail it carries, and whether it links sources. Follow its guidance for Linear project updates over the general proposal rules below. Where the voice skill says nothing, write a few sentences on what moved since the last update, what is waiting and on whom, and what happens next.
+
+Whatever the shape:
+
+- Do not restate the previous update. If nothing moved, say so briefly; the reminder still needs an answer.
 - Use plain names, not @mentions. A mention in a posted update notifies that person, and that is her call.
 - Pick a health: `onTrack`, `atRisk` or `offTrack`. Keep the last update's health unless the facts changed, and say why when you change it.
 - State only what a source shows. Anything you inferred, or a choice the update depends on that she has not made yet, goes at the top of the detail under "Check before approving".
+- The evidence goes in "Based on", outside the text that is posted, so she can check it without it being published.
 
 The detail file holds, in this order: "Check before approving" (only when there is something), the health with the previous one, the update text exactly as it would be posted, and "Based on" with each source read and its date. Summary: "Post a Linear project update: <the one-line gist>".
 
