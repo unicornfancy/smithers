@@ -71,6 +71,7 @@ export default async function TodayPage() {
     (a[0]?.since ?? "").localeCompare(b[0]?.since ?? ""),
   );
   const later = [...skipped, ...hidden];
+  const hasLead = urgent.length > 0 || waitingToRun.length > 0;
 
   const dateLabel = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const parts = [
@@ -84,11 +85,11 @@ export default async function TodayPage() {
   return (
     <>
       <AppHeader title="Today" subtitle={subtitle} />
-      <PageShell className="max-w-4xl">
+      <PageShell className="max-w-[2000px] gap-4 py-4">
         {open.length === 0 && done.length === 0 ? (
-          <Card>
+          <Card className="gap-3 py-4">
             <CardHeader>
-              <CardTitle className="text-lg">Nothing is waiting on you</CardTitle>
+              <CardTitle className="text-base">Nothing is waiting on you</CardTitle>
               <CardDescription>
                 The morning check runs on weekdays at 8:30. To run it now, say “run the needs-you check” in a thread.
               </CardDescription>
@@ -96,14 +97,21 @@ export default async function TodayPage() {
           </Card>
         ) : null}
 
+        {/*
+          Wide screens: "Do first" keeps the left column and the projects
+          flow into one or two columns beside it, so most of the day's list
+          is visible without scrolling. Narrow screens stack as before.
+        */}
+        <div className={hasLead ? "grid items-start gap-4 xl:grid-cols-2 min-[1800px]:grid-cols-3" : undefined}>
+          {hasLead ? (
+            <div className="flex flex-col gap-4">
         {urgent.length > 0 ? (
-          <Card>
+          <Card className="gap-3 py-4">
             <CardHeader>
-              <CardTitle className="text-lg">
+              <CardTitle className="text-base">
                 Do first
                 <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">{urgent.length}</span>
               </CardTitle>
-              <CardDescription>Replies a partner is waiting on, and anything due today or overdue.</CardDescription>
             </CardHeader>
             <CardContent>
               <NeedsYouList items={urgent} compact />
@@ -111,13 +119,39 @@ export default async function TodayPage() {
           </Card>
         ) : null}
 
+        {waitingToRun.length > 0 ? (
+          <Card className="gap-3 py-4">
+            <CardHeader>
+              <CardTitle className="text-base">
+                Answered, waiting to run
+                <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">
+                  {waitingToRun.length}
+                </span>
+              </CardTitle>
+              <CardDescription>Say “run my approvals” in any thread.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <NeedsYouList items={waitingToRun} compact />
+            </CardContent>
+          </Card>
+        ) : null}
+
+            </div>
+          ) : null}
+          <div
+            className={
+              hasLead
+                ? "gap-4 min-[1800px]:col-span-2 min-[1800px]:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid"
+                : "gap-4 xl:columns-2 min-[1800px]:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid"
+            }
+          >
         {projectGroups.map((items) => {
           const first = items[0];
           if (!first) return null;
           return (
-            <Card key={first.slug}>
+            <Card key={first.slug} className="gap-3 py-4">
               <CardHeader>
-                <CardTitle className="text-lg">
+                <CardTitle className="text-base">
                   <Link href={`/projects/${first.slug}`} className="hover:underline">
                     {first.projectName}
                   </Link>
@@ -131,25 +165,12 @@ export default async function TodayPage() {
           );
         })}
 
-        {waitingToRun.length > 0 ? (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">
-                Answered, waiting to run
-                <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">
-                  {waitingToRun.length}
-                </span>
-              </CardTitle>
-              <CardDescription>Say “run my approvals” in any thread and these are carried out.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <NeedsYouList items={waitingToRun} compact />
-            </CardContent>
-          </Card>
-        ) : null}
+          </div>
+        </div>
 
+        <div className="grid items-start gap-4 xl:grid-cols-2">
         {later.length > 0 ? (
-          <Card>
+          <Card className="gap-3 py-4">
             <CardContent>
               <details className="group">
                 <summary className="focus-visible:ring-ring flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
@@ -167,7 +188,7 @@ export default async function TodayPage() {
         ) : null}
 
         {done.length > 0 ? (
-          <Card>
+          <Card className="gap-3 py-4">
             <CardContent>
               <details className="group">
                 <summary className="focus-visible:ring-ring flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
@@ -206,6 +227,7 @@ export default async function TodayPage() {
             </CardContent>
           </Card>
         ) : null}
+        </div>
       </PageShell>
     </>
   );
