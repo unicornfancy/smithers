@@ -157,6 +157,8 @@ Re-adding the same unanswered message does nothing, and a message Katie cleared 
 
 Never clear an entry because a draft exists. Only a sent reply, or Katie, clears it.
 
+**Due and hidden.** `needs add ... --due YYYY-MM-DD` records the day an entry has to be done by, when a source gives one; due and overdue entries lead the Today page. `needs hide <slug> <id> --until YYYY-MM-DD [--note <why>]` keeps an open entry off the Today page until that day, and `--until now` shows it again. Hiding is Katie's control ("Later" on the Today page). Use it yourself only when she asks, or as `smithers-needs-you-check` describes.
+
 **Proposals and approvals.** Each open entry can carry what an agent would do about it, shown on the Today page (`/today`) for Katie to approve, send back with a note, or skip:
 
 ```

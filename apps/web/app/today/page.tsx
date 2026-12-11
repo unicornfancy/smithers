@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 
 import { AppHeader } from "@/components/app-header";
-import { NeedsYouList, type NeedsYouItem } from "@/components/needs-you-list";
+import { NeedsYouLaterList, NeedsYouList, type NeedsYouItem } from "@/components/needs-you-list";
 import { PageShell } from "@/components/page-shell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   hasCurrentDecision,
+  isHidden,
+  isUrgent,
   listOpenNeedsYou,
   listRecentlyClearedByAgent,
+  localToday,
 } from "@/lib/server/needs-you";
 import { requireConfiguredVault } from "@/lib/server/require-setup";
 import { getVault } from "@/lib/server/vault";
@@ -32,46 +35,51 @@ export default async function TodayPage() {
       return project && project.status !== "archived" ? [{ ...e, projectName: project.name }] : [];
     });
 
-  const open: NeedsYouItem[] = named(await listOpenNeedsYou().catch(() => []));
+  // "Skip today" lasts for the day it was pressed. An older skip is dropped
+  // here (not in the vault) so the entry is back on the list the next morning.
+  const startOfToday = new Date(new Date().setHours(0, 0, 0, 0)).getTime();
+  const open: NeedsYouItem[] = named(await listOpenNeedsYou().catch(() => [])).map((e) =>
+    e.decision?.answer === "skipped" && new Date(e.decision.at).getTime() < startOfToday
+      ? { ...e, decision: undefined }
+      : e,
+  );
   const done = named(await listRecentlyClearedByAgent(24).catch(() => []));
 
-  const waitingToRun = open.filter((e) => hasCurrentDecision(e) && e.decision?.answer !== "skipped");
-  const skipped = open.filter((e) => hasCurrentDecision(e) && e.decision?.answer === "skipped");
-  const undecided = open.filter((e) => !hasCurrentDecision(e));
-  const groups: Array<{ title: string; description: string; items: NeedsYouItem[] }> = [
-    {
-      title: "Needs your yes",
-      description: "I can do these. Approve one and it is carried out the next time you say “run my approvals”.",
-      items: undecided.filter((e) => e.proposal?.mode === "approve"),
-    },
-    {
-      title: "Drafts to review",
-      description: "Written for you to send. Nothing goes out from here.",
-      items: undecided.filter((e) => e.proposal?.mode === "draft"),
-    },
-    {
-      title: "Only you",
-      description: "Decisions and asks that need a person.",
-      items: undecided.filter((e) => e.proposal?.mode === "you"),
-    },
-    {
-      title: "No proposal yet",
-      description: "Waiting on you, with nothing prepared. The morning check fills these in.",
-      items: undecided.filter((e) => !e.proposal),
-    },
-    {
-      title: "Answered, waiting to run",
-      description: "Say “run my approvals” in any thread and these are carried out.",
-      items: waitingToRun,
-    },
-    { title: "Skipped today", description: "Still open. They come back tomorrow.", items: skipped },
-  ];
+  const today = localToday();
+  const hidden = open
+    .filter((e) => isHidden(e, today))
+    .sort((a, b) => (a.hidden_until ?? "").localeCompare(b.hidden_until ?? ""));
+  const shown = open.filter((e) => !isHidden(e, today));
+  const waitingToRun = shown.filter((e) => hasCurrentDecision(e) && e.decision?.answer !== "skipped");
+  const skipped = shown.filter((e) => hasCurrentDecision(e) && e.decision?.answer === "skipped");
+  const todo = shown.filter((e) => !hasCurrentDecision(e));
 
-  const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  const subtitle =
-    open.length === 0
-      ? `${today} · Nothing is waiting on you`
-      : `${today} · ${open.length} waiting on you${waitingToRun.length > 0 ? ` · ${waitingToRun.length} answered` : ""}`;
+  // Replies owed and anything due today or overdue lead the page. The rest
+  // is grouped by project, the project with the longest-waiting entry first.
+  const urgent = todo
+    .filter((e) => isUrgent(e, today))
+    .sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === "reply-owed" ? -1 : 1;
+      return (a.due ?? a.since).localeCompare(b.due ?? b.since);
+    });
+  const byProject = new Map<string, NeedsYouItem[]>();
+  for (const e of todo) {
+    if (isUrgent(e, today)) continue;
+    byProject.set(e.slug, [...(byProject.get(e.slug) ?? []), e]);
+  }
+  const projectGroups = [...byProject.values()].sort((a, b) =>
+    (a[0]?.since ?? "").localeCompare(b[0]?.since ?? ""),
+  );
+  const later = [...skipped, ...hidden];
+
+  const dateLabel = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  const parts = [
+    todo.length === 0 ? "Nothing left to do today" : `${todo.length} to do`,
+    urgent.length > 0 ? `${urgent.length} urgent` : null,
+    waitingToRun.length > 0 ? `${waitingToRun.length} answered` : null,
+    later.length > 0 ? `${later.length} for later` : null,
+  ].filter(Boolean);
+  const subtitle = `${dateLabel} · ${parts.join(" · ")}`;
 
   return (
     <>
@@ -88,34 +96,87 @@ export default async function TodayPage() {
           </Card>
         ) : null}
 
-        {groups
-          .filter((g) => g.items.length > 0)
-          .map((g) => (
-            <Card key={g.title}>
-              <CardHeader>
-                <CardTitle className="text-lg">
-                  {g.title}
-                  <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">{g.items.length}</span>
-                </CardTitle>
-                <CardDescription>{g.description}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <NeedsYouList items={g.items} />
-              </CardContent>
-            </Card>
-          ))}
-
-        {done.length > 0 ? (
+        {urgent.length > 0 ? (
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">
-                Done for you
-                <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">{done.length}</span>
+                Do first
+                <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">{urgent.length}</span>
               </CardTitle>
-              <CardDescription>Closed by an agent in the last 24 hours.</CardDescription>
+              <CardDescription>Replies a partner is waiting on, and anything due today or overdue.</CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="divide-border divide-y text-sm">
+              <NeedsYouList items={urgent} compact />
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {projectGroups.map((items) => {
+          const first = items[0];
+          if (!first) return null;
+          return (
+            <Card key={first.slug}>
+              <CardHeader>
+                <CardTitle className="text-lg">
+                  <Link href={`/projects/${first.slug}`} className="hover:underline">
+                    {first.projectName}
+                  </Link>
+                  <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">{items.length}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <NeedsYouList items={items} showProject={false} compact />
+              </CardContent>
+            </Card>
+          );
+        })}
+
+        {waitingToRun.length > 0 ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">
+                Answered, waiting to run
+                <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">
+                  {waitingToRun.length}
+                </span>
+              </CardTitle>
+              <CardDescription>Say “run my approvals” in any thread and these are carried out.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <NeedsYouList items={waitingToRun} compact />
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {later.length > 0 ? (
+          <Card>
+            <CardContent>
+              <details className="group">
+                <summary className="focus-visible:ring-ring flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="text-muted-foreground size-4 transition-transform group-open:rotate-90" />
+                  <span className="font-serif text-lg font-semibold">Later</span>
+                  <span className="text-muted-foreground text-sm">{later.length}</span>
+                  <span className="text-muted-foreground text-sm">· still open, out of the way until their day</span>
+                </summary>
+                <div className="mt-4">
+                  <NeedsYouLaterList items={later} />
+                </div>
+              </details>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {done.length > 0 ? (
+          <Card>
+            <CardContent>
+              <details className="group">
+                <summary className="focus-visible:ring-ring flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="text-muted-foreground size-4 transition-transform group-open:rotate-90" />
+                  <span className="font-serif text-lg font-semibold">Done for you</span>
+                  <span className="text-muted-foreground text-sm">{done.length}</span>
+                  <span className="text-muted-foreground text-sm">· closed by an agent in the last 24 hours</span>
+                </summary>
+              <ul className="divide-border mt-4 divide-y text-sm">
                 {done.map((e) => (
                   <li key={`${e.slug}:${e.id}`} className="py-2.5 first:pt-0 last:pb-0">
                     <Link href={`/projects/${e.slug}`} className="font-medium hover:underline">
@@ -141,6 +202,7 @@ export default async function TodayPage() {
                   </li>
                 ))}
               </ul>
+              </details>
             </CardContent>
           </Card>
         ) : null}

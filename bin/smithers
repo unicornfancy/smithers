@@ -37,6 +37,9 @@ const USAGE = `smithers <command>
                                        as a timestamped backup beside it)
   needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
   needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
+                [--due YYYY-MM-DD]     --due is the day it has to be done by; due and overdue entries lead the Today page
+  needs hide <slug> <id> --until YYYY-MM-DD|now [--note <why>]
+                                       Keep an open entry off the Today page until a day (now shows it again)
   needs clear <slug> <id|reply-owed> [--note <why>] [--url <where to check what was done>]
   needs propose <slug> <id|reply-owed> --mode approve|draft|you --summary <text> [--detail-file <markdown>]
                 [--draft <draft id>]   What you would do about it, for Katie to answer on the Today page
@@ -316,7 +319,14 @@ async function main() {
           since: flags.since,
           url: flags.url,
           source: flags.source,
+          due: flags.due,
         }),
+      );
+    }
+    if (sub === "hide" && slug && rest[0]) {
+      if (!flags.until) fail("bad-input", "Pass --until YYYY-MM-DD, or --until now to show it again");
+      return out(
+        await api("PATCH", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], until: flags.until, note: flags.note }),
       );
     }
     if (sub === "approvals") {
@@ -338,7 +348,7 @@ async function main() {
     if (sub === "clear" && slug && rest[0]) {
       return out(await api("DELETE", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], note: flags.note, url: flags.url }));
     }
-    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] [--draft <draft id>] | needs approvals");
+    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] [--due] | needs hide <slug> <id> --until YYYY-MM-DD|now [--note] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] [--draft <draft id>] | needs approvals");
   }
 
   if (cmd === "draft") {

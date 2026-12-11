@@ -10,6 +10,7 @@ import {
 import {
   addNeedsYou,
   clearNeedsYou,
+  hideNeedsYou,
   isValidSince,
   listNeedsYou,
 } from "@/lib/server/needs-you";
@@ -50,6 +51,8 @@ export async function POST(request: Request, context: Context): Promise<Response
     return agentError(400, "bad-input", 'kind must be "reply-owed" or "item"');
   }
   if (!isValidSince(since)) return agentError(400, "bad-input", "since must be YYYY-MM-DD");
+  const due = stringField(body, "due");
+  if (due && !isValidSince(due)) return agentError(400, "bad-input", "due must be YYYY-MM-DD");
   try {
     if (!(await projectExists(slug))) {
       return agentError(404, "not-found", `No project with slug "${slug}"`);
@@ -60,6 +63,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       since,
       url: stringField(body, "url"),
       source: stringField(body, "source"),
+      due,
     });
     revalidatePath("/projects");
     revalidatePath("/today");
@@ -88,6 +92,29 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
     revalidatePath("/projects");
     revalidatePath("/today");
     return NextResponse.json({ ok: true, data: { cleared } });
+  } catch (err) {
+    return agentError(500, "error", err instanceof Error ? err.message : String(err));
+  }
+}
+
+/** Hide an open entry from the Today page until a day, or show it again with `until: "now"`. */
+export async function PATCH(request: Request, context: Context): Promise<Response> {
+  const blocked = rejectIfNotLocal(request);
+  if (blocked) return blocked;
+  const { slug } = await context.params;
+  const body = await readJsonBody(request);
+  const id = body ? stringField(body, "id") : undefined;
+  const until = body ? stringField(body, "until") : undefined;
+  if (!body || !id || !until) return agentError(400, "bad-input", "id and until are required");
+  if (until !== "now" && !isValidSince(until)) {
+    return agentError(400, "bad-input", 'until must be YYYY-MM-DD, or "now" to show it again');
+  }
+  try {
+    const entry = await hideNeedsYou(slug, id, until === "now" ? null : until, stringField(body, "note"));
+    if (!entry) return agentError(404, "not-found", `No open entry "${id}" on "${slug}"`);
+    revalidatePath("/projects");
+    revalidatePath("/today");
+    return NextResponse.json({ ok: true, data: { entry } });
   } catch (err) {
     return agentError(500, "error", err instanceof Error ? err.message : String(err));
   }

@@ -34,6 +34,16 @@ export interface NeedsYouEntry {
   since: string;
   /** Where the agent found it, e.g. "Zendesk 123". */
   source?: string;
+  /** Day it has to be done by, YYYY-MM-DD, when a source gives one. */
+  due?: string;
+  /**
+   * Kept off the Today page until this day, YYYY-MM-DD. The entry stays
+   * open; it is only out of sight. Set from the Today page, or by an agent
+   * when a source names the day it can next be acted on.
+   */
+  hidden_until?: string;
+  /** Why it is hidden, e.g. "Partner asked to check back mid-January". */
+  hidden_note?: string;
   created_at: string;
   cleared_at?: string;
   /** "agent" when a check found it resolved, "hand" when cleared from the page. */
@@ -81,6 +91,23 @@ export interface NeedsYouDecision {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+
+/** Today in the machine's own time zone, YYYY-MM-DD. */
+export function localToday(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** True while an entry is hidden from the Today page. */
+export function isHidden(e: NeedsYouEntry, today = localToday()): boolean {
+  return Boolean(e.hidden_until && e.hidden_until > today);
+}
+
+/** True when the entry is a reply owed, or its due day is today or past. */
+export function isUrgent(e: NeedsYouEntry, today = localToday()): boolean {
+  return e.kind === "reply-owed" || Boolean(e.due && e.due <= today);
+}
 
 export function isValidSince(since: string): boolean {
   return DATE_RE.test(since) && !Number.isNaN(new Date(`${since}T00:00:00Z`).getTime());
@@ -157,7 +184,14 @@ export interface AddNeedsYouResult {
  */
 export async function addNeedsYou(
   slug: string,
-  input: { kind: NeedsYouKind; text: string; since: string; url?: string; source?: string },
+  input: {
+    kind: NeedsYouKind;
+    text: string;
+    since: string;
+    url?: string;
+    source?: string;
+    due?: string;
+  },
 ): Promise<AddNeedsYouResult> {
   const entries = await readEntries(slug);
   const id = entryId(input.kind, input.since, input.text);
@@ -178,6 +212,7 @@ export async function addNeedsYou(
     existing.text = input.text;
     existing.url = input.url ?? existing.url;
     existing.source = input.source ?? existing.source;
+    existing.due = input.due ?? existing.due;
     await writeEntries(slug, entries);
     return { entry: existing, outcome: "updated" };
   }
@@ -188,6 +223,7 @@ export async function addNeedsYou(
     url: input.url,
     since: input.since,
     source: input.source,
+    due: input.due,
     created_at: now,
   };
   entries.push(entry);
@@ -221,6 +257,32 @@ export async function clearNeedsYou(
   }
   if (cleared.length > 0) await writeEntries(slug, entries);
   return cleared;
+}
+
+/**
+ * Hide an open entry from the Today page until a day, or show it again
+ * with `until: null`. Nothing else about the entry changes: it stays open,
+ * and its proposal and answer are untouched.
+ */
+export async function hideNeedsYou(
+  slug: string,
+  id: string,
+  until: string | null,
+  note?: string,
+): Promise<NeedsYouEntry | null> {
+  const entries = await readEntries(slug);
+  const entry = findOpenEntry(entries, id);
+  if (!entry) return null;
+  if (until === null) {
+    delete entry.hidden_until;
+    delete entry.hidden_note;
+  } else {
+    entry.hidden_until = until;
+    if (note?.trim()) entry.hidden_note = note.trim();
+    else delete entry.hidden_note;
+  }
+  await writeEntries(slug, entries);
+  return entry;
 }
 
 /**

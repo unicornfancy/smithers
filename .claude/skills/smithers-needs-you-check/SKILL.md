@@ -32,6 +32,10 @@ For each open `item` entry, open its `url` if that is a place you can read (a Li
 
 Never clear an entry because a draft exists.
 
+**Due days.** Pass `--due YYYY-MM-DD` on `needs add` when a source gives the day something has to be done by. Due and overdue entries, and replies owed, lead the Today page under "Do first"; everything else is grouped by project. Do not invent a due day to raise an entry.
+
+**Hidden until a day.** Katie hides entries from the Today page with "Later". Leave `hidden_until` alone: never show a hidden entry early, and do not re-add or re-word it to bring it back. You may hide one yourself only when a source names the day it can next be acted on (the partner asked to check back mid-January), with `smithers needs hide <slug> <id> --until <day> --note "<why, with the source>"`, and you say so in the report. Never hide a reply owed or an entry with a due day.
+
 ## 4. Linear project updates due
 
 Linear reminds a project's lead when its update is due. Those reminders are the signal; do not guess a cadence.
@@ -42,7 +46,7 @@ Linear reminds a project's lead when its update is due. Those reminders are the 
 4. Otherwise the update is due. Take the date of the earliest reminder since the last posted update as the due date, so "reminder" on Friday and "overdue" on Monday are one entry:
 
    ```
-   smithers needs add <slug> "Post the Linear project update due <Mon D>." --since <that date> \
+   smithers needs add <slug> "Post the Linear project update due <Mon D>." --since <that date> --due <that date> \
      --url <Linear project link> --source "Linear update reminder"
    ```
 

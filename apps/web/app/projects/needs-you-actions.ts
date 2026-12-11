@@ -2,7 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 
-import { clearNeedsYou, decideNeedsYou } from "@/lib/server/needs-you";
+import {
+  clearNeedsYou,
+  decideNeedsYou,
+  hideNeedsYou,
+  isValidSince,
+  localToday,
+} from "@/lib/server/needs-you";
 
 function refresh(slug: string): void {
   revalidatePath("/today");
@@ -37,5 +43,25 @@ export async function answerNeedsYouProposal(
   if (typeof slug !== "string" || typeof id !== "string" || !slug || !id) return;
   if (answer !== "approved" && answer !== "changes" && answer !== "skipped" && answer !== "undo") return;
   await decideNeedsYou(slug, id, answer, typeof note === "string" ? note : undefined);
+  refresh(slug);
+}
+
+/**
+ * Hide one entry from the Today page until a day (`until`, YYYY-MM-DD), or
+ * show it again when `until` is "now". The entry stays open either way.
+ */
+export async function hideNeedsYouUntil(until: string, formData: FormData): Promise<void> {
+  const slug = formData.get("slug");
+  const id = formData.get("id");
+  if (typeof slug !== "string" || typeof id !== "string" || !slug || !id) return;
+  if (until === "now") {
+    await hideNeedsYou(slug, id, null);
+  } else {
+    // "pick" reads the day from the form's date field.
+    const picked = formData.get("until");
+    const day = until === "pick" ? (typeof picked === "string" ? picked : "") : until;
+    if (!isValidSince(day) || day <= localToday()) return;
+    await hideNeedsYou(slug, id, day);
+  }
   refresh(slug);
 }
