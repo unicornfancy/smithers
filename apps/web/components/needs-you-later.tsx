@@ -47,7 +47,7 @@ export function NeedsYouLater({ slug, id }: { slug: string; id: string }) {
   ].filter((c, i, all) => all.findIndex((o) => o.day === c.day) === i);
 
   return (
-    <form className="bg-muted flex flex-wrap items-center gap-2 rounded-md p-2">
+    <form data-later-open className="bg-muted flex flex-wrap items-center gap-2 rounded-md p-2">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="id" value={id} />
       <span className="text-[13px] font-medium">Hide until</span>

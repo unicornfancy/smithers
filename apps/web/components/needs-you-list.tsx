@@ -107,7 +107,7 @@ function SourceLink({ item }: { item: NeedsYouItem }) {
 
 function RowActions({ item, allowLater }: { item: NeedsYouItem; allowLater: boolean }) {
   return (
-    <div className="flex shrink-0 flex-wrap items-start justify-end gap-1">
+    <div className="flex shrink-0 flex-wrap items-start justify-end gap-1 has-[[data-later-open]]:basis-full has-[[data-later-open]]:justify-start has-[[data-later-open]]:pl-6">
       {allowLater ? <NeedsYouLater slug={item.slug} id={item.id} /> : null}
       <form action={clearNeedsYouByHand}>
         <Hidden item={item} />
@@ -128,7 +128,7 @@ function CompactRow({ item, showProject }: { item: NeedsYouItem; showProject: bo
   const decided = answered(item) ? item.decision : undefined;
   const title = item.proposal?.summary ?? item.text;
   return (
-    <li className="flex items-start gap-2 py-3 first:pt-0 last:pb-0">
+    <li className="flex flex-wrap items-start gap-2 py-3 first:pt-0 last:pb-0">
       <details className="group min-w-0 flex-1 text-sm">
         <summary className="focus-visible:ring-ring flex cursor-pointer list-none items-start gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
           <ChevronRight className="text-muted-foreground mt-0.5 size-4 shrink-0 transition-transform group-open:rotate-90" />
