@@ -7,7 +7,7 @@ description: Re-check what is waiting on Katie across all her active Smithers pr
 
 Goes through every active project, works out whether Katie owes a reply or an action, updates the "Needs you" list on the Smithers projects home, and reports. See the `smithers` skill for the CLI and for how "Needs you" entries behave.
 
-This reads Zendesk, Linear and GitHub and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 5. It never sends, posts, replies or comments anywhere. It prepares proposals for the Today page and carries none of them out.
+This reads Zendesk, Linear and GitHub and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 6. It never sends, posts, replies or comments anywhere. It prepares proposals for the Today page and carries none of them out.
 
 ## 1. Gather
 
@@ -32,7 +32,44 @@ For each open `item` entry, open its `url` if that is a place you can read (a Li
 
 Never clear an entry because a draft exists.
 
-## 4. Prepare a proposal for each open entry
+## 4. Linear project updates due
+
+Linear reminds a project's lead when its update is due. Those reminders are the signal; do not guess a cadence.
+
+1. Read her Linear inbox with `get_notifications` and keep the ones with type `projectUpdatePrompt` that are not archived. The subtitle is "Project update reminder" or "Project update is overdue". One page is enough unless every entry on it is newer than a week.
+2. Match each to an active Smithers project: the notification's `url` ends with the project's `linear_project_id`. A reminder for a Linear project that is not in Smithers goes in the report and nowhere else.
+3. Read that project's latest updates with `get_status_updates` (`type: project`, newest first). If one was posted after the reminder, by anyone, the reminder is settled: clear any open update entry on the project with a note naming who posted and when.
+4. Otherwise the update is due. Take the date of the earliest reminder since the last posted update as the due date, so "reminder" on Friday and "overdue" on Monday are one entry:
+
+   ```
+   smithers needs add <slug> "Post the Linear project update due <Mon D>." --since <that date> \
+     --url <Linear project link> --source "Linear update reminder"
+   ```
+
+   If an open entry on the project already asks for a project update, use that entry and do not add a second. If an open update entry is left over from an earlier reminder, clear it with the note "Replaced by the <Mon D> reminder".
+
+### Compose the update
+
+Every due update gets an `approve` proposal with the full text, ready to post. Before writing, read:
+
+- the project's last two Linear updates, for what was already said and how her updates on this project are shaped
+- `smithers project <slug>`: the saved "what's open" summary and the open "Needs you" entries
+- what happened since the last update: the reply thread, Linear issues that changed, and merged or opened pull requests and issues on the project's repo
+
+Then write it with `my-voice`. Loading `my-voice` here is covered by Katie's standing rule to load it before writing anything she will publish; it does not need a separate yes.
+
+- Say what moved since the last update, what is waiting and on whom, and what happens next. A few sentences. Do not restate the previous update.
+- If nothing moved, say that in a sentence or two and name what it is waiting on. The reminder still needs an answer.
+- Link every source inline, as in the proposal rules below.
+- Use plain names, not @mentions. A mention in a posted update notifies that person, and that is her call.
+- Pick a health: `onTrack`, `atRisk` or `offTrack`. Keep the last update's health unless the facts changed, and say why when you change it.
+- State only what a source shows. Anything you inferred, or a choice the update depends on that she has not made yet, goes at the top of the detail under "Check before approving".
+
+The detail file holds, in this order: "Check before approving" (only when there is something), the health with the previous one, the update text exactly as it would be posted, and "Based on" with each source read and its date. Summary: "Post a Linear project update: <the one-line gist>".
+
+A proposal she has not answered is refreshed when the facts behind it changed since it was prepared. Leave an unchanged one alone.
+
+## 5. Prepare a proposal for each open entry
 
 The Today page (`/today`) shows each entry with what you would do about it, and Katie answers there. Prepare the work now so her morning is a list of answers. Pick one mode per entry:
 
@@ -47,7 +84,7 @@ smithers needs propose <slug> <id|reply-owed> --mode approve \
   --summary "Move the Linear target date to Jan 15 and post a project update" --detail-file <markdown>
 ```
 
-For a `draft` proposal, propose first, then save the draft against the entry. That puts it on the project's Drafts tab and adds a "Review draft" link to the proposal on the Today page:
+Entries from step 4 already have their proposal. For a `draft` proposal, propose first, then save the draft against the entry. That puts it on the project's Drafts tab and adds a "Review draft" link to the proposal on the Today page:
 
 ```
 smithers draft save <slug> --title "<project> - <what it is>" --file <markdown with the draft text> \
@@ -65,11 +102,12 @@ Rules for proposals:
 - Things you can settle without touching anything outside her vault, do now and clear the entry with a note saying what you did: re-reading a source, refreshing a stale summary, checking whether old open items shipped. Those appear on Today under "Done for you".
 - Preparing is not doing. Nothing in `approve` mode is carried out here; that is `smithers-run-approvals`, after her yes.
 
-## 5. Report
+## 6. Report
 
 In the thread, lead with the count and point her to the Today page (`/today` on the Smithers server). Then one line per open entry, replies owed first and longest-waiting first: project, what is asked, days waiting, and what you proposed. Then, briefly:
 
 - what this run added and cleared, and why
+- Linear updates due: which projects have one prepared, and any reminder for a project that is not in Smithers
 - active projects with no `reply_thread`, since those cannot show a reply owed
 - any thread or link that could not be read
 
