@@ -25,6 +25,9 @@ const sourceSerif = Source_Serif_4({
   weight: "600",
 });
 
+// The sidebar shows live counts from the vault, so nothing here is cached.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Smithers",
   description:

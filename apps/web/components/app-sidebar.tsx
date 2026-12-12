@@ -1,110 +1,47 @@
-"use client";
+import { AppSidebarNav, type SidebarCounts, type SidebarProject } from "@/components/app-sidebar-nav";
+import { hasCurrentDecision, isHidden, listOpenNeedsYou, localToday } from "@/lib/server/needs-you";
+import { getVault } from "@/lib/server/vault";
 
-import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  CalendarOff,
-  FileText,
-  FolderKanban,
-  Sun,
-  Inbox,
-  ListChecks,
-  Newspaper,
-  PenLine,
-  PhoneCall,
-  Sparkles,
-  Settings,
-  Star,
-  Wand2,
-} from "lucide-react";
+const QUIET_STATUSES = new Set(["archived", "launched", "cold"]);
 
-import { cn } from "@/lib/utils";
+/**
+ * The sidebar with its counts. The counts come from the vault on each
+ * render, so this half is a server component and the navigation itself
+ * (which needs the current path) is a client one.
+ *
+ * Every read is allowed to fail: the sidebar still has to render on a
+ * machine where the vault is not set up yet.
+ */
+export async function AppSidebar() {
+  const counts: SidebarCounts = { today: 0, drafts: 0, followUps: 0 };
+  let projects: SidebarProject[] = [];
+  try {
+    const vault = await getVault();
+    if (vault.status().exists) {
+      const today = localToday();
+      const [all, open, drafts, followUps] = await Promise.all([
+        vault.listProjects().catch(() => []),
+        listOpenNeedsYou().catch(() => []),
+        vault.listDrafts().catch(() => []),
+        vault.listFollowUps().catch(() => ({ active: [], resolved: [] })),
+      ]);
+      const active = all.filter((p) => p.status !== "archived");
+      const activeSlugs = new Set(active.map((p) => p.slug));
+      const shown = open.filter((e) => activeSlugs.has(e.slug) && !isHidden(e, today));
+      const waiting = new Map<string, number>();
+      for (const e of shown) waiting.set(e.slug, (waiting.get(e.slug) ?? 0) + 1);
 
-type NavItem = {
-  href: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-};
-
-const NAV: NavItem[] = [
-  { href: "/today", label: "Today", icon: Sun },
-  { href: "/projects", label: "Projects", icon: FolderKanban },
-  { href: "/calls", label: "Calls", icon: PhoneCall },
-  { href: "/drafts", label: "Drafts", icon: PenLine },
-  { href: "/agendas", label: "Agendas", icon: ListChecks },
-  { href: "/follow-ups", label: "Follow-ups", icon: Inbox },
-  { href: "/weekly-updates", label: "Weekly Updates", icon: Newspaper },
-  { href: "/digest", label: "Personal Digest", icon: Star },
-  { href: "/afk", label: "AFK", icon: CalendarOff },
-  { href: "/style-guide", label: "Style Guide", icon: FileText },
-  { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/setup", label: "Setup", icon: Wand2 },
-];
-
-export function AppSidebar() {
-  const pathname = usePathname();
-
-  return (
-    <aside className="bg-sidebar text-sidebar-foreground border-sidebar-border flex w-60 shrink-0 flex-col border-r">
-      <div className="flex flex-col items-center gap-2 border-b border-sidebar-border px-4 py-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/icon.png"
-          alt="Smithers"
-          className="aspect-square w-[70%] rounded-md object-cover"
-        />
-        <div className="flex flex-col items-center">
-          <span className="text-sm font-semibold leading-tight">Smithers</span>
-          <span className="text-muted-foreground text-xs leading-tight">
-            Launch TAM Assistant
-          </span>
-        </div>
-      </div>
-
-      <div className="px-2 pt-2">
-        <button
-          type="button"
-          onClick={() => {
-            window.dispatchEvent(new CustomEvent("smithers:open-palette"));
-          }}
-          className="text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground flex w-full items-center gap-2 rounded-md border border-sidebar-border/60 px-3 py-1.5 text-xs transition-colors"
-        >
-          <Sparkles className="size-3.5" />
-          <span className="flex-1 text-left">Ask Smithers</span>
-          <kbd className="bg-sidebar-accent/40 rounded px-1 py-0.5 font-mono text-xs">
-            ⌘K
-          </kbd>
-        </button>
-      </div>
-
-      <nav className="flex flex-1 flex-col gap-0.5 p-2">
-        {NAV.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href !== "/" && pathname.startsWith(item.href));
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors",
-                isActive
-                  ? "bg-sidebar-accent text-sidebar-primary"
-                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
-              )}
-            >
-              <Icon className="size-4" />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="border-sidebar-border border-t p-3 text-xs text-muted-foreground">
-        <span className="font-medium">v1.6.0</span>
-      </div>
-    </aside>
-  );
+      counts.today = shown.filter((e) => !hasCurrentDecision(e)).length;
+      counts.drafts = drafts.filter((d) => d.state === "in-progress").length;
+      counts.followUps = followUps.active.length;
+      projects = active
+        .map((p) => ({ slug: p.slug, name: p.name, waiting: waiting.get(p.slug) ?? 0 }))
+        // A finished project with nothing waiting stays off the sidebar; it is on the projects page.
+        .filter((p, i) => p.waiting > 0 || !QUIET_STATUSES.has(active[i]?.status ?? ""))
+        .sort((a, b) => b.waiting - a.waiting || a.name.localeCompare(b.name));
+    }
+  } catch {
+    // Fall through with empty counts.
+  }
+  return <AppSidebarNav counts={counts} projects={projects} version="1.6.0" />;
 }
