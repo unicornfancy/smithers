@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import {
   clearNeedsYou,
@@ -16,6 +17,17 @@ function refresh(slug: string): void {
   revalidatePath("/today");
   revalidatePath("/projects");
   revalidatePath(`/projects/${slug}`);
+  // The sidebar counts live in the root layout.
+  revalidatePath("/", "layout");
+}
+
+/**
+ * The Today page names where to go once an entry is dealt with (the next
+ * item in its list). Only a path on the Today page is followed.
+ */
+function goAfter(formData: FormData): void {
+  const after = formData.get("after");
+  if (typeof after === "string" && after.startsWith("/today")) redirect(after);
 }
 
 /** Clear one entry by hand, e.g. after answering on a call. */
@@ -25,6 +37,7 @@ export async function clearNeedsYouByHand(formData: FormData): Promise<void> {
   if (typeof slug !== "string" || typeof id !== "string" || !slug || !id) return;
   await clearNeedsYou(slug, id, "hand");
   refresh(slug);
+  goAfter(formData);
 }
 
 /**
@@ -46,6 +59,7 @@ export async function answerNeedsYouProposal(
   if (answer !== "approved" && answer !== "changes" && answer !== "skipped" && answer !== "undo") return;
   await decideNeedsYou(slug, id, answer, typeof note === "string" ? note : undefined);
   refresh(slug);
+  goAfter(formData);
 }
 
 /**

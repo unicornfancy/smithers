@@ -213,7 +213,16 @@ export function NeedsYouLaterList({ items }: { items: NeedsYouItem[] }) {
   );
 }
 
-export function Proposal({ item, showSummary = true }: { item: NeedsYouItem; showSummary?: boolean }) {
+export function Proposal({
+  item,
+  showSummary = true,
+  after,
+}: {
+  item: NeedsYouItem;
+  showSummary?: boolean;
+  /** Passed to the answer form: where the Today page goes once this is answered. */
+  after?: string;
+}) {
   const proposal = item.proposal;
   if (!proposal) return null;
   const decided = answered(item) ? item.decision : undefined;
@@ -252,7 +261,12 @@ export function Proposal({ item, showSummary = true }: { item: NeedsYouItem; sho
           </form>
         </div>
       ) : (
-        <NeedsYouAnswerForm slug={item.slug} id={item.id} canApprove={proposal.mode === "approve"} />
+        <NeedsYouAnswerForm
+          slug={item.slug}
+          id={item.id}
+          canApprove={proposal.mode === "approve"}
+          after={after}
+        />
       )}
     </div>
   );

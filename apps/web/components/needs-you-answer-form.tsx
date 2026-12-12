@@ -13,11 +13,14 @@ export function NeedsYouAnswerForm({
   slug,
   id,
   canApprove,
+  after,
 }: {
   slug: string;
   id: string;
   /** True for proposals the agent can carry out itself once approved. */
   canApprove: boolean;
+  /** Where to go once answered. The Today page passes the next item; elsewhere the page just refreshes. */
+  after?: string;
 }) {
   const [editing, setEditing] = React.useState(false);
   const noteRef = React.useRef<HTMLTextAreaElement>(null);
@@ -31,6 +34,7 @@ export function NeedsYouAnswerForm({
     <form className="mt-3">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="id" value={id} />
+      {after ? <input type="hidden" name="after" value={after} /> : null}
 
       {editing ? (
         <>
