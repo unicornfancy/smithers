@@ -13,7 +13,7 @@ Katie answers proposals on the Today page (`/today`). This carries out what she 
 smithers needs approvals
 ```
 
-Each entry has `proposal` (`mode`, `summary`, `detail`) and `decision` (`answer`, `note`). Only `approved` and `changes` come back; skipped entries are left alone.
+Each entry has `proposal` (`mode`, `summary`, `detail`, sometimes `options`) and `decision` (`answer`, `note`, and `choice` when she picked one of the options). Only `approved` and `changes` come back; skipped entries are left alone.
 
 ## 2. Carry out each one
 
@@ -26,6 +26,8 @@ Work through them one at a time.
 - After the write, read the target back to confirm it took, then `smithers needs clear <slug> <id> --note "<what you did, with the date>" --url <link to the thing you changed>`. The link shows next to the entry under "Done for you" on the Today page, so use the most specific one: the posted update, the issue, not the project home.
 
 **`approved`, mode `draft` or `you`.** These are hers to send or decide; an approval here means the draft or the plan is fine. Do nothing outward. Leave a reply-owed entry open until the thread shows her reply; clear an `item` with a note.
+
+**A `choice`.** She picked one of the proposal's options: that is her decision, recorded as `approved` with `choice` set. It settles the question and approves nothing beyond it. Work out what the choice leads to and prepare that as the entry's next proposal: a date she picked becomes an `approve` proposal to set it, or a `draft` of the message that offers it; a person she named becomes an `approve` proposal for the assignment. Carry nothing out in the same run. If the choice needs no further step ("hold until January"), clear the entry with a note saying what she chose, or hide it until the day the choice names with `smithers needs hide` and a note.
 
 **`changes`.** Revise the proposal using her note and save it again with `smithers needs propose`. That puts it back on the Today page for a new answer. Do not carry it out in the same run.
 

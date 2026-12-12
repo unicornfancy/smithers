@@ -83,6 +83,12 @@ export interface NeedsYouProposal {
    * not part of the text an answer covers, and it is never an answer.
    */
   draft_id?: string;
+  /**
+   * Ready-made answers Katie can pick with one click, e.g. three dates.
+   * Each is a complete answer in a few words. Only set when the sources
+   * give a real, closed set of choices.
+   */
+  options?: string[];
   prepared_at: string;
 }
 
@@ -91,6 +97,8 @@ export type NeedsYouAnswer = "approved" | "changes" | "skipped";
 export interface NeedsYouDecision {
   answer: NeedsYouAnswer;
   note?: string;
+  /** The option she picked, when the proposal offered options. Always one of `proposal.options`. */
+  choice?: string;
   at: string;
   /** `prepared_at` of the proposal that was answered, so a yes never carries over to a changed proposal. */
   proposal_at: string;
@@ -332,7 +340,13 @@ export async function setNeedsYouStep(
 export async function proposeNeedsYou(
   slug: string,
   id: string,
-  input: { mode: NeedsYouProposalMode; summary: string; detail?: string; draft_id?: string },
+  input: {
+    mode: NeedsYouProposalMode;
+    summary: string;
+    detail?: string;
+    draft_id?: string;
+    options?: string[];
+  },
 ): Promise<NeedsYouEntry | null> {
   const entries = await readEntries(slug);
   const entry = findOpenEntry(entries, id);
@@ -340,13 +354,17 @@ export async function proposeNeedsYou(
   // Leaving `draft_id` out keeps the link an unchanged proposal already has,
   // so re-running the same propose neither drops the link nor the answer.
   const draftId = input.draft_id ?? entry.proposal?.draft_id;
+  const options = input.options && input.options.length > 0 ? input.options : undefined;
+  const sameOptions = (entry.proposal?.options ?? []).join("\n") === (options ?? []).join("\n");
   const same =
+    sameOptions &&
     entry.proposal?.mode === input.mode &&
     entry.proposal.summary === input.summary &&
     (entry.proposal.detail ?? "") === (input.detail ?? "") &&
     entry.proposal.draft_id === draftId;
   if (!same) {
     const textChanged =
+      !sameOptions ||
       entry.proposal?.mode !== input.mode ||
       entry.proposal.summary !== input.summary ||
       (entry.proposal.detail ?? "") !== (input.detail ?? "");
@@ -356,6 +374,7 @@ export async function proposeNeedsYou(
       detail: input.detail,
       // New text without a draft named starts clean: the old link was for the old text.
       draft_id: textChanged ? input.draft_id : draftId,
+      ...(options ? { options } : {}),
       prepared_at: new Date().toISOString(),
     };
     delete entry.decision;
@@ -436,15 +455,20 @@ export async function decideNeedsYou(
   id: string,
   answer: NeedsYouAnswer | "undo",
   note?: string,
+  /** One of the proposal's options. Anything else is ignored, so an answer never names a choice she was not shown. */
+  choice?: string,
 ): Promise<void> {
   const entries = await readEntries(slug);
   const entry = entries.find((e) => e.id === id && !e.cleared_at);
   if (!entry?.proposal) return;
   if (answer === "undo") delete entry.decision;
   else {
+    const picked = choice && entry.proposal.options?.includes(choice) ? choice : undefined;
+    if (choice && !picked) return;
     entry.decision = {
       answer,
       note: note?.trim() || undefined,
+      ...(picked ? { choice: picked } : {}),
       at: new Date().toISOString(),
       proposal_at: entry.proposal.prepared_at,
     };

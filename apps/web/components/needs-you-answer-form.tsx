@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { answerNeedsYouProposal } from "@/app/projects/needs-you-actions";
+import { answerNeedsYouProposal, chooseNeedsYouOption } from "@/app/projects/needs-you-actions";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -14,6 +14,7 @@ export function NeedsYouAnswerForm({
   id,
   canApprove,
   after,
+  options,
 }: {
   slug: string;
   id: string;
@@ -21,6 +22,8 @@ export function NeedsYouAnswerForm({
   canApprove: boolean;
   /** Where to go once answered. The Today page passes the next item; elsewhere the page just refreshes. */
   after?: string;
+  /** Ready-made answers. Each becomes a button that records that choice. */
+  options?: string[];
 }) {
   const [editing, setEditing] = React.useState(false);
   const noteRef = React.useRef<HTMLTextAreaElement>(null);
@@ -76,7 +79,18 @@ export function NeedsYouAnswerForm({
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          {canApprove ? (
+          {options?.map((option) => (
+            <Button
+              key={option}
+              type="submit"
+              formAction={chooseNeedsYouOption.bind(null, option)}
+              size="sm"
+              variant="secondary"
+            >
+              {option}
+            </Button>
+          ))}
+          {canApprove && !options?.length ? (
             <Button
               type="submit"
               formAction={answerNeedsYouProposal.bind(null, "approved")}
@@ -89,10 +103,10 @@ export function NeedsYouAnswerForm({
           <Button
             type="button"
             size="sm"
-            variant={canApprove ? "ghost" : "secondary"}
+            variant={canApprove || options?.length ? "ghost" : "secondary"}
             onClick={() => setEditing(true)}
           >
-            Make changes
+            {options?.length ? "Something else" : "Make changes"}
           </Button>
           <Button
             type="submit"

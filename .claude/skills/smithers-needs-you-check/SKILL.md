@@ -129,6 +129,20 @@ smithers draft save <slug> --title "<project> - <what it is>" --file <markdown w
 
 Do not write the file into the vault's Drafts folder by hand. An entry whose proposal already has a `draft_id` and has not changed needs no new draft. A saved draft is never sent and never clears the entry.
 
+**Options.** When a `you` proposal comes down to a small, closed set of answers, add them so she can pick one with a click:
+
+```
+smithers needs propose <slug> <id> --mode you --summary "Pick a day for the training" \
+  --detail-file <markdown> --options "Tue Jan 12|Wed Jan 13|Tue Jan 19"
+```
+
+- Two to five options, each a complete answer in a few words (60 characters at most), in the order she would read them.
+- Only choices the sources support: dates that are really free, the people who could really own it, the two paths the detail already lays out. Never pad the list, and never add an option you could not act on.
+- The detail still carries the facts she needs to choose. The options are the answers, not the explanation.
+- She can always answer "Something else" with a note, so do not add a catch-all option.
+- No options for an open question (a date with no candidates, a name you do not have), or on `approve` and `draft` proposals.
+- Changing the options is a changed proposal: it drops an earlier answer, like changing the text.
+
 Rules for proposals:
 
 - Write the summary as the action, verb first, one sentence.

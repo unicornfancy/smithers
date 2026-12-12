@@ -63,6 +63,19 @@ export async function answerNeedsYouProposal(
 }
 
 /**
+ * Record that Katie picked one of a proposal's ready-made options. The
+ * option is bound per button; a choice the proposal does not offer is ignored.
+ */
+export async function chooseNeedsYouOption(choice: string, formData: FormData): Promise<void> {
+  const slug = formData.get("slug");
+  const id = formData.get("id");
+  if (typeof slug !== "string" || typeof id !== "string" || !slug || !id || !choice) return;
+  await decideNeedsYou(slug, id, "approved", undefined, choice);
+  refresh(slug);
+  goAfter(formData);
+}
+
+/**
  * Hide one entry from the Today page until a day (`until`, YYYY-MM-DD), or
  * show it again when `until` is "now". The entry stays open either way.
  */

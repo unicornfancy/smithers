@@ -50,6 +50,7 @@ const USAGE = `smithers <command>
   needs clear <slug> <id|reply-owed> [--note <why>] [--url <where to check what was done>]
   needs propose <slug> <id|reply-owed> --mode approve|draft|you --summary <text> [--detail-file <markdown>]
                 [--draft <draft id>]   What you would do about it, for Katie to answer on the Today page
+                [--options "A|B|C"]    2 to 5 ready-made answers she can pick with one click
   needs approvals                      Entries Katie approved or asked to change, waiting to be carried out
   draft save <slug> --title <title> --file <markdown> [--channel zendesk|p2|slack|email|linear|github]
              [--thread <url or ticket id>] [--needs <needs entry id>]
@@ -370,6 +371,7 @@ async function main() {
           id: rest[0],
           mode: flags.mode,
           summary: flags.summary,
+          options: flags.options ? flags.options.split("|").map((o) => o.trim()).filter(Boolean) : undefined,
           detail,
           draft_id: flags.draft,
         }),

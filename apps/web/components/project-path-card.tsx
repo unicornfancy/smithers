@@ -2,7 +2,7 @@ import { ChevronRight, ExternalLink } from "lucide-react";
 
 import { clearNeedsYouByHand, moveItemToStep } from "@/app/projects/needs-you-actions";
 import {
-  ANSWER_LABEL,
+  answerLabel,
   DueBadge,
   MODE_LABEL,
   Proposal,
@@ -171,7 +171,7 @@ function NeedsRow({
           <span className="text-muted-foreground flex shrink-0 flex-wrap items-center gap-2 text-[13px]">
             {decided ? (
               <Badge variant={decided.answer === "skipped" ? "secondary" : "default"}>
-                {ANSWER_LABEL[decided.answer]}
+                {answerLabel(decided)}
               </Badge>
             ) : (
               <span>{entry.proposal ? MODE_LABEL[entry.proposal.mode] : "Nothing prepared yet"}</span>

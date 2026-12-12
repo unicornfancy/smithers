@@ -45,6 +45,11 @@ export const ANSWER_LABEL = {
   skipped: "Skipped",
 } as const;
 
+/** The badge text for an answer: the option picked, or the kind of answer. */
+export function answerLabel(decision: { answer: keyof typeof ANSWER_LABEL; choice?: string }): string {
+  return decision.choice ? `Chose: ${decision.choice}` : ANSWER_LABEL[decision.answer];
+}
+
 function Hidden({ item }: { item: NeedsYouItem }) {
   return (
     <>
@@ -146,7 +151,7 @@ function CompactRow({ item, showProject }: { item: NeedsYouItem; showProject: bo
               {decided ? (
                 <Badge variant={decided.answer === "skipped" ? "secondary" : "default"}>
                   {decided.answer === "approved" ? <Check /> : null}
-                  {ANSWER_LABEL[decided.answer]}
+                  {answerLabel(decided)}
                 </Badge>
               ) : (
                 <span>{item.proposal ? MODE_LABEL[item.proposal.mode] : "Nothing prepared yet"}</span>
@@ -250,7 +255,7 @@ export function Proposal({
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <Badge variant={decided.answer === "skipped" ? "secondary" : "default"}>
             {decided.answer === "approved" ? <Check /> : null}
-            {ANSWER_LABEL[decided.answer]}
+            {answerLabel(decided)}
           </Badge>
           {decided.note ? <span className="text-muted-foreground">“{decided.note}”</span> : null}
           <form action={answerNeedsYouProposal.bind(null, "undo")} className="ml-auto">
@@ -266,6 +271,7 @@ export function Proposal({
           id={item.id}
           canApprove={proposal.mode === "approve"}
           after={after}
+          options={proposal.options}
         />
       )}
     </div>

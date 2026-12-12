@@ -170,7 +170,7 @@ smithers needs propose <slug> <id> --mode approve|draft|you --summary "<the acti
 smithers needs approvals
 ```
 
-Only the Today page records an answer; there is no command for it. `smithers-needs-you-check` prepares proposals and `smithers-run-approvals` carries out the approved ones. Changing a proposal's text discards the answer it had.
+Only the Today page records an answer; there is no command for it. `smithers-needs-you-check` prepares proposals and `smithers-run-approvals` carries out the approved ones. Changing a proposal's text discards the answer it had. A `you` proposal can carry two to five ready-made answers with `--options "A|B|C"`; the one she picks comes back as `decision.choice`. `smithers-needs-you-check` says when options fit.
 
 ## Drafts
 

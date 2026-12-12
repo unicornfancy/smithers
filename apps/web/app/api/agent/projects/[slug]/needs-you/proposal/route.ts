@@ -32,6 +32,19 @@ export async function POST(request: Request, context: Context): Promise<Response
     return agentError(400, "bad-input", 'mode must be "approve", "draft" or "you"');
   }
   const draftId = stringField(body, "draft_id");
+  let options: string[] | undefined;
+  if (body.options !== undefined) {
+    const list = Array.isArray(body.options)
+      ? body.options.filter((o): o is string => typeof o === "string").map((o) => o.trim()).filter(Boolean)
+      : [];
+    if (list.length < 2 || list.length > 5 || new Set(list).size !== list.length) {
+      return agentError(400, "bad-input", "options must be 2 to 5 different choices");
+    }
+    if (list.some((o) => o.length > 60)) {
+      return agentError(400, "bad-input", "each option must be 60 characters or fewer");
+    }
+    options = list;
+  }
   try {
     if (draftId) {
       // Only a saved draft of this project (or one not attached to any) can be linked.
@@ -45,6 +58,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       summary,
       detail: stringField(body, "detail"),
       draft_id: draftId,
+      options,
     });
     if (!entry) return agentError(404, "not-found", `No open entry "${id}" on "${slug}"`);
     revalidatePath("/today");
