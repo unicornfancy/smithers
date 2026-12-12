@@ -139,6 +139,9 @@ export type {
   LinearIssue,
   LinearIssueDetail,
   LinearProjectUpdate,
+  LinearMilestone,
+  LinearPlanIssue,
+  LinearProjectPlan,
 } from "./linear/index";
 export type {
   GoogleDriveClient,

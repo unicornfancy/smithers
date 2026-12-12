@@ -38,6 +38,13 @@ const USAGE = `smithers <command>
   needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
   needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
                 [--due YYYY-MM-DD]     --due is the day it has to be done by; due and overdue entries lead the Today page
+                [--step <milestone>]   The Linear milestone it belongs to, by name, when the source makes that clear
+  needs step <slug> <id> --to <milestone>|none|auto
+                                       Put an entry under a project step (none: "Everything else"; auto: let its link
+                                       decide). A step Katie set by hand is kept
+  waiting save <slug> --file <json>    Replace the list of what other people owe on a project: a JSON list of
+                                       { text, owner, since, url, source, step }. Shown under the project page's steps
+  waiting list <slug>
   needs hide <slug> <id> --until YYYY-MM-DD|now [--note <why>]
                                        Keep an open entry off the Today page until a day (now shows it again)
   needs clear <slug> <id|reply-owed> [--note <why>] [--url <where to check what was done>]
@@ -305,6 +312,24 @@ async function main() {
     fail("bad-input", "Usage: smithers weekly show [<isoWeek>] | weekly save [<isoWeek>] --file <path> [--sources <a,b>] [--force]");
   }
 
+  if (cmd === "waiting") {
+    const [sub, slug] = positional;
+    if (sub === "list" && slug) return out(await api("GET", `/api/agent/projects/${enc(slug)}/waiting-on`));
+    if (sub === "save" && slug) {
+      if (!flags.file) fail("bad-input", "Pass --file <json file>: a list of { text, owner, since, url, source, step }");
+      const { readFile } = await import("node:fs/promises");
+      const raw = await readFile(flags.file, "utf8").catch((e) => fail("bad-input", `Cannot read ${flags.file}: ${e.message}`));
+      let items;
+      try {
+        items = JSON.parse(raw);
+      } catch (e) {
+        fail("bad-input", `${flags.file} is not valid JSON: ${e.message}`);
+      }
+      return out(await api("PUT", `/api/agent/projects/${enc(slug)}/waiting-on`, { items }));
+    }
+    fail("bad-input", "Usage: smithers waiting save <slug> --file <json> | waiting list <slug>");
+  }
+
   if (cmd === "needs") {
     const [sub, slug, ...rest] = positional;
     if (sub === "list") {
@@ -320,8 +345,13 @@ async function main() {
           url: flags.url,
           source: flags.source,
           due: flags.due,
+          step: flags.step,
         }),
       );
+    }
+    if (sub === "step" && slug && rest[0]) {
+      if (!flags.to) fail("bad-input", 'Pass --to <milestone name>, --to none for "Everything else", or --to auto to let the link decide');
+      return out(await api("PATCH", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], step: flags.to }));
     }
     if (sub === "hide" && slug && rest[0]) {
       if (!flags.until) fail("bad-input", "Pass --until YYYY-MM-DD, or --until now to show it again");
@@ -348,7 +378,7 @@ async function main() {
     if (sub === "clear" && slug && rest[0]) {
       return out(await api("DELETE", `/api/agent/projects/${enc(slug)}/needs-you`, { id: rest[0], note: flags.note, url: flags.url }));
     }
-    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] [--due] | needs hide <slug> <id> --until YYYY-MM-DD|now [--note] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] [--draft <draft id>] | needs approvals");
+    fail("bad-input", "Usage: smithers needs list [slug] | needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source] [--due] [--step] | needs step <slug> <id> --to <milestone>|none|auto | needs hide <slug> <id> --until YYYY-MM-DD|now [--note] | needs clear <slug> <id|reply-owed> [--note] | needs propose <slug> <id> --mode --summary [--detail-file] [--draft <draft id>] | needs approvals");
   }
 
   if (cmd === "draft") {

@@ -22,7 +22,7 @@ export interface NeedsYouItem extends NeedsYouEntry {
 }
 
 /** Fine through day 5, ageing through day 14, overdue from day 15: the same steps as summary freshness. */
-function WaitingBadge({ since }: { since: string }) {
+export function WaitingBadge({ since }: { since: string }) {
   const days = Math.max(0, Math.floor((Date.now() - new Date(`${since}T00:00:00`).getTime()) / DAY_MS));
   const label = days === 0 ? "Today" : days === 1 ? "1 day" : `${days} days`;
   const variant = days <= 5 ? "success" : days <= 14 ? "warning" : "destructive";
@@ -33,13 +33,13 @@ function WaitingBadge({ since }: { since: string }) {
   );
 }
 
-function answered(item: NeedsYouItem): boolean {
+export function answered(item: NeedsYouItem): boolean {
   return Boolean(
     item.proposal && item.decision && item.decision.proposal_at === item.proposal.prepared_at,
   );
 }
 
-const ANSWER_LABEL = {
+export const ANSWER_LABEL = {
   approved: "Approved",
   changes: "Sent back",
   skipped: "Skipped",
@@ -65,7 +65,7 @@ function localToday(): string {
 }
 
 /** Due today or overdue reads as urgent; a later day is plain. */
-function DueBadge({ due }: { due: string }) {
+export function DueBadge({ due }: { due: string }) {
   const today = localToday();
   if (due > today) {
     return (
@@ -84,13 +84,13 @@ function DueBadge({ due }: { due: string }) {
 }
 
 /** What kind of answer the entry is waiting for, in two words. */
-const MODE_LABEL = {
+export const MODE_LABEL = {
   approve: "Your yes",
   draft: "Draft to send",
   you: "Your call",
 } as const;
 
-function SourceLink({ item }: { item: NeedsYouItem }) {
+export function SourceLink({ item }: { item: NeedsYouItem }) {
   if (!item.url) return null;
   return (
     <a
@@ -213,7 +213,7 @@ export function NeedsYouLaterList({ items }: { items: NeedsYouItem[] }) {
   );
 }
 
-function Proposal({ item, showSummary = true }: { item: NeedsYouItem; showSummary?: boolean }) {
+export function Proposal({ item, showSummary = true }: { item: NeedsYouItem; showSummary?: boolean }) {
   const proposal = item.proposal;
   if (!proposal) return null;
   const decided = answered(item) ? item.decision : undefined;

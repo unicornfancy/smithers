@@ -5,7 +5,10 @@ import type {
   LinearClient,
   LinearIssue,
   LinearIssueDetail,
+  LinearMilestone,
+  LinearPlanIssue,
   LinearProject,
+  LinearProjectPlan,
   LinearProjectSummary,
   LinearProjectUpdate,
 } from "./types";
@@ -181,6 +184,42 @@ export class MockLinearTransport implements LinearClient {
 
   async getProjectIssues(_projectId: string): Promise<LinearIssue[]> {
     return MOCK_PHASE_ISSUES;
+  }
+
+  async getProjectPlan(_projectId: string): Promise<LinearProjectPlan | null> {
+    const milestone = (
+      id: string,
+      name: string,
+      sortOrder: number,
+      progress: number,
+      status: string,
+    ): LinearMilestone => ({ id, name, sortOrder, targetDate: null, progress, status });
+    const milestones = [
+      milestone("m-discovery", "Discovery", 0, 100, "done"),
+      milestone("m-design", "Design", 1000, 40, "next"),
+      milestone("m-development", "Development", 2000, 0, "unstarted"),
+      milestone("m-launch", "Launch", 3000, 0, "unstarted"),
+    ];
+    const byTitle: Record<string, string> = { Development: "m-development", Launch: "m-launch" };
+    const issues: LinearPlanIssue[] = [
+      ...MOCK_PHASE_ISSUES.map((issue) => ({
+        ...issue,
+        createdAt: issue.updatedAt,
+        startedAt: issue.state.type === "started" ? issue.updatedAt : null,
+        archivedAt: null,
+        milestoneId: byTitle[issue.title] ?? "m-design",
+        parentIdentifier: null,
+      })),
+      ...MOCK_SUBTASKS.map((issue) => ({
+        ...issue,
+        createdAt: issue.updatedAt,
+        startedAt: issue.state.type === "started" ? issue.updatedAt : null,
+        archivedAt: null,
+        milestoneId: null,
+        parentIdentifier: MOCK_PHASE_ISSUES[0]?.identifier ?? null,
+      })),
+    ];
+    return { milestones, issues };
   }
 
   async getProjectUpdates(_projectId: string): Promise<LinearProjectUpdate[]> {

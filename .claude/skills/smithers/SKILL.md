@@ -159,6 +159,10 @@ Never clear an entry because a draft exists. Only a sent reply, or Katie, clears
 
 **Due and hidden.** `needs add ... --due YYYY-MM-DD` records the day an entry has to be done by, when a source gives one; due and overdue entries lead the Today page. `needs hide <slug> <id> --until YYYY-MM-DD [--note <why>]` keeps an open entry off the Today page until that day, and `--until now` shows it again. Hiding is Katie's control ("Later" on the Today page). Use it yourself only when she asks, or as `smithers-needs-you-check` describes.
 
+**Steps.** The project page shows the project's Linear milestones as steps, with each open item under its step. An entry that links to a Linear issue in the project takes that issue's milestone. Any other entry can carry a step: `needs add ... --step <milestone name>` when filing, or `needs step <slug> <id> --to <milestone name>|none|auto` later (`none` is "Everything else", `auto` goes back to the link). Set a step only when the source makes it clear. Katie can move an entry on the page, and a step she set is never changed by these commands.
+
+What other people owe on a project is a separate list, saved whole by `smithers-whats-open` with `smithers waiting save <slug> --file <json>` and read with `smithers waiting list <slug>`. Each item has `text`, `owner`, and optionally `since`, `url`, `source` and `step`.
+
 **Proposals and approvals.** Each open entry can carry what an agent would do about it, shown on the Today page (`/today`) for Katie to approve, send back with a note, or skip:
 
 ```

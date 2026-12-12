@@ -25,6 +25,37 @@ export interface LinearIssue {
   url: string;
 }
 
+/** A project milestone: one step on the project page. */
+export interface LinearMilestone {
+  id: string;
+  name: string;
+  /** Linear's own order; lower comes first. */
+  sortOrder: number;
+  /** YYYY-MM-DD, when the milestone has a date. */
+  targetDate: string | null;
+  /** 0 to 100, as Linear's API reports it. It can lag behind the issues. */
+  progress: number;
+  /** Linear's own reading: "done", "next", "unstarted", "overdue". */
+  status: string;
+}
+
+/** An issue as the project page needs it: with its milestone and parent. */
+export interface LinearPlanIssue extends LinearIssue {
+  createdAt: string;
+  startedAt: string | null;
+  /** Set on issues Linear has archived, which are read so finished steps can be told apart. */
+  archivedAt: string | null;
+  milestoneId: string | null;
+  parentIdentifier: string | null;
+}
+
+/** Everything the project page's steps are built from, in one read. */
+export interface LinearProjectPlan {
+  milestones: LinearMilestone[];
+  /** Every issue in the project, sub-issues and archived ones included. */
+  issues: LinearPlanIssue[];
+}
+
 export interface LinearProjectUpdate {
   createdAt: string;
   body: string;
@@ -66,6 +97,12 @@ export interface LinearClient {
   getProject(projectId: string): Promise<LinearProject | null>;
   getProjectIssues(projectId: string): Promise<LinearIssue[]>;
   getProjectUpdates(projectId: string): Promise<LinearProjectUpdate[]>;
+  /**
+   * The project's milestones in Linear's order, and all of its issues.
+   * Null when Linear could not be read, so a caller can tell that apart
+   * from a project that has no milestones.
+   */
+  getProjectPlan(projectId: string): Promise<LinearProjectPlan | null>;
   getIssue(identifier: string): Promise<LinearIssueDetail | null>;
   getSubtasks(issueId: string): Promise<LinearIssue[]>;
   /** Projects where the viewer is lead or a member; defaults to active states. */

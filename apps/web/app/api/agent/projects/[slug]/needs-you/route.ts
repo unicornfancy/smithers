@@ -13,6 +13,7 @@ import {
   hideNeedsYou,
   isValidSince,
   listNeedsYou,
+  setNeedsYouStep,
 } from "@/lib/server/needs-you";
 import { getVault } from "@/lib/server/vault";
 
@@ -64,6 +65,7 @@ export async function POST(request: Request, context: Context): Promise<Response
       url: stringField(body, "url"),
       source: stringField(body, "source"),
       due,
+      step: stringField(body, "step"),
     });
     revalidatePath("/projects");
     revalidatePath("/today");
@@ -97,7 +99,11 @@ export async function DELETE(request: Request, context: Context): Promise<Respon
   }
 }
 
-/** Hide an open entry from the Today page until a day, or show it again with `until: "now"`. */
+/**
+ * Change one thing about an open entry: hide it from the Today page until a
+ * day (`until`, or "now" to show it again), or put it under a project step
+ * (`step`, a milestone name; "none" for "Everything else"; "auto" to forget).
+ */
 export async function PATCH(request: Request, context: Context): Promise<Response> {
   const blocked = rejectIfNotLocal(request);
   if (blocked) return blocked;
@@ -105,7 +111,19 @@ export async function PATCH(request: Request, context: Context): Promise<Respons
   const body = await readJsonBody(request);
   const id = body ? stringField(body, "id") : undefined;
   const until = body ? stringField(body, "until") : undefined;
-  if (!body || !id || !until) return agentError(400, "bad-input", "id and until are required");
+  const step = body && typeof body.step === "string" ? body.step.trim() : undefined;
+  if (body && id && step) {
+    try {
+      const value = step === "auto" ? null : step === "none" ? "" : step;
+      const result = await setNeedsYouStep(slug, id, value, "agent");
+      if (!result) return agentError(404, "not-found", `No open entry "${id}" on "${slug}"`);
+      revalidatePath(`/projects/${slug}`);
+      return NextResponse.json({ ok: true, data: result });
+    } catch (err) {
+      return agentError(500, "error", err instanceof Error ? err.message : String(err));
+    }
+  }
+  if (!body || !id || !until) return agentError(400, "bad-input", "id and until (or step) are required");
   if (until !== "now" && !isValidSince(until)) {
     return agentError(400, "bad-input", 'until must be YYYY-MM-DD, or "now" to show it again');
   }

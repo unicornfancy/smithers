@@ -54,6 +54,17 @@ smithers project create "<name>" --partner <slug> --linear <url> --github <owner
 
 Returns the slug and the project page. Then record what you already know in the registry (see the `smithers` skill): the partner contact who wrote in, our team from the Linear project, and the Zendesk ticket as `reply_thread` once Katie confirms it. `exists` means the name or slug is taken: stop and show her the existing project.
 
+**Milestones.** Read the Linear project with `includeMilestones: true`. The Smithers project page shows the milestones as the project's steps, so a project needs them. A project made from the team's Linear project template has them already. One made another way (an issue converted to a project, or created without the template) has none.
+
+When the project has no milestones at all, add them as part of this setup, without a separate question. This is Katie's standing instruction for the import step, and it is the one Linear change these skills make without asking first:
+
+1. Read the template with `get_template` and the lead team's project template (`list_templates` with `type: "project"` and the lead team). Take the milestone names and their order from it; do not type them from memory, because the template can change.
+2. Create each with `save_milestone` (`project`, `name`), one at a time in the template's order, so Linear keeps that order.
+3. Read the project again and check the names and order.
+4. Say in the report that the milestones were missing and were added, and name them.
+
+Limits: only when there are none. If the project has some milestones, or ones that differ from the template, change nothing and tell Katie what is there. Add milestones only: no issues, no dates, no other field. If the lead team has no project template, add nothing and say so.
+
 ## 7. Ask about the kickoffs
 
 Each is visible to the team, so ask about each one separately and skip any that already exist:

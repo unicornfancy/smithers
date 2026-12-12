@@ -33,6 +33,7 @@ Run the sources in parallel where you can. For each, collect records, people, an
 
 **Linear** (claude.ai connector for project links, as in `smithers-new-project`)
 - Project links, status updates, open issues and their assignees, the design issues linked to the project.
+- Milestones (`get_project` with `includeMilestones: true`). If the project has none, add the team template's milestones as the "Milestones" paragraph in `smithers-new-project` describes, and say so in the report.
 
 **GitHub** (`gh`, read-only)
 - Open issues and PRs on the project repo: authors, assignees, reviewers, and any handoff notes in PR bodies. PR bodies often hold the testing setup for staging.

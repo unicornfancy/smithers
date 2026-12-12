@@ -15,10 +15,14 @@ export type LinkedFollowUpMap = Map<string, LinkedFollowUpEntry>;
 import { LiveActivityFeed } from "@/components/live-activity-feed";
 import { NeedsDecisionPanel } from "@/components/needs-decision-panel";
 import { ZendeskThreadsPanel } from "@/components/zendesk-threads-panel";
-import { NeedsYouList, type NeedsYouItem } from "@/components/needs-you-list";
+import { type NeedsYouItem } from "@/components/needs-you-list";
 import { PageShell } from "@/components/page-shell";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { listNeedsYou } from "@/lib/server/needs-you";
+import { CopyThreadOpener } from "@/components/copy-thread-opener";
+import { Markdown } from "@/components/markdown";
+import { ProjectPathCard } from "@/components/project-path-card";
+import { buildProjectPath } from "@/lib/project-path";
+import { listNeedsYou, localToday } from "@/lib/server/needs-you";
+import { listWaitingOn } from "@/lib/server/waiting-on";
 import { type SectionDef } from "@/components/section-list";
 import { WorkbenchLayoutSwitcher } from "@/components/workbench-layout-switcher";
 import { WorkbenchHeader } from "@/components/workbench-header";
@@ -111,7 +115,7 @@ export default async function ProjectWorkbenchPage({
     stalls,
     agentStatus,
     linearProject,
-    linearPhaseIssues,
+    linearPlan,
     linearUpdates,
     projectNotes,
     hiveMindPartner,
@@ -184,8 +188,8 @@ export default async function ProjectWorkbenchPage({
         ? mcp.linear.getProject(detail.linear_project_id).catch(() => null)
         : Promise.resolve(null),
       detail.linear_project_id
-        ? mcp.linear.getProjectIssues(detail.linear_project_id).catch(() => [])
-        : Promise.resolve([]),
+        ? mcp.linear.getProjectPlan(detail.linear_project_id).catch(() => null)
+        : Promise.resolve(null),
       detail.linear_project_id
         ? mcp.linear.getProjectUpdates(detail.linear_project_id).catch(() => [])
         : Promise.resolve([]),
@@ -236,13 +240,17 @@ export default async function ProjectWorkbenchPage({
       })(),
     ]);
 
-  // Find the active phase (first started issue) and fetch its subtasks.
+  // The status card still lists top-level issues and the sub-issues of
+  // the first one under way; both now come from the one plan read.
+  const linearPhaseIssues = (linearPlan?.issues ?? []).filter(
+    (i) => !i.parentIdentifier,
+  );
   const activePhaseIssue =
     linearPhaseIssues.find((i) => i.state.type === "started") ?? null;
   const activePhaseSubtasks = activePhaseIssue
-    ? await mcp.linear
-        .getSubtasks(activePhaseIssue.identifier)
-        .catch(() => [])
+    ? (linearPlan?.issues ?? []).filter(
+        (i) => i.parentIdentifier === activePhaseIssue.identifier,
+      )
     : [];
 
   const partnerProfile =
@@ -808,6 +816,49 @@ export default async function ProjectWorkbenchPage({
     .filter((e) => !e.cleared_at)
     .sort((x, y) => x.since.localeCompare(y.since))
     .map((e) => ({ ...e, slug: detail.slug, projectName: detail.name }));
+  const waitingOn = await listWaitingOn(detail.slug).catch(() => null);
+
+  const path = buildProjectPath({
+    plan: linearPlan,
+    needs: needsYouItems,
+    waiting: waitingOn?.items ?? [],
+    myName: cfg.identity.name ?? "",
+  });
+  const launchDate = linearProject?.targetDate ?? null;
+  const beforeLaunch =
+    path.mode === "steps" &&
+    launchDate !== null &&
+    launchDate >= localToday() &&
+    !["launched", "archived", "cold"].includes(detail.status);
+  const pathNotice = !detail.linear_project_id
+    ? "This project has no Linear project linked, so there are no steps. Everything open is listed by who has it."
+    : !linearPlan
+      ? "The steps could not be loaded from Linear. Everything open in Smithers is listed by who has it."
+      : path.mode === "owners"
+        ? "The Linear project has no milestones, so there are no steps. Everything open is listed by who has it."
+        : null;
+
+  const whatsOpen = summaries.find((s) => s.kind === "whats-open") ?? null;
+  const threadNotes = summaries.find((s) => s.kind === "thread-notes") ?? null;
+  const standing = whatsOpen ? splitStanding(whatsOpen.body) : null;
+  const lastThread = threadNotes ? latestThreadEntry(threadNotes.body) : null;
+
+  const lookupCaptions: Record<string, string> = {
+    "recent-calls": countLabel(mergedProcessedCallNotes.length, "call"),
+    "drafts-for-project": countLabel(projectDrafts.length + hiveMindDrafts.length, "draft"),
+    "follow-ups": countLabel(effectiveFollowUps.active.length, "open follow-up"),
+    "open-items": countLabel(open.length, "open item"),
+    "zendesk-threads": countLabel(effectiveZendeskTickets.length, "thread"),
+  };
+  // Each section gets an anchor so "Look something up" can jump to it.
+  const anchoredSections = sections.map((section) => ({
+    ...section,
+    node: (
+      <div id={`look-${section.id}`} className="scroll-mt-28">
+        {section.node}
+      </div>
+    ),
+  }));
 
   return (
     <>
@@ -816,32 +867,136 @@ export default async function ProjectWorkbenchPage({
         preparedBy={cfg.identity.name ?? ""}
         counts={workbenchCounts}
       />
-      <PageShell className="max-w-5xl">
-        {needsYouItems.length > 0 ? (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
-                Needs you
-                <span className="text-muted-foreground ml-2 font-sans text-sm font-normal">
-                  {needsYouItems.length}
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <NeedsYouList items={needsYouItems} showProject={false} />
-            </CardContent>
-          </Card>
-        ) : null}
-        <WorkbenchLayoutSwitcher
-          projectSlug={detail.slug}
-          sections={sections}
-          qaRunsCount={qaRuns.length}
-        />
+      <PageShell className="max-w-[1600px] gap-8">
+        <section className="flex flex-wrap items-start gap-x-8 gap-y-4">
+          <div className="flex min-w-0 flex-1 basis-96 flex-col gap-3">
+            <h2 className="max-w-4xl font-serif text-3xl font-semibold leading-10 text-balance">
+              {standing?.headline ?? "No summary of where this stands yet"}
+            </h2>
+            {standing?.rest ? (
+              <Markdown source={standing.rest} className="max-w-3xl text-base leading-6" />
+            ) : null}
+            {!standing ? (
+              <p className="text-muted-foreground max-w-3xl text-base leading-6">
+                Ask for "what's open on {detail.name}" in a project thread and the summary shows here.
+              </p>
+            ) : null}
+          </div>
+          <CopyThreadOpener projectName={detail.name} />
+        </section>
+
+        <div className="grid items-start gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,2fr)]">
+          <ProjectPathCard
+            path={path}
+            slug={detail.slug}
+            title={beforeLaunch ? "What has to happen before launch" : "What has to happen next"}
+            launchDate={launchDate}
+            notice={pathNotice}
+            linearUrl={linearProject?.url ?? null}
+          />
+
+          <div className="flex min-w-0 flex-col gap-8">
+            <section className="flex flex-col gap-2">
+              <h2 className="font-serif text-lg font-semibold">Since you last worked on this</h2>
+              {lastThread ? (
+                <>
+                  <Markdown source={lastThread.body} className="text-sm" />
+                  <p className="text-sm">
+                    <a href="#look-summaries" className="text-primary hover:underline">
+                      Thread notes from {lastThread.label}
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  No thread notes yet. A project thread saves them when it ends.
+                </p>
+              )}
+            </section>
+
+            <nav aria-label="Look something up" className="flex flex-col gap-3">
+              <h2 className="font-serif text-lg font-semibold">Look something up</h2>
+              <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(130px,100%),1fr))] gap-x-6">
+                {sections.map((section) => (
+                  <li key={section.id} className="border-border border-t">
+                    <a href={`#look-${section.id}`} className="group block py-2.5">
+                      <span className="text-primary block text-sm font-semibold group-hover:underline">
+                        {section.title}
+                      </span>
+                      {lookupCaptions[section.id] ? (
+                        <span className="text-muted-foreground text-xs font-medium">
+                          {lookupCaptions[section.id]}
+                        </span>
+                      ) : null}
+                    </a>
+                  </li>
+                ))}
+                <li className="border-border border-t">
+                  <a href={`/projects/${detail.slug}/qa`} className="group block py-2.5">
+                    <span className="text-primary block text-sm font-semibold group-hover:underline">
+                      QA reports
+                    </span>
+                    <span className="text-muted-foreground text-xs font-medium">
+                      {qaRuns.length === 0 ? "Not started" : countLabel(qaRuns.length, "run")}
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        <section className="flex flex-col gap-6">
+          <h2 className="font-serif text-xl font-semibold">Everything on this project</h2>
+          <WorkbenchLayoutSwitcher
+            projectSlug={detail.slug}
+            sections={anchoredSections}
+            qaRunsCount={qaRuns.length}
+          />
+        </section>
       </PageShell>
     </>
   );
 }
 
+function countLabel(count: number, noun: string): string {
+  return count === 1 ? `1 ${noun}` : `${count} ${noun}s`;
+}
+
+/**
+ * The opening of a "what's open" summary, split into a one-sentence
+ * headline and the rest of that paragraph. Markdown links and emphasis
+ * are flattened in the headline, which renders as plain text.
+ */
+function splitStanding(body: string): { headline: string; rest: string } | null {
+  const opening = body.split(/\n##\s/)[0]?.trim() ?? "";
+  if (!opening || opening.startsWith("#")) return null;
+  const paragraph = opening.split(/\n\s*\n/)[0]?.replace(/\s+/g, " ").trim() ?? "";
+  if (!paragraph) return null;
+  const match = /^(.+?[.!?])\s+(?=[A-Z"'\[])(.*)$/.exec(paragraph);
+  const first = match?.[1] ?? paragraph;
+  const headline = first
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .replace(/\.$/, "");
+  return { headline, rest: match?.[2] ?? "" };
+}
+
+/** The newest dated entry in the thread notes: its bullets, at most five. */
+function latestThreadEntry(body: string): { label: string; body: string } | null {
+  const match = /^##\s+(\d{4}-\d{2}-\d{2})[^\n]*\n([\s\S]*?)(?=\n##\s|$)/m.exec(body);
+  if (!match?.[1] || !match[2]) return null;
+  const bullets = match[2]
+    .split("\n")
+    .filter((line) => /^[-*]\s/.test(line))
+    .slice(0, 5);
+  if (bullets.length === 0) return null;
+  const label = new Date(`${match[1]}T00:00:00`).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+  });
+  return { label, body: bullets.join("\n") };
+}
 
 /**
  * Mirror of the slugifier used by /agendas/[slug] route — kept inline

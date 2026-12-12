@@ -21,4 +21,7 @@ export type {
   LinearIssue,
   LinearIssueDetail,
   LinearProjectUpdate,
+  LinearMilestone,
+  LinearPlanIssue,
+  LinearProjectPlan,
 } from "./types";

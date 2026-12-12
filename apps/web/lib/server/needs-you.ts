@@ -44,6 +44,13 @@ export interface NeedsYouEntry {
   hidden_until?: string;
   /** Why it is hidden, e.g. "Partner asked to check back mid-January". */
   hidden_note?: string;
+  /**
+   * The project step this belongs to: a Linear milestone name, or "" for
+   * "Everything else". Left out when nobody has said.
+   */
+  step?: string;
+  /** Who set `step`. A step Katie set by hand is never changed by an agent. */
+  step_by?: "agent" | "hand";
   created_at: string;
   cleared_at?: string;
   /** "agent" when a check found it resolved, "hand" when cleared from the page. */
@@ -191,6 +198,7 @@ export async function addNeedsYou(
     url?: string;
     source?: string;
     due?: string;
+    step?: string;
   },
 ): Promise<AddNeedsYouResult> {
   const entries = await readEntries(slug);
@@ -213,6 +221,10 @@ export async function addNeedsYou(
     existing.url = input.url ?? existing.url;
     existing.source = input.source ?? existing.source;
     existing.due = input.due ?? existing.due;
+    if (input.step !== undefined && existing.step_by !== "hand") {
+      existing.step = input.step;
+      existing.step_by = "agent";
+    }
     await writeEntries(slug, entries);
     return { entry: existing, outcome: "updated" };
   }
@@ -224,6 +236,7 @@ export async function addNeedsYou(
     since: input.since,
     source: input.source,
     due: input.due,
+    ...(input.step !== undefined ? { step: input.step, step_by: "agent" as const } : {}),
     created_at: now,
   };
   entries.push(entry);
@@ -283,6 +296,33 @@ export async function hideNeedsYou(
   }
   await writeEntries(slug, entries);
   return entry;
+}
+
+/**
+ * Put an open entry under a project step, or under "Everything else" with
+ * `step: ""`. `step: null` forgets the choice, so the entry goes back to
+ * wherever its link places it. An agent cannot move an entry Katie placed
+ * by hand; it gets the entry back unchanged with `kept: true`.
+ */
+export async function setNeedsYouStep(
+  slug: string,
+  id: string,
+  step: string | null,
+  by: "agent" | "hand",
+): Promise<{ entry: NeedsYouEntry; kept: boolean } | null> {
+  const entries = await readEntries(slug);
+  const entry = findOpenEntry(entries, id);
+  if (!entry) return null;
+  if (by === "agent" && entry.step_by === "hand") return { entry, kept: true };
+  if (step === null) {
+    delete entry.step;
+    delete entry.step_by;
+  } else {
+    entry.step = step.trim();
+    entry.step_by = by;
+  }
+  await writeEntries(slug, entries);
+  return { entry, kept: false };
 }
 
 /**

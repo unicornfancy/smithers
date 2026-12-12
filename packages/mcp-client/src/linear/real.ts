@@ -6,7 +6,10 @@ import type {
   LinearClient,
   LinearIssue,
   LinearIssueDetail,
+  LinearMilestone,
+  LinearPlanIssue,
   LinearProject,
+  LinearProjectPlan,
   LinearProjectSummary,
   LinearProjectUpdate,
 } from "./types";
@@ -107,6 +110,23 @@ interface RawMyProjectsResponse {
   projects?: { nodes: RawProjectSummaryNode[] };
 }
 
+interface RawProjectPlanResponse {
+  project?: {
+    projectMilestones?: { nodes: LinearMilestone[] };
+    issues?: {
+      nodes: Array<
+        LinearIssue & {
+          createdAt: string;
+          startedAt: string | null;
+          archivedAt: string | null;
+          projectMilestone: { id: string } | null;
+          parent: { identifier: string } | null;
+        }
+      >;
+    };
+  } | null;
+}
+
 // ---------------------------------------------------------------------------
 // Transport
 // ---------------------------------------------------------------------------
@@ -190,6 +210,43 @@ export class RealLinearTransport implements LinearClient {
       { projectId },
     );
     return data?.project?.issues?.nodes ?? [];
+  }
+
+  async getProjectPlan(projectId: string): Promise<LinearProjectPlan | null> {
+    const data = await this.gql<RawProjectPlanResponse>(
+      `query GetProjectPlan($projectId: String!) {
+        project(id: $projectId) {
+          projectMilestones {
+            nodes { id name sortOrder targetDate progress status }
+          }
+          issues(first: 250, includeArchived: true) {
+            nodes {
+              identifier title priority
+              state { name type }
+              team { key }
+              assignee { name displayName }
+              dueDate updatedAt url createdAt startedAt archivedAt
+              projectMilestone { id }
+              parent { identifier }
+            }
+          }
+        }
+      }`,
+      { projectId },
+    );
+    const project = data?.project;
+    if (!project) return null;
+    const milestones = [...(project.projectMilestones?.nodes ?? [])].sort(
+      (a, b) => a.sortOrder - b.sortOrder,
+    );
+    const issues = (project.issues?.nodes ?? []).map(
+      ({ projectMilestone, parent, ...issue }) => ({
+        ...issue,
+        milestoneId: projectMilestone?.id ?? null,
+        parentIdentifier: parent?.identifier ?? null,
+      }),
+    );
+    return { milestones, issues };
   }
 
   async getProjectUpdates(projectId: string): Promise<LinearProjectUpdate[]> {

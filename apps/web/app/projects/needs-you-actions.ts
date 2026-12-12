@@ -8,7 +8,9 @@ import {
   hideNeedsYou,
   isValidSince,
   localToday,
+  setNeedsYouStep,
 } from "@/lib/server/needs-you";
+import { setWaitingOnStep } from "@/lib/server/waiting-on";
 
 function refresh(slug: string): void {
   revalidatePath("/today");
@@ -64,4 +66,22 @@ export async function hideNeedsYouUntil(until: string, formData: FormData): Prom
     await hideNeedsYou(slug, id, day);
   }
   refresh(slug);
+}
+
+/**
+ * Put a "needs you" entry or a "waiting on others" item under a project
+ * step by hand. The form's `step` is a milestone name, "__none" for
+ * "Everything else", or "__auto" to let the item's link decide again.
+ */
+export async function moveItemToStep(formData: FormData): Promise<void> {
+  const slug = formData.get("slug");
+  const id = formData.get("id");
+  const kind = formData.get("kind");
+  const picked = formData.get("step");
+  if (typeof slug !== "string" || typeof id !== "string" || !slug || !id) return;
+  if (typeof picked !== "string" || !picked) return;
+  const step = picked === "__auto" ? null : picked === "__none" ? "" : picked;
+  if (kind === "waiting") await setWaitingOnStep(slug, id, step);
+  else await setNeedsYouStep(slug, id, step, "hand");
+  revalidatePath(`/projects/${slug}`);
 }

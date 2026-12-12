@@ -7,7 +7,7 @@ description: Re-check what is waiting on Katie across all her active Smithers pr
 
 Goes through every active project, works out whether Katie owes a reply or an action, updates the "Needs you" list on the Smithers projects home, and reports. See the `smithers` skill for the CLI and for how "Needs you" entries behave.
 
-This reads Zendesk, Linear and GitHub and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 6. It never sends, posts, replies or comments anywhere. It prepares proposals for the Today page and carries none of them out.
+This reads Zendesk, Linear and GitHub and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 7. It never sends, posts, replies or comments anywhere. It prepares proposals for the Today page and carries none of them out.
 
 ## 1. Gather
 
@@ -76,7 +76,36 @@ The detail file holds, in this order: "Check before approving" (only when there 
 
 A proposal she has not answered is refreshed when the facts behind it changed since it was prepared. Leave an unchanged one alone.
 
-## 5. Prepare a proposal for each open entry
+## 5. Linear milestones
+
+The project page shows a project's Linear milestones as its steps, with every open item under the step it belongs to. That only reads right when Linear is current, so check each active project that has a `linear_project_id`. Read its milestones (`get_project` with `includeMilestones`) and its issues (`list_issues` with `fields: ["title","statusType","projectMilestone","parentId","assignee","dueDate"]`).
+
+Everything this step finds becomes a "Needs you" entry with an `approve` proposal. Nothing in Linear changes here.
+
+**Milestones that are out of date.** File one entry per project, not one per issue, with `--url` the Linear project and `--source "Linear milestones"`. Look for:
+
+- A milestone with no issue started or done, sitting before a milestone that is under way. Either its work happened and nobody closed the issues, or it was skipped. Say which the sources show. Propose closing its issues as Done, or as Canceled when the step never applied.
+- A phase issue (the template's own issue named after the step) still in Todo while other issues in the same milestone are started. Propose moving it to In Progress.
+- A milestone whose every other issue is done while its phase issue is still open. Propose closing it.
+- An open top-level issue with no milestone that plainly belongs to one. Propose setting the milestone. Leave it alone when it could sit in more than one.
+
+The proposal's detail lists each change as issue, from, to, with one line on what shows it. Summary: "Bring the Linear milestones up to date: <the gist>". When nothing is out of date, file nothing; clear an earlier entry of this kind with `--note` once its changes are made.
+
+**Work that should be a Linear sub-issue.** Look at the project's open "Needs you" entries, `smithers waiting list <slug>`, and its open items. Some of them are pieces of the project's work that the team should be able to see in Linear and that count toward a milestone. Others are coordination. Only the first kind gets an issue.
+
+| Becomes a sub-issue | Stays in Smithers |
+| --- | --- |
+| A change to the site or its content: "update the placeholder copy to better demo copy" | Setting up or holding a call |
+| A piece of design, development or QA work somebody has to do | Nudging the partner, or waiting for a reply |
+| Something a launch depends on that has an owner: redirects, DNS, a plugin licence | A decision only Katie makes, a project update, a date to pick |
+
+When in doubt it stays in Smithers. Skip anything a Linear issue already covers: search the project's issues by title first.
+
+For each one, file an entry on the project: `smithers needs add <slug> "Add a Linear sub-issue for: <the work>" --since <day the work was first named> --url <Linear project link> --source "<where it was named>" --step <milestone>`. Its `approve` proposal gives the exact issue: title, team, parent (the milestone's phase issue), milestone, assignee when a source names one, and a two or three sentence description with a link to where the work was asked for. Several for one project go in one entry, listed.
+
+**The step on each entry.** While reading, set the step on open entries that have none and whose source makes it clear: `smithers needs step <slug> <id> --to <milestone name>`. An entry that links to a Linear issue in the project needs nothing; the page reads the step from the issue. A step Katie set by hand is kept, and the command says so. Do not guess: an entry with no clear step stays under "Everything else".
+
+## 6. Prepare a proposal for each open entry
 
 The Today page (`/today`) shows each entry with what you would do about it, and Katie answers there. Prepare the work now so her morning is a list of answers. Pick one mode per entry:
 
@@ -91,7 +120,7 @@ smithers needs propose <slug> <id|reply-owed> --mode approve \
   --summary "Move the Linear target date to Jan 15 and post a project update" --detail-file <markdown>
 ```
 
-Entries from step 4 already have their proposal. For a `draft` proposal, propose first, then save the draft against the entry. That puts it on the project's Drafts tab and adds a "Review draft" link to the proposal on the Today page:
+Entries from steps 4 and 5 already have their proposal. For a `draft` proposal, propose first, then save the draft against the entry. That puts it on the project's Drafts tab and adds a "Review draft" link to the proposal on the Today page:
 
 ```
 smithers draft save <slug> --title "<project> - <what it is>" --file <markdown with the draft text> \
@@ -109,12 +138,13 @@ Rules for proposals:
 - Things you can settle without touching anything outside her vault, do now and clear the entry with a note saying what you did: re-reading a source, refreshing a stale summary, checking whether old open items shipped. Those appear on Today under "Done for you".
 - Preparing is not doing. Nothing in `approve` mode is carried out here; that is `smithers-run-approvals`, after her yes.
 
-## 6. Report
+## 7. Report
 
 In the thread, lead with the count and point her to the Today page (`/today` on the Smithers server). Then one line per open entry, replies owed first and longest-waiting first: project, what is asked, days waiting, and what you proposed. Then, briefly:
 
 - what this run added and cleared, and why
 - Linear updates due: which projects have one prepared, and any reminder for a project that is not in Smithers
+- Linear milestones: which projects have changes or new sub-issues proposed, and any project with no milestones at all
 - active projects with no `reply_thread`, since those cannot show a reply owed
 - any thread or link that could not be read
 
