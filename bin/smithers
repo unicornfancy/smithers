@@ -31,8 +31,9 @@ const USAGE = `smithers <command>
   summary list <slug>
   calls list [--since YYYY-MM-DD] [--project <slug>]
                                        Saved call notes, newest first
-  calls show <file name>               One call's notes with the transcript left out. The only way to read call
-                                       notes: the files themselves hold the full transcript, which must not be read
+  calls show <file name>               One call's notes, never the transcript. The only way to read call notes
+  calls move-transcripts [--dry-run]   Move transcripts still held in call notes files out to the transcript
+                                       store outside the vault. Answers with counts, never transcript text
   weekly show [<isoWeek>]              Saved weekly update for a week (2026-W19 form) and the Mon-Fri it covers
   weekly save [<isoWeek>] --file <markdown> [--sources <a,b>] [--thread <post link>] [--force]
                                        Save a weekly update draft for the editor at /weekly-updates. Weeks are named
@@ -70,7 +71,7 @@ const USAGE = `smithers <command>
                                        project's Drafts tab; --needs adds a "Review draft" link to that entry's
                                        proposal on the Today page. Never sends anything and never clears an entry
   draft list [slug]                    Saved drafts (all, or one project's), newest first
-  followup list
+  followup list [--project <name>]     All follow-ups, or one project's open ones (matches part of the name)
   followup add <project name> <task> [--by YYYY-MM-DD] [--source <text>]
   qa start <slug> [--target staging|production | --url <url>]
                   [--type all|<comma list of ${QA_TYPES.join(",")}>] [--env <env>]
@@ -96,8 +97,8 @@ function parseArgs(argv) {
   const flags = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--force") {
-      flags.force = true; // the one flag that takes no value
+    if (a === "--force" || a === "--dry-run") {
+      flags[a.slice(2)] = true; // the flags that take no value
     } else if (a.startsWith("--")) {
       const key = a.slice(2);
       const next = argv[i + 1];
@@ -313,7 +314,10 @@ async function main() {
     if (sub === "show" && rest.length > 0) {
       return out(await api("GET", `/api/agent/call-notes?file=${enc(rest.join(" "))}`));
     }
-    fail("bad-input", "Usage: smithers calls list [--since YYYY-MM-DD] [--project <slug>] | calls show <file name>");
+    if (sub === "move-transcripts") {
+      return out(await api("POST", "/api/agent/call-notes", { action: "move-transcripts", dry_run: flags["dry-run"] === true }));
+    }
+    fail("bad-input", "Usage: smithers calls list [--since YYYY-MM-DD] [--project <slug>] | calls show <file name> | calls move-transcripts [--dry-run]");
   }
 
   if (cmd === "weekly") {
@@ -450,7 +454,13 @@ async function main() {
   }
 
   if (cmd === "followup") {
-    if (positional[0] === "list") return out(await api("GET", "/api/agent/follow-ups"));
+    if (positional[0] === "list") {
+      const all = await api("GET", "/api/agent/follow-ups");
+      if (!flags.project) return out(all);
+      const want = String(flags.project).trim().toLowerCase();
+      const mine = (list) => (list ?? []).filter((f) => String(f.project ?? "").toLowerCase().includes(want));
+      return out({ active: mine(all.active) }); // resolved ones are left out: a project filter is for what is open
+    }
     if (positional[0] === "add") {
       const [, project, ...task] = positional;
       if (!project || task.length === 0) {

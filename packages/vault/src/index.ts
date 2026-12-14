@@ -15,6 +15,10 @@
 
 export const VAULT_PACKAGE_VERSION = "0.0.3";
 
+import {
+  moveInlineTranscripts,
+  type MoveInlineTranscriptsResult,
+} from "./call-transcripts";
 import { resolveVaultOptions, type VaultOptions } from "./config";
 import {
   addAgendaItem,
@@ -538,6 +542,10 @@ export interface Vault {
   readCallNotesChatByRecordingId: (
     recordingId: string,
   ) => ReturnType<typeof readCallNotesChatByRecordingId>;
+  /** Move transcripts still held in call notes files out to the transcript store. */
+  moveInlineTranscripts: (options?: {
+    dryRun?: boolean;
+  }) => Promise<MoveInlineTranscriptsResult>;
   appendChatToCallNotes: (
     recordingId: string,
     messages: ChatMessage[],
@@ -691,6 +699,8 @@ export function createVault(options: VaultOptions): Vault {
       readCallNotesTranscriptByRecordingId(resolved, recordingId),
     readCallNotesChatByRecordingId: (recordingId) =>
       readCallNotesChatByRecordingId(resolved, recordingId),
+    moveInlineTranscripts: (options) =>
+      moveInlineTranscripts(resolved, options),
     appendChatToCallNotes: (recordingId, messages) =>
       appendChatToCallNotes(resolved, recordingId, messages),
     updateDraftBody: (draftId, newBody) =>

@@ -6,18 +6,19 @@ import { NextResponse } from "next/server";
 
 import { agentError, rejectIfNotLocal } from "@/lib/server/agent-api";
 import { loadConfig } from "@/lib/server/config";
+import { getVault } from "@/lib/server/vault";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Saved call notes for agents, without the transcript.
  *
- * A call notes file holds the notes and then, under a "Transcript"
- * heading, the full transcript. Transcripts must never reach an agent
- * session, so this route is the only way an agent reads call notes: it
- * returns the body up to that heading and nothing after it. The
- * frontmatter's analysis block is left out too; the body carries the
- * same notes.
+ * Transcripts must never reach an agent session. They are kept in a
+ * store outside the vault, but a notes file written before that store
+ * existed can still hold one under a "Transcript" heading, so this
+ * route stays the way an agent reads call notes: it returns the body
+ * up to that heading and nothing after it. The frontmatter's analysis
+ * block is left out too; the body carries the same notes.
  */
 const TRANSCRIPT_HEADING = /^#{1,6}\s+(full\s+|raw\s+)?transcript\b.*$/im;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -83,6 +84,31 @@ export async function GET(request: Request): Promise<Response> {
     }
     rows.sort((a, b) => (b.recorded_at ?? "").localeCompare(a.recorded_at ?? ""));
     return NextResponse.json({ ok: true, data: rows });
+  } catch (err) {
+    return agentError(500, "error", err instanceof Error ? err.message : String(err));
+  }
+}
+
+/**
+ * `{ "action": "move-transcripts", "dry_run"?: true }` moves every
+ * transcript still held in a call notes file out to the transcript
+ * store. The answer carries counts and file names, never transcript
+ * text.
+ */
+export async function POST(request: Request): Promise<Response> {
+  const blocked = rejectIfNotLocal(request);
+  if (blocked) return blocked;
+  const body = (await request.json().catch(() => null)) as {
+    action?: unknown;
+    dry_run?: unknown;
+  } | null;
+  if (body?.action !== "move-transcripts") {
+    return agentError(400, "bad-input", 'action must be "move-transcripts"');
+  }
+  try {
+    const vault = await getVault();
+    const data = await vault.moveInlineTranscripts({ dryRun: body.dry_run === true });
+    return NextResponse.json({ ok: true, data });
   } catch (err) {
     return agentError(500, "error", err instanceof Error ? err.message : String(err));
   }

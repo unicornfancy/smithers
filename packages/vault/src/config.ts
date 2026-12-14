@@ -11,6 +11,11 @@ export interface VaultOptions {
    * Defaults to ["automattic.com"] when not provided.
    */
   internalEmailDomains?: string[];
+  /**
+   * Folder that holds call transcripts, one file per call notes file.
+   * Kept outside the vault on purpose. Defaults to `~/.smithers/transcripts`.
+   */
+  transcriptsPath?: string;
 }
 
 export interface ResolvedVaultOptions {
@@ -18,6 +23,7 @@ export interface ResolvedVaultOptions {
   /** Empty string when Hive Mind is not configured. */
   hiveMindPath: string;
   internalEmailDomains: string[];
+  transcriptsPath: string;
 }
 
 /** Expand a leading `~` to the user's home directory and resolve to an absolute path. */
@@ -36,5 +42,8 @@ export function resolveVaultOptions(opts: VaultOptions): ResolvedVaultOptions {
       opts.internalEmailDomains?.length
         ? opts.internalEmailDomains
         : ["automattic.com"],
+    transcriptsPath: expandPath(
+      opts.transcriptsPath || "~/.smithers/transcripts",
+    ),
   };
 }

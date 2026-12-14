@@ -1,5 +1,7 @@
 import "server-only";
 
+import { join } from "node:path";
+
 import { createVault, type Vault } from "@smithers/vault";
 
 import { loadConfig } from "./config";
@@ -19,6 +21,7 @@ export async function getVault(): Promise<Vault> {
     vaultPath: config.paths.vault,
     hiveMindPath: config.paths.hive_mind,
     internalEmailDomains: config.identity.internal_email_domains,
+    transcriptsPath: join(config.paths.data, "transcripts"),
   });
   return cached;
 }
