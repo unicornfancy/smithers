@@ -45,7 +45,7 @@ Run the sources in parallel where you can. For each, collect records, people, an
 - Search the partner name, the site domain and open ticket numbers. Public channels only; say so. Read any thread Katie links.
 
 **Calls**
-- Saved call notes in the vault's `Call Notes/` folder, for names and roles.
+- Saved call notes, for names and roles, through `smithers calls list --project <slug>` and `smithers calls show <file>`. Do not open the files in the vault's `Call Notes/` folder: they hold the transcript too.
 - Never read a raw call transcript or recording in a session, wherever it is stored (the Hive Mind project folder, Drive, the transcription service). Transcripts are processed only by the Smithers web app's Process Call step, which runs on the company API key. If a call has a transcript but no saved notes, list it with what could not be read and ask Katie to run Process Call on it in the web UI.
 
 **Unknown requesters**

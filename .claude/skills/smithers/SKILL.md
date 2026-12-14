@@ -213,3 +213,10 @@ To write one, use the `smithers-weekly-update` skill. Saving is local; nothing i
 Call notes and agendas still live only in the web UI at http://localhost:3000. Do not edit those vault files directly.
 
 Call transcripts stay in the web UI for good: its Process Call step is the only place a transcript is analysed, because it runs on the company API key. In a session, read the saved call notes it produces and never the raw transcript or recording, wherever that is stored.
+
+**Reading call notes.** Read them only with `smithers calls list` and `smithers calls show <file>`, which leave the transcript out. Never open, search or grep the files in `Call Notes/` directly: most of them hold the full transcript under a "Transcript" heading.
+
+```
+smithers calls list --since 2026-12-07            # also --project <slug>
+smithers calls show "<file name from the list>"   # notes only; transcript_removed says whether one was cut
+```

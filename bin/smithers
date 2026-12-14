@@ -29,6 +29,10 @@ const USAGE = `smithers <command>
   summary save <slug> <kind> --file <markdown> [--title <text>] [--sources <a,b>]
                                        Save an agent summary to show on the project page
   summary list <slug>
+  calls list [--since YYYY-MM-DD] [--project <slug>]
+                                       Saved call notes, newest first
+  calls show <file name>               One call's notes with the transcript left out. The only way to read call
+                                       notes: the files themselves hold the full transcript, which must not be read
   weekly show [<isoWeek>]              Saved weekly update for a week (2026-W19 form) and the Mon-Fri it covers
   weekly save [<isoWeek>] --file <markdown> [--sources <a,b>] [--thread <post link>] [--force]
                                        Save a weekly update draft for the editor at /weekly-updates. Weeks are named
@@ -298,6 +302,18 @@ async function main() {
       return out({ ...saved, page: BASE + saved.page });
     }
     fail("bad-input", "Usage: smithers summary save <slug> <kind> --file <path> [--title <text>] [--sources <a,b>] | summary list <slug>");
+  }
+
+  if (cmd === "calls") {
+    const [sub, ...rest] = positional;
+    if (sub === "list") {
+      const q = [flags.since ? `since=${enc(flags.since)}` : "", flags.project ? `project=${enc(flags.project)}` : ""].filter(Boolean).join("&");
+      return out(await api("GET", `/api/agent/call-notes${q ? `?${q}` : ""}`));
+    }
+    if (sub === "show" && rest.length > 0) {
+      return out(await api("GET", `/api/agent/call-notes?file=${enc(rest.join(" "))}`));
+    }
+    fail("bad-input", "Usage: smithers calls list [--since YYYY-MM-DD] [--project <slug>] | calls show <file name>");
   }
 
   if (cmd === "weekly") {
