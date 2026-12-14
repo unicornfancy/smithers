@@ -38,6 +38,11 @@ const USAGE = `smithers <command>
                                        the update goes on, so the editor shows it without searching
   weekly thread <isoWeek> --url <post link> [--title <text>]
                                        Record the team P2 post on a week that is already saved; the text is untouched
+  weekly post-check <isoWeek>          Whether the week's update may be posted now: passes only when Katie approved
+                                       posting on the Today page and the draft has not changed since. Returns the
+                                       exact text and the thread
+  weekly posted <isoWeek> --url <comment link>
+                                       Record that the update was posted, so it is never posted twice
   needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
   needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
                 [--due YYYY-MM-DD]     --due is the day it has to be done by; due and overdue entries lead the Today page
@@ -314,6 +319,14 @@ async function main() {
         force: flags.force === true,
       });
       return out({ ...saved, page: BASE + saved.page });
+    }
+    if (sub === "post-check") {
+      if (!isoWeek) fail("bad-input", "Usage: smithers weekly post-check <isoWeek>");
+      return out(await api("GET", `/api/agent/weekly-updates?week=${enc(isoWeek)}&check=post`));
+    }
+    if (sub === "posted") {
+      if (!isoWeek || !flags.url) fail("bad-input", "Usage: smithers weekly posted <isoWeek> --url <comment link>");
+      return out(await api("PATCH", "/api/agent/weekly-updates", { iso_week: isoWeek, posted_url: flags.url }));
     }
     if (sub === "thread") {
       if (!isoWeek || !flags.url) fail("bad-input", "Usage: smithers weekly thread <isoWeek> --url <post link> [--title <post title>]");

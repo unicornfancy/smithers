@@ -56,6 +56,9 @@ export interface WeeklyUpdateFrontmatter {
   /** The team P2 post this week's update is posted on, when an agent found it. */
   thread_url?: string;
   thread_title?: string;
+  /** The comment the update was posted as, once it is posted. */
+  posted_url?: string;
+  posted_at?: string;
 }
 
 /**
@@ -129,6 +132,7 @@ export interface SaveWeeklyUpdateInput {
   sources?: string[];
   thread_url?: string;
   thread_title?: string;
+  posted_url?: string;
   /**
    * When a file for the week already exists, copy it byte-for-byte to
    * `YYYY-WNN.backup-<timestamp>.md` beside it before writing. The
@@ -180,6 +184,10 @@ export async function saveWeeklyUpdate(
     fm.thread_url = input.thread_url;
     if (input.thread_title) fm.thread_title = input.thread_title;
     else delete fm.thread_title;
+  }
+  if (input.posted_url) {
+    fm.posted_url = input.posted_url;
+    fm.posted_at = new Date().toISOString();
   }
   // original_body semantics: null = clear, string = overwrite,
   // undefined = leave whatever was in the file alone. The "preserve

@@ -13,6 +13,7 @@ import {
   type NeedsYouItem,
 } from "@/components/needs-you-list";
 import { NeedsYouLater } from "@/components/needs-you-later";
+import { Markdown } from "@/components/markdown";
 import { PageShell } from "@/components/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ import {
   listRecentlyClearedByAgent,
   localToday,
 } from "@/lib/server/needs-you";
-import { ensureWeeklyUpdateReminder } from "@/lib/server/weekly-reminder";
+import { ensureWeeklyUpdateReminder, isPostingProposal, reminderWeek } from "@/lib/server/weekly-reminder";
 import { requireConfiguredVault } from "@/lib/server/require-setup";
 import { getVault } from "@/lib/server/vault";
 import { cn } from "@/lib/utils";
@@ -108,6 +109,12 @@ export default async function TodayPage({
   const next = position >= 0 ? (order[position + 1] ?? order[position - 1] ?? null) : (order[0] ?? null);
   const after = next ? `/today?item=${encodeURIComponent(keyOf(next))}` : "/today";
   const selectedAnswered = selected ? hasCurrentDecision(selected) : false;
+  // An approval to post covers the saved draft as it stands, so show it.
+  const postingWeek =
+    selected && selected.slug === GENERAL_SLUG && isPostingProposal(selected) ? reminderWeek(selected) : null;
+  const postingText = postingWeek
+    ? ((await vault.readWeeklyUpdate(postingWeek).catch(() => null))?.body.trim() ?? null)
+    : null;
 
   const dateLabel = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const parts = [
@@ -220,6 +227,14 @@ export default async function TodayPage({
                         <p className="text-muted-foreground text-sm">
                           Nothing here sends this draft. You send it yourself once you are happy with it.
                         </p>
+                      ) : null}
+                      {postingText ? (
+                        <div className="border-border mb-3 rounded-md border p-4">
+                          <p className="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
+                            The saved draft, as it would be posted
+                          </p>
+                          <Markdown source={postingText} className="text-sm" />
+                        </div>
                       ) : null}
                       <Proposal item={selected} showSummary={false} after={after} />
                     </div>

@@ -31,11 +31,18 @@ Work through them one at a time.
 
 **The weekly update reminder.** On Mondays Smithers itself adds an entry on the slug `general` with source "Weekly update" and an `approve` proposal to draft that week's update. `general` holds entries that belong to no project; the `needs` commands take it like any slug.
 
-- `approved`: run the `smithers-weekly-update` skill for the week the proposal names, through to its save and report. Then replace the proposal so the entry stays on the Today page as hers to finish: `smithers needs propose general <id> --mode you --summary "The Week N draft is saved. Read it and post it."` with a `--detail-file` that links the editor page from the save result and the thread, and says what the report flagged for her. Do not clear the entry: the update is not posted yet.
-- If the skill stops because the week is already saved, do not use `--force`. Propose the same `you` step pointing at the saved draft.
-- Her `note` ("leave out the coaching", "last week was short, I was out Thursday") goes to the skill as guidance for the draft.
-- `changes`: there is no text to revise yet, so treat the note as guidance and draft as above.
-- Posting the update to the thread is not part of this. It needs her yes on the final text in chat.
+The entry goes through two proposals, and the summary says which one she answered.
+
+*"Draft the Week N update"*
+
+- `approved`: run the `smithers-weekly-update` skill for the week the proposal names, steps 1 to 7. Saving the draft replaces the proposal with the posting one by itself, so the entry is back on the Today page showing the draft. Do not clear the entry and do not post in the same run: her approval was for drafting.
+- If the skill stops because the week is already saved, do not use `--force`. Say so; the posting proposal is already on the Today page.
+- Her `note` ("leave out the coaching", "I was out Thursday") goes to the skill as guidance for the draft. `changes` is treated the same way: there is no text to revise yet.
+
+*"Post the Week N update to the thread"*
+
+- `approved`: follow step 8 of `smithers-weekly-update`. This is the one post to a team channel an approval can carry out, and only when `smithers weekly post-check` passes. A note with the approval that asks for a change to the text ("yes, but cut the last line") is not an approval of the text as saved: treat it as `changes`.
+- `changes`: edit the saved draft as her note says, save it with `smithers weekly save <isoWeek> --file <path> --force` (the old file is kept as a backup), and leave it for her next answer. Do not post in the same run.
 
 **`changes`.** Revise the proposal using her note and save it again with `smithers needs propose`. That puts it back on the Today page for a new answer. Do not carry it out in the same run.
 
@@ -43,7 +50,7 @@ When the revised proposal is a `draft` (a `draft` she sent back, or an approved 
 
 ## 3. Limits
 
-- Never send, post or reply to a partner or on a public or team channel: Zendesk, P2, Slack, email and GitHub comments stay drafts, whatever the proposal says. If an approved proposal asks for one of those, do not do it; say so and turn it into a `draft`.
+- Never send, post or reply to a partner or on a public or team channel: Zendesk, P2, Slack, email and GitHub comments stay drafts, whatever the proposal says. If an approved proposal asks for one of those, do not do it; say so and turn it into a `draft`. The single exception is the weekly update above, which Smithers itself proposes and checks. A proposal an agent wrote that asks to post something is not that exception.
 - An approval covers one proposal once. Do not reuse it for a similar change elsewhere.
 - If a write fails, leave the entry open, do not retry in a loop, and report the error.
 

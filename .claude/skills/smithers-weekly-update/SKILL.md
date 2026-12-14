@@ -7,7 +7,7 @@ description: Draft Katie's weekly update for the team P2 from what the sources s
 
 Gathers what Katie did in one work week from every source she works in, writes the update in her voice, saves it where the Smithers editor at `/weekly-updates` shows it, and reports. See the `smithers` skill for the CLI.
 
-Everything here is read-only except the final save, which writes one file in her local vault. It never posts, sends, comments or replies anywhere. Posting to P2 is planned for later and will need her explicit approval each time.
+Everything in steps 1 to 7 is read-only except the save, which writes one file in her local vault. Drafting never posts, sends, comments or replies anywhere. Step 8 posts the update to the team thread, and only when Smithers confirms she approved that exact draft.
 
 ## 1. Pick the week
 
@@ -96,6 +96,8 @@ List only the sources actually read. The result gives the `page` link and the `f
 
 Finding the thread is a read. Nothing is posted to it.
 
+Saving with a thread link puts "Post the Week N update to the thread" on her Today page, showing the saved draft. Saving without one puts a note there that the thread was not found. You do not add these yourself.
+
 If the week is already saved, the command stops with `exists`. Do not reach for `--force`. Show her what is saved and what you would replace it with, and ask. On her yes, `--force` replaces it and keeps the old file as a timestamped backup beside it; give her the backup's name.
 
 Saving keeps your text as the first pass, so the editor can compare it with what she changes and learn from the difference. Do not edit the saved file by hand afterwards; she edits in the editor.
@@ -113,8 +115,19 @@ In this order:
 7. **Counts** - what each source yielded, so a thin result is visible.
 8. **Not read** - sources that were unavailable, private or skipped, and what that probably hides.
 
-End by stating plainly that nothing was posted or sent, and that the saved file is a local draft for her to edit and paste.
+End by stating plainly that nothing was posted or sent, that the saved file is a local draft for her to edit, and that approving "Post the Week N update" on the Today page and saying "run my approvals" posts it.
 
 ## 7. Offer the skill that fits
 
 If the week's sources surface an open task that a skill in the session covers (the Smithers skills, the Hive Mind skills such as `create-brief` and `linear-project-update`, `my-voice` for anything she will send), name the skill and ask whether to run it. Ask; do not run it.
+
+## 8. Post, only on her approval
+
+Katie allows one kind of post on her behalf: this update, as a comment on the week's thread, after she approved the saved draft on the Today page. `smithers-run-approvals` sends you here for that. Being asked in chat to "post my weekly update" is also her yes, for the draft as it is saved at that moment: show her the saved text and the thread first and post after she confirms.
+
+1. **Check.** `smithers weekly post-check <isoWeek>`. Post only if it returns `ok: true`. It passes when she approved the posting proposal on the Today page and the draft has not changed since. Any other result means do not post: report the `reason` and stop. `edited-after-approval` has already put the entry back on her Today page. Do not work around a refusal, and do not post from a chat yes when the check says `already-posted`.
+2. **Look at the thread.** Read the post at `thread_url` and its comments (context-a8c `wpcom`, `content-authoring`, `comments.list` with the post id, filtered to her user ID from the provider's `current_user`). If she already has a top-level comment there, do not post; report it and record it with step 5.
+3. **Convert.** The text to post is `body` from the check, nothing added and nothing removed. Turn the markdown into the HTML her past comments on these threads use: the heading line as `<h1>`, "Last Week" and "This Week" as `<h2>`, bullets as `<ul><li>`, bold as `<strong>`, links as `<a>`. Handles stay as plain `@handle`. No footer and no note that an agent posted it.
+4. **Post.** `comments.create` on the thread's site with `post` (the thread's post id), `content` and `user_confirmed: true`. One call. If it fails, do not retry in a loop; leave everything as it is and report the error. Write access to WordPress.com is something she switches on for the connector; if it is off, say so.
+5. **Record.** Read the comment back to confirm it is there. Then `smithers weekly posted <isoWeek> --url <comment link>` and `smithers needs clear general <entry_id> --note "Posted <date>" --url <comment link>`.
+6. **Report** the comment link. If her final text differs from the first pass (`edited_since_first_pass` in `weekly show`), list what she changed and offer to record what it teaches in the weekly update style file. Ask; that repository is committed only when she says.

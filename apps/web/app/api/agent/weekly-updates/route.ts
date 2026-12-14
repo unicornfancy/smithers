@@ -9,6 +9,7 @@ import {
 } from "@/lib/server/agent-api";
 import { getVault } from "@/lib/server/vault";
 import { isoWeekId, isoWeekToMonday } from "@/lib/server/weekly-facts";
+import { checkWeeklyPost, proposePosting } from "@/lib/server/weekly-reminder";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,14 @@ export async function GET(request: Request): Promise<Response> {
   const week = resolveWeek(requested);
   if (!week) return agentError(400, "bad-input", "week must look like 2026-W19");
   try {
+    if (new URL(request.url).searchParams.get("check") === "post") {
+      const check = await checkWeeklyPost(week.iso_week);
+      revalidatePath("/today");
+      revalidatePath("/", "layout");
+      if (!check.ok) return agentError(409, check.reason, check.message);
+      const { ok: _ok, ...data } = check;
+      return NextResponse.json({ ok: true, data: { ...week, ...data } });
+    }
     const vault = await getVault();
     const saved = await vault.readWeeklyUpdate(week.iso_week);
     if (!saved) return NextResponse.json({ ok: true, data: { ...week, exists: false } });
@@ -117,6 +126,20 @@ export async function PATCH(request: Request): Promise<Response> {
   if (!body) return agentError(400, "bad-input", "a JSON body is required");
   const week = resolveWeek(stringField(body, "iso_week"));
   if (!week) return agentError(400, "bad-input", "iso_week must look like 2026-W19");
+  const posted = threadUrl(stringField(body, "posted_url"));
+  if (stringField(body, "posted_url")) {
+    if (!posted) return agentError(400, "bad-input", "posted_url must be the https link to the posted comment");
+    try {
+      const vault = await getVault();
+      const existing = await vault.readWeeklyUpdate(week.iso_week);
+      if (!existing) return agentError(404, "not-found", `No saved update for ${week.iso_week}.`);
+      await vault.saveWeeklyUpdate({ iso_week: week.iso_week, body: existing.body, posted_url: posted });
+      revalidatePath(week.page);
+      return NextResponse.json({ ok: true, data: { ...week, file: existing.relative_path, posted_url: posted } });
+    } catch (err) {
+      return agentError(500, "error", err instanceof Error ? err.message : String(err));
+    }
+  }
   const url = threadUrl(stringField(body, "thread_url"));
   if (!url) return agentError(400, "bad-input", BAD_THREAD);
   try {
@@ -131,6 +154,9 @@ export async function PATCH(request: Request): Promise<Response> {
       thread_url: url,
       thread_title: stringField(body, "thread_title"),
     });
+    await proposePosting(week.iso_week);
+    revalidatePath("/today");
+    revalidatePath("/", "layout");
     revalidatePath(week.page);
     return NextResponse.json({
       ok: true,
@@ -187,6 +213,9 @@ export async function PUT(request: Request): Promise<Response> {
       ...(thread ? { thread_url: thread, thread_title: stringField(body, "thread_title") } : {}),
       backup_existing: true,
     });
+    await proposePosting(week.iso_week);
+    revalidatePath("/today");
+    revalidatePath("/", "layout");
     revalidatePath("/weekly-updates");
     revalidatePath(week.page);
     return NextResponse.json({
