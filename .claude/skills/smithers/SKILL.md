@@ -214,9 +214,12 @@ Call notes and agendas still live only in the web UI at http://localhost:3000. D
 
 Call transcripts stay in the web UI for good: its Process Call step is the only place a transcript is analysed, because it runs on the company API key. In a session, read the saved call notes it produces and never the raw transcript or recording, wherever that is stored.
 
-**Reading call notes.** Read them only with `smithers calls list` and `smithers calls show <file>`, which leave the transcript out. Never open, search or grep the files in `Call Notes/` directly: most of them hold the full transcript under a "Transcript" heading.
+**Reading call notes.** Read them only with `smithers calls list` and `smithers calls show <file>`. Do not open, search or grep the files in `Call Notes/` directly.
+
+Transcripts are kept apart from the notes, in the web app's own transcript folder outside the vault (`transcripts/` under its data folder, `~/.smithers` by default). Never read, list, search or copy anything in that folder, or in a `call-transcripts/` folder in the Hive Mind clone. If a notes file ever turns up with a transcript in it, stop reading it and run `smithers calls move-transcripts`, which moves the transcript out without showing it.
 
 ```
 smithers calls list --since 2026-12-07            # also --project <slug>
-smithers calls show "<file name from the list>"   # notes only; transcript_removed says whether one was cut
+smithers calls show "<file name from the list>"   # notes only
+smithers followup list --project "<project name>" # one project's follow-ups
 ```

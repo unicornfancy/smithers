@@ -17,6 +17,13 @@ This reads Zendesk, Linear and GitHub and writes only to her local vault through
 
 Entries on the slug `general` belong to no project. Smithers adds the Monday weekly-update reminder there by itself. Leave them as they are: do not clear, re-propose or count them as a project.
 
+**Projects refreshed just now.** `smithers summary list <slug>` gives the `generated_at` of each project's `whats-open` summary. When that is less than two hours old, `smithers-whats-open` has just read every source on the project and already brought its reply-owed entry and its items in line. For such a project:
+
+- skip steps 2 and 3;
+- in steps 4 to 6, take what happened on the project from the summary and `smithers waiting list <slug>`, and do not read its Zendesk threads, GitHub or Slack again. Read a source only for something the summary does not hold, such as the last two Linear updates.
+
+A project whose summary is older gets the full check.
+
 ## 2. Reply threads
 
 For each project with a `reply_thread`, read the ticket's comments through the context-a8c `zendesk` provider (`get-ticket-comments`, public comments only for this decision). Long threads come in pages of 100, oldest first; follow `next_cursor` to the last page.

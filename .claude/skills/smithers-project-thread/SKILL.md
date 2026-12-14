@@ -23,7 +23,7 @@ Then open with a short brief, not a dump: where the project stands in two senten
 - When she tells you something is done (she sent the invite, replied on the thread, had the call), find the evidence, then clear the matching "Needs you" entry with a note and the most specific link.
 - Anything she will send is a draft written with `my-voice` and saved with `smithers draft save`. Anything you could do yourself after her yes (a Linear date, a Linear project update) is a proposal: `smithers needs propose ... --mode approve` with the full text. She can answer in the thread or on the Today page; a yes in the thread counts for that one change.
 - When an open task has a skill that covers it (`create-brief`, `linear-project-update`, `smithers-whats-open`, Kosh in `smithers`), name the skill and ask whether to run it. Ask; do not run it unprompted.
-- Call material: saved call notes only, read with `smithers calls show` and never from the files in `Call Notes/`, which also hold the transcript. Never a raw transcript or recording (see "Not here yet" in the `smithers` skill).
+- Call material: saved call notes only, read with `smithers calls show` and never from the files in `Call Notes/`. Never a raw transcript or recording (see "Not here yet" in the `smithers` skill).
 
 ## 3. Save before the thread ends
 
