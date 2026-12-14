@@ -172,6 +172,8 @@ smithers needs approvals
 
 Only the Today page records an answer; there is no command for it. `smithers-needs-you-check` prepares proposals and `smithers-run-approvals` carries out the approved ones. Changing a proposal's text discards the answer it had. A `you` proposal can carry two to five ready-made answers with `--options "A|B|C"`; the one she picks comes back as `decision.choice`. `smithers-needs-you-check` says when options fit.
 
+Entries that belong to no project live on the slug `general`, which the `needs` commands take like a project slug. Smithers adds one there by itself each Monday: the weekly update reminder, with a proposal to draft the update. `smithers-run-approvals` says what an approval of it runs.
+
 ## Drafts
 
 Anything Katie will send herself (a partner reply, a P2 post, a Slack message) is saved as a draft on the project. Write the text with `my-voice`, put it in a markdown file, then:

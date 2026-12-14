@@ -15,6 +15,8 @@ This reads Zendesk, Linear and GitHub and writes only to her local vault through
 - `smithers project <slug>` for each one, to get `reply_thread` and the links.
 - `smithers needs list` for what is open now.
 
+Entries on the slug `general` belong to no project. Smithers adds the Monday weekly-update reminder there by itself. Leave them as they are: do not clear, re-propose or count them as a project.
+
 ## 2. Reply threads
 
 For each project with a `reply_thread`, read the ticket's comments through the context-a8c `zendesk` provider (`get-ticket-comments`, public comments only for this decision). Long threads come in pages of 100, oldest first; follow `next_cursor` to the last page.

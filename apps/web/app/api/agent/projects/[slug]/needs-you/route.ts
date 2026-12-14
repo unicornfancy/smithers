@@ -8,6 +8,7 @@ import {
   stringField,
 } from "@/lib/server/agent-api";
 import {
+  GENERAL_SLUG,
   addNeedsYou,
   clearNeedsYou,
   hideNeedsYou,
@@ -22,6 +23,7 @@ export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ slug: string }> };
 
 async function projectExists(slug: string): Promise<boolean> {
+  if (slug === GENERAL_SLUG) return true;
   const vault = await getVault();
   return Boolean(await vault.readProject(slug));
 }

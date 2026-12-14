@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  GENERAL_LABEL,
+  GENERAL_SLUG,
   hasCurrentDecision,
   isHidden,
   isUrgent,
@@ -25,6 +27,7 @@ import {
   listRecentlyClearedByAgent,
   localToday,
 } from "@/lib/server/needs-you";
+import { ensureWeeklyUpdateReminder } from "@/lib/server/weekly-reminder";
 import { requireConfiguredVault } from "@/lib/server/require-setup";
 import { getVault } from "@/lib/server/vault";
 import { cn } from "@/lib/utils";
@@ -47,8 +50,12 @@ export default async function TodayPage({
   const vault = await getVault();
   const projects = await vault.listProjects().catch(() => []);
   const bySlug = new Map(projects.map((p) => [p.slug, p]));
+  await ensureWeeklyUpdateReminder();
+  // Where an entry's heading links: its project, or the weekly updates for one that has none.
+  const homeOf = (slug: string) => (slug === GENERAL_SLUG ? "/weekly-updates" : `/projects/${slug}`);
   const named = <T extends { slug: string }>(rows: T[]) =>
     rows.flatMap((e) => {
+      if (e.slug === GENERAL_SLUG) return [{ ...e, projectName: GENERAL_LABEL }];
       const project = bySlug.get(e.slug);
       return project && project.status !== "archived" ? [{ ...e, projectName: project.name }] : [];
     });
@@ -186,7 +193,7 @@ export default async function TodayPage({
                 <CardContent className="flex flex-col gap-5">
                   <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <Link href={`/projects/${selected.slug}`} className="text-primary font-medium hover:underline">
+                      <Link href={homeOf(selected.slug)} className="text-primary font-medium hover:underline">
                         {selected.projectName}
                       </Link>
                       {selected.kind === "reply-owed" ? (
@@ -290,7 +297,7 @@ export default async function TodayPage({
               <ul className="divide-border mt-4 divide-y text-sm">
                 {done.map((e) => (
                   <li key={`${e.slug}:${e.id}`} className="py-2.5 first:pt-0 last:pb-0">
-                    <Link href={`/projects/${e.slug}`} className="font-medium hover:underline">
+                    <Link href={homeOf(e.slug)} className="font-medium hover:underline">
                       {e.projectName}
                     </Link>
                     <span className="text-muted-foreground"> · {e.text}</span>

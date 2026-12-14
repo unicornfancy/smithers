@@ -29,6 +29,14 @@ Work through them one at a time.
 
 **A `choice`.** She picked one of the proposal's options: that is her decision, recorded as `approved` with `choice` set. It settles the question and approves nothing beyond it. Work out what the choice leads to and prepare that as the entry's next proposal: a date she picked becomes an `approve` proposal to set it, or a `draft` of the message that offers it; a person she named becomes an `approve` proposal for the assignment. Carry nothing out in the same run. If the choice needs no further step ("hold until January"), clear the entry with a note saying what she chose, or hide it until the day the choice names with `smithers needs hide` and a note.
 
+**The weekly update reminder.** On Mondays Smithers itself adds an entry on the slug `general` with source "Weekly update" and an `approve` proposal to draft that week's update. `general` holds entries that belong to no project; the `needs` commands take it like any slug.
+
+- `approved`: run the `smithers-weekly-update` skill for the week the proposal names, through to its save and report. Then replace the proposal so the entry stays on the Today page as hers to finish: `smithers needs propose general <id> --mode you --summary "The Week N draft is saved. Read it and post it."` with a `--detail-file` that links the editor page from the save result and the thread, and says what the report flagged for her. Do not clear the entry: the update is not posted yet.
+- If the skill stops because the week is already saved, do not use `--force`. Propose the same `you` step pointing at the saved draft.
+- Her `note` ("leave out the coaching", "last week was short, I was out Thursday") goes to the skill as guidance for the draft.
+- `changes`: there is no text to revise yet, so treat the note as guidance and draft as above.
+- Posting the update to the thread is not part of this. It needs her yes on the final text in chat.
+
 **`changes`.** Revise the proposal using her note and save it again with `smithers needs propose`. That puts it back on the Today page for a new answer. Do not carry it out in the same run.
 
 When the revised proposal is a `draft` (a `draft` she sent back, or an approved proposal you had to turn into one), write the new text with `my-voice`, propose it, then save it with `smithers draft save <slug> --title "<title>" --file <markdown> --channel <channel> --thread <url or ticket id> --needs <id>` so the proposal links to it. Propose before saving: a draft cannot be linked to a proposal she has already answered. The draft is never sent and never clears the entry.

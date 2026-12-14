@@ -1,5 +1,12 @@
 import { AppSidebarNav, type SidebarCounts, type SidebarProject } from "@/components/app-sidebar-nav";
-import { hasCurrentDecision, isHidden, listOpenNeedsYou, localToday } from "@/lib/server/needs-you";
+import {
+  GENERAL_SLUG,
+  hasCurrentDecision,
+  isHidden,
+  listOpenNeedsYou,
+  localToday,
+} from "@/lib/server/needs-you";
+import { ensureWeeklyUpdateReminder } from "@/lib/server/weekly-reminder";
 import { getVault } from "@/lib/server/vault";
 
 const QUIET_STATUSES = new Set(["archived", "launched", "cold"]);
@@ -19,6 +26,7 @@ export async function AppSidebar() {
     const vault = await getVault();
     if (vault.status().exists) {
       const today = localToday();
+      await ensureWeeklyUpdateReminder();
       const [all, open, drafts, followUps] = await Promise.all([
         vault.listProjects().catch(() => []),
         listOpenNeedsYou().catch(() => []),
@@ -27,7 +35,9 @@ export async function AppSidebar() {
       ]);
       const active = all.filter((p) => p.status !== "archived");
       const activeSlugs = new Set(active.map((p) => p.slug));
-      const shown = open.filter((e) => activeSlugs.has(e.slug) && !isHidden(e, today));
+      const shown = open.filter(
+        (e) => (activeSlugs.has(e.slug) || e.slug === GENERAL_SLUG) && !isHidden(e, today),
+      );
       const waiting = new Map<string, number>();
       for (const e of shown) waiting.set(e.slug, (waiting.get(e.slug) ?? 0) + 1);
 

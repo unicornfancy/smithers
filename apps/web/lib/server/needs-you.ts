@@ -104,6 +104,13 @@ export interface NeedsYouDecision {
   proposal_at: string;
 }
 
+/**
+ * Where entries that belong to no project live, such as the Monday
+ * weekly-update reminder. Not a project: it has no project page.
+ */
+export const GENERAL_SLUG = "general";
+export const GENERAL_LABEL = "General";
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
