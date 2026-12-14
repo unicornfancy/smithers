@@ -31,7 +31,7 @@ Work through them one at a time.
 
 **The weekly update reminder.** On Mondays Smithers itself adds an entry on the slug `general` with source "Weekly update" and an `approve` proposal to draft that week's update. `general` holds entries that belong to no project; the `needs` commands take it like any slug.
 
-The entry goes through two proposals, and the summary says which one she answered.
+The entry goes through two proposals, and the summary says which one she answered. When the Monday start run (`smithers-monday-start`) has already drafted the update, she only ever sees the second.
 
 *"Draft the Week N update"*
 
