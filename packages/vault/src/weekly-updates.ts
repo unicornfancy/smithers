@@ -53,6 +53,9 @@ export interface WeeklyUpdateFrontmatter {
   generated_by?: string;
   /** Source labels an agent read to write the first pass. */
   sources?: string[];
+  /** The team P2 post this week's update is posted on, when an agent found it. */
+  thread_url?: string;
+  thread_title?: string;
 }
 
 /**
@@ -124,6 +127,8 @@ export interface SaveWeeklyUpdateInput {
   /** Optional patches, same rule: omitted leaves the existing value. */
   generated_by?: string;
   sources?: string[];
+  thread_url?: string;
+  thread_title?: string;
   /**
    * When a file for the week already exists, copy it byte-for-byte to
    * `YYYY-WNN.backup-<timestamp>.md` beside it before writing. The
@@ -170,6 +175,11 @@ export async function saveWeeklyUpdate(
   if (input.sources) {
     if (input.sources.length > 0) fm.sources = input.sources;
     else delete fm.sources;
+  }
+  if (input.thread_url) {
+    fm.thread_url = input.thread_url;
+    if (input.thread_title) fm.thread_title = input.thread_title;
+    else delete fm.thread_title;
   }
   // original_body semantics: null = clear, string = overwrite,
   // undefined = leave whatever was in the file alone. The "preserve

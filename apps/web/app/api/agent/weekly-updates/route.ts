@@ -91,6 +91,56 @@ export async function GET(request: Request): Promise<Response> {
   }
 }
 
+/** A post on a WordPress.com P2, or null. Returned normalised. */
+function threadUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:" || !u.hostname.endsWith(".wordpress.com")) return null;
+    if (u.pathname === "/" && !u.searchParams.get("p")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+const BAD_THREAD = "thread_url must be the https link to a post on a wordpress.com P2";
+
+/**
+ * Record the team P2 post a saved week's update goes on, so the editor
+ * shows it without searching. Leaves the body and first pass alone.
+ */
+export async function PATCH(request: Request): Promise<Response> {
+  const blocked = rejectIfNotLocal(request);
+  if (blocked) return blocked;
+  const body = await readJsonBody(request);
+  if (!body) return agentError(400, "bad-input", "a JSON body is required");
+  const week = resolveWeek(stringField(body, "iso_week"));
+  if (!week) return agentError(400, "bad-input", "iso_week must look like 2026-W19");
+  const url = threadUrl(stringField(body, "thread_url"));
+  if (!url) return agentError(400, "bad-input", BAD_THREAD);
+  try {
+    const vault = await getVault();
+    const existing = await vault.readWeeklyUpdate(week.iso_week);
+    if (!existing) {
+      return agentError(404, "not-found", `No saved update for ${week.iso_week}. Save the draft first.`);
+    }
+    await vault.saveWeeklyUpdate({
+      iso_week: week.iso_week,
+      body: existing.body,
+      thread_url: url,
+      thread_title: stringField(body, "thread_title"),
+    });
+    revalidatePath(week.page);
+    return NextResponse.json({
+      ok: true,
+      data: { ...week, file: existing.relative_path, thread_url: url },
+    });
+  } catch (err) {
+    return agentError(500, "error", err instanceof Error ? err.message : String(err));
+  }
+}
+
 /**
  * Save an agent-written update for one week. Refuses to replace an
  * existing file unless `force` is set, and then keeps a timestamped
@@ -104,6 +154,9 @@ export async function PUT(request: Request): Promise<Response> {
   if (!body || !text.trim()) return agentError(400, "bad-input", "body is required");
   const week = resolveWeek(stringField(body, "iso_week"));
   if (!week) return agentError(400, "bad-input", "iso_week must look like 2026-W19");
+  const rawThread = stringField(body, "thread_url");
+  const thread = threadUrl(rawThread);
+  if (rawThread && !thread) return agentError(400, "bad-input", BAD_THREAD);
   const sources = Array.isArray(body.sources)
     ? body.sources.filter((s): s is string => typeof s === "string" && s.trim() !== "")
     : [];
@@ -131,6 +184,7 @@ export async function PUT(request: Request): Promise<Response> {
       original_body: clean,
       generated_by: "agent",
       sources,
+      ...(thread ? { thread_url: thread, thread_title: stringField(body, "thread_title") } : {}),
       backup_existing: true,
     });
     revalidatePath("/weekly-updates");

@@ -392,6 +392,8 @@ function DetectionHint({ result }: { result: TeamWeeklyPostResult }) {
   } else if (result.reason === "unparseable-team-url") {
     message =
       "Couldn't parse p2.team_p2_url in config.local.yaml — check it's a full site URL.";
+  } else if (result.reason === "search-off") {
+    message = `Didn't search ${result.siteHost ?? "the team P2"}: ContextA8C is switched off in Smithers (mcps.context_a8c.enabled in config.local.yaml). Ask the agent to find the thread, or paste its URL here.`;
   } else if (result.reason === "search-unavailable") {
     message = `Couldn't search ${result.siteHost ?? "the team P2"} — ContextA8C is unavailable (mock mode or expired session) and the site's public API requires auth. Paste the thread URL manually.`;
   } else {

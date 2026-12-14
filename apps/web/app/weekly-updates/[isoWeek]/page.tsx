@@ -46,7 +46,15 @@ export default async function WeeklyUpdateEditorPage({
 
   const vault = await getVault();
   const existing = await vault.readWeeklyUpdate(isoWeek).catch(() => null);
-  const teamPost = await detectTeamWeeklyPost(week);
+  // A thread link an agent saved with the update wins over searching.
+  const savedThread = existing?.frontmatter.thread_url?.trim();
+  const teamPost = savedThread
+    ? {
+        kind: "found" as const,
+        url: savedThread,
+        title: existing?.frontmatter.thread_title,
+      }
+    : await detectTeamWeeklyPost(week);
   const agentStatus = await getAgentRuntimeStatus();
 
   return (

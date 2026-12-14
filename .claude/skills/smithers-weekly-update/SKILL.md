@@ -88,6 +88,14 @@ smithers weekly save <isoWeek> --file <path> --sources "Linear,Zendesk,GitHub,P2
 
 List only the sources actually read. The result gives the `page` link and the `file` in the vault.
 
+**The thread it goes on.** The team posts one thread per week on the team P2 and everyone comments on it with their update. Find it before saving and pass its link as `--thread <link> --thread-title "<title>"`, so the editor shows it; the web app often cannot search the P2 itself.
+
+- The team P2 is `p2.team_p2_url` in `config.local.yaml`. The thread is titled "Week N: <Monday> - <Friday>" for the posting week (the week the file is named for, not the week it covers) and is published the weekend before.
+- context-a8c `wpcom` provider, `content-authoring` → `posts.list` on that site with `search: "Week N"`. Take the post whose title starts "Week N:" and whose date is within a few days before that Monday. A hit from another year or week is not it.
+- If it is not up yet, save without `--thread` and say so in the report. Add it later with `smithers weekly thread <isoWeek> --url <link> --title "<title>"`, which leaves the text alone.
+
+Finding the thread is a read. Nothing is posted to it.
+
 If the week is already saved, the command stops with `exists`. Do not reach for `--force`. Show her what is saved and what you would replace it with, and ask. On her yes, `--force` replaces it and keeps the old file as a timestamped backup beside it; give her the backup's name.
 
 Saving keeps your text as the first pass, so the editor can compare it with what she changes and learn from the difference. Do not edit the saved file by hand afterwards; she edits in the editor.
@@ -98,7 +106,7 @@ In this order:
 
 1. The week covered and the week it is saved as. If the week was not over when you ran, say so here.
 2. The update, in a code block, ready to paste.
-3. The page link from the save result.
+3. The page link from the save result, and the thread link you saved with it (or that the thread was not up yet).
 4. **Wasn't sure it belonged** - things you left out or kept on a judgement call, one line each, so she can pull them in or drop them.
 5. **Inferences** - anything you could not source, as questions.
 6. **Where the guides disagreed** - each choice from step 2, in a line.

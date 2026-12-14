@@ -25,9 +25,10 @@ export interface TeamWeeklyPostResult {
   title?: string;
   /**
    * When kind === "fallback": "no-match" (search ran, nothing matched),
-   * "search-unavailable" (authenticated search errored AND the public
-   * API refused — likely an expired MCP session on a private P2), or
-   * "unparseable-team-url".
+   * "search-off" (ContextA8C is switched off in config, so nothing was
+   * searched with a sign-in), "search-unavailable" (authenticated search
+   * errored AND the public API refused — likely an expired MCP session
+   * on a private P2), or "unparseable-team-url".
    */
   reason?: string;
   /** Site that was searched — lets the UI say where detection looked. */
@@ -71,9 +72,12 @@ export async function detectTeamWeeklyPost(
   // is fuzzy, so a "Week 19" query can return adjacent weeks.
   const weekRe = new RegExp(`\\bweek\\s*${weekNumber}\\b`, "i");
 
-  // Path 1: authenticated search (works on private P2s).
+  // Path 1: authenticated search (works on private P2s). With
+  // ContextA8C switched off the client is a mock that returns nothing,
+  // which must not be reported as "no matching post".
+  const mcpOff = !cfg.mcps.context_a8c.enabled;
   let mcpSearchFailed = false;
-  try {
+  if (!mcpOff) try {
     const mcp = await getMcpClient();
     for (const term of searchTerms) {
       const hits = await mcp.contextA8C.searchP2Posts({
@@ -125,8 +129,13 @@ export async function detectTeamWeeklyPost(
   return {
     kind: "fallback",
     url: teamUrl,
-    reason:
-      mcpSearchFailed && !publicSearchRan ? "search-unavailable" : "no-match",
+    reason: publicSearchRan
+      ? "no-match"
+      : mcpOff
+        ? "search-off"
+        : mcpSearchFailed
+          ? "search-unavailable"
+          : "no-match",
     siteHost,
     searchTerms,
   };

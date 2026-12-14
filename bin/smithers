@@ -30,11 +30,14 @@ const USAGE = `smithers <command>
                                        Save an agent summary to show on the project page
   summary list <slug>
   weekly show [<isoWeek>]              Saved weekly update for a week (2026-W19 form) and the Mon-Fri it covers
-  weekly save [<isoWeek>] --file <markdown> [--sources <a,b>] [--force]
+  weekly save [<isoWeek>] --file <markdown> [--sources <a,b>] [--thread <post link>] [--force]
                                        Save a weekly update draft for the editor at /weekly-updates. Weeks are named
                                        for the Monday the update is posted; with no week, Mon-Thu means this week
                                        and Fri-Sun means next week. --force replaces a saved week (old file kept
-                                       as a timestamped backup beside it)
+                                       as a timestamped backup beside it). --thread records the team P2 post
+                                       the update goes on, so the editor shows it without searching
+  weekly thread <isoWeek> --url <post link> [--title <text>]
+                                       Record the team P2 post on a week that is already saved; the text is untouched
   needs list [slug]                    What is waiting on Katie (open, all projects; with a slug, that project's full history)
   needs add <slug> <text> --since YYYY-MM-DD [--kind reply-owed|item] [--url] [--source <label>]
                 [--due YYYY-MM-DD]     --due is the day it has to be done by; due and overdue entries lead the Today page
@@ -306,11 +309,22 @@ async function main() {
         iso_week: isoWeek,
         body,
         sources: flags.sources ? flags.sources.split(",").map((t) => t.trim()) : [],
+        thread_url: flags.thread,
+        thread_title: flags["thread-title"],
         force: flags.force === true,
       });
       return out({ ...saved, page: BASE + saved.page });
     }
-    fail("bad-input", "Usage: smithers weekly show [<isoWeek>] | weekly save [<isoWeek>] --file <path> [--sources <a,b>] [--force]");
+    if (sub === "thread") {
+      if (!isoWeek || !flags.url) fail("bad-input", "Usage: smithers weekly thread <isoWeek> --url <post link> [--title <post title>]");
+      const saved = await api("PATCH", "/api/agent/weekly-updates", {
+        iso_week: isoWeek,
+        thread_url: flags.url,
+        thread_title: flags.title,
+      });
+      return out({ ...saved, page: BASE + saved.page });
+    }
+    fail("bad-input", "Usage: smithers weekly show [<isoWeek>] | weekly save [<isoWeek>] --file <path> [--sources <a,b>] [--thread <post link>] [--force] | weekly thread <isoWeek> --url <post link> [--title <text>]");
   }
 
   if (cmd === "waiting") {
