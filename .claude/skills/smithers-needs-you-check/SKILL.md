@@ -1,6 +1,6 @@
 ---
 name: smithers-needs-you-check
-description: Re-check what is waiting on Katie across all her active Smithers projects and bring the "Needs you" list up to date. Use when asked "what needs me", "what's waiting on me", "check my reply threads", "run the needs-you check", or on the weekday morning schedule.
+description: Re-check what is waiting on Katie across all her active Smithers projects and bring the "Needs you" list up to date. Use when asked "what needs me", "what's waiting on me", "check my reply threads", "run the needs-you check", or as part of `smithers-good-morning`.
 ---
 
 # Needs-you check

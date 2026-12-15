@@ -94,6 +94,6 @@ Give Katie the same content in the reply, leading with "Needs you", and say in o
 
 Check each "Needs you" item against the skills available in the session (the Smithers skills, the Hive Mind skills such as `create-brief`, `linear-project-update` and `create-launch-post`, and `my-voice` for anything she will send). When one covers the task, name it and ask Katie whether to run it. Ask; do not run it unprompted.
 
-Skip this step when nobody is there to answer: a run started by another skill (`smithers-monday-start`), or one working as a subagent.
+Skip this step when nobody is there to answer: a run started by another skill (`smithers-good-morning`, `smithers-monday-start`), or one working as a subagent.
 
 Other summary kinds use the same command with a different kind, for example `kosh-results`.
