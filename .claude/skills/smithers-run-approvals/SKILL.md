@@ -1,6 +1,6 @@
 ---
 name: smithers-run-approvals
-description: Carry out the proposals Katie approved on the Smithers Today page, and revise the ones she sent back with a note. Use when asked "run my approvals", "do what I approved", "carry out today's approvals", or "I've answered the Today page".
+description: Carry out the proposals Katie approved on the Smithers Today page, and revise the ones she sent back with a note. Use when asked "run my approvals", "do what I approved", "carry out today's approvals", or "I've answered the Today page", and on the weekday noon and 4pm schedule.
 ---
 
 # Run approvals
@@ -54,6 +54,17 @@ When the revised proposal is a `draft` (a `draft` she sent back, or an approved 
 - An approval covers one proposal once. Do not reuse it for a similar change elsewhere.
 - If a write fails, leave the entry open, do not retry in a loop, and report the error.
 
-## 4. Report
+## 4. Scheduled runs
+
+The skill also runs by itself at about noon and 4pm on weekdays. Nobody is there, so a scheduled run differs in four ways:
+
+- **Nothing to do, nothing to say.** If `smithers needs approvals` comes back empty, or every answer in it is held back by the rules below, stop there. Reply with the one line "No approvals to carry out." and do nothing else: no other commands, no summary of the Today page.
+- **Let an answer settle.** Skip any entry whose `decision.at` is less than 15 minutes old. She may still be changing her mind; the next run picks it up.
+- **The weekly update is not posted.** An approved "Post the Week N update to the thread" is left exactly as it is: do not post, do not clear, do not re-propose. Report "Week N update approved; say 'run my approvals' to post it." Drafting the update, and revising it from a `changes` note, are fine. This holds until Katie says scheduled runs may post it.
+- **No questions.** Where this skill says to ask or a step needs a sign-in or a permission nobody can give, leave the entry open and say why in the report. Never work around a refused write.
+
+A run Katie starts herself ("run my approvals") has none of these four limits.
+
+## 5. Report
 
 One line per entry: what was done, with a link to the thing changed; what was revised and is back on the Today page; what was left alone and why.
