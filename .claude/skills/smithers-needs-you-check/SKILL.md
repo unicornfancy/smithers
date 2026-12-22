@@ -7,7 +7,7 @@ description: Re-check what is waiting on Katie across all her active Smithers pr
 
 Goes through every active project, works out whether Katie owes a reply or an action, updates the "Needs you" list on the Smithers projects home, and reports. See the `smithers` skill for the CLI and for how "Needs you" entries behave.
 
-This reads Zendesk, Linear and GitHub and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 7. It never sends, posts, replies or comments anywhere. It prepares proposals for the Today page and carries none of them out.
+This reads Zendesk, Linear, GitHub and her WordPress.com notifications and writes only to her local vault through `smithers needs`, plus the one dashboard note in step 8. It never sends, posts, replies or comments anywhere. It prepares proposals for the Today page and carries none of them out.
 
 ## 1. Gather
 
@@ -20,9 +20,9 @@ Entries on the slug `general` belong to no project. Smithers adds the Monday wee
 **Projects refreshed just now.** `smithers summary list <slug>` gives the `generated_at` of each project's `whats-open` summary. When that is less than two hours old, `smithers-whats-open` has just read every source on the project and already brought its reply-owed entry and its items in line. For such a project:
 
 - skip steps 2 and 3;
-- in steps 4 to 6, take what happened on the project from the summary and `smithers waiting list <slug>`, and do not read its Zendesk threads, GitHub or Slack again. Read a source only for something the summary does not hold, such as the last two Linear updates.
+- in steps 4, 5 and 7, take what happened on the project from the summary and `smithers waiting list <slug>`, and do not read its Zendesk threads, GitHub or Slack again. Read a source only for something the summary does not hold, such as the last two Linear updates.
 
-A project whose summary is older gets the full check.
+A project whose summary is older gets the full check. Step 6 runs in full either way: no project's summary reads her notifications.
 
 ## 2. Reply threads
 
@@ -114,7 +114,27 @@ For each one, file an entry on the project: `smithers needs add <slug> "Add a Li
 
 **The step on each entry.** While reading, set the step on open entries that have none and whose source makes it clear: `smithers needs step <slug> <id> --to <milestone name>`. An entry that links to a Linear issue in the project needs nothing; the page reads the step from the issue. A step Katie set by hand is kept, and the command says so. Do not guess: an entry with no clear step stays under "Everything else".
 
-## 6. Prepare a proposal for each open entry
+## 6. P2 mentions
+
+A project's summary reads that project's own P2 post and nothing else, so a comment that tags Katie on any other post is seen by no other step. Her WordPress.com notifications are the one place every tag lands.
+
+1. Read the inbox through the context-a8c `wpcom` provider: `user-notifications-inbox` with `action: "list"`, `limit: 100` and `since` 14 days back. Do not pass `type: "mention"`; that filter returns nothing. The result is large, so read the saved result file with a script and print only `type`, `time_iso`, `subject.text`, the start of `body.text` and `meta` (`blog_name`, `post_title`, `post_url`, `post_id`, `comment_id`).
+2. Keep the ones that tag her: type `comment` or `automattcher` whose subject says she was mentioned. Drop likes, follows, and replies on posts where she is not named.
+3. Match each to an active project, in this order: `meta.post_url` is the project's `p2_url`; the post title or comment names the project, its partner or its site; the post is about the project's kind of work and names nothing else it could belong to. When the match or the ask is not clear from the notification, read the post with `posts-text` (`site`, `ids`, `include_comments: true`). A mention that fits no project goes in the report and nowhere else. Do not guess a project to have somewhere to put it.
+4. Skip a mention that is settled: she has commented under it since, or `smithers needs list <slug>` already has an entry, open or cleared, with the same comment link as its `url`. A cleared one stays cleared.
+5. Skip a mention that asks nothing of her: a cc for visibility, a thank-you, an automated weekly digest. Those go in the report as one line each, so she knows they were seen.
+6. File the rest:
+
+   ```
+   smithers needs add <slug> "<who> asked on P2: <one sentence on the ask>" --since <date of the comment> \
+     --url <post link>#comment-<comment_id> --source "P2 <blog name>"
+   ```
+
+   Pass `--due` only when the comment names a day. The entry gets its proposal in step 7: `draft` when the answer is a P2 reply she would post, `you` when it is a decision or something to do.
+
+Reading the inbox does not mark anything read, and nothing here does either. Never reply, like or comment.
+
+## 7. Prepare a proposal for each open entry
 
 The Today page (`/today`) shows each entry with what you would do about it, and Katie answers there. Prepare the work now so her morning is a list of answers. Pick one mode per entry:
 
@@ -161,13 +181,14 @@ Rules for proposals:
 - Things you can settle without touching anything outside her vault, do now and clear the entry with a note saying what you did: re-reading a source, refreshing a stale summary, checking whether old open items shipped. Those appear on Today under "Done for you".
 - Preparing is not doing. Nothing in `approve` mode is carried out here; that is `smithers-run-approvals`, after her yes.
 
-## 7. Report
+## 8. Report
 
 In the thread, lead with the count and point her to the Today page (`/today` on the Smithers server). Then one line per open entry, replies owed first and longest-waiting first: project, what is asked, days waiting, and what you proposed. Then, briefly:
 
 - what this run added and cleared, and why
 - Linear updates due: which projects have one prepared, and any reminder for a project that is not in Smithers
 - Linear milestones: which projects have changes or new sub-issues proposed, and any project with no milestones at all
+- P2 mentions: which were filed and on which project, which asked nothing of her, and any that fit no project, each with its link
 - active projects with no `reply_thread`, since those cannot show a reply owed
 - any thread or link that could not be read
 

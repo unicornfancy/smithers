@@ -23,7 +23,7 @@ Wait for all of them. A project that fails (a source down, a sign-in expired) do
 
 ## 2. The Today page
 
-Once every project is done, run `smithers-needs-you-check` once, yourself, on the main model: it writes the proposals and drafts Katie will read. Its "Projects refreshed just now" rule keeps it from reading the same sources again. Leave out its dashboard note unless her request names the dashboard.
+Once every project is done, run `smithers-needs-you-check` once, yourself, on the main model: it writes the proposals and drafts Katie will read. Its "Projects refreshed just now" rule keeps it from reading the same sources again; its P2 mentions step still runs in full, since the per-project reads do not see comments that tag her on other posts. Leave out its dashboard note unless her request names the dashboard.
 
 ## 3. Check and report
 
@@ -32,7 +32,7 @@ Read each subagent's report, then look at what was saved: `smithers needs list`.
 Short, in this order:
 
 1. One line: how many projects were refreshed and how many entries are on the Today page, with the link to `/today`.
-2. What is new since yesterday: entries added, entries cleared and why, and anything now due or overdue.
+2. What is new since yesterday: entries added, entries cleared and why, and anything now due or overdue. Name each new P2 mention, with its link and the project it was filed on, and any mention that fit no project.
 3. Projects that could not be refreshed, and why.
 4. Questions that came up and were not asked, grouped by project.
 5. How long the run took.
