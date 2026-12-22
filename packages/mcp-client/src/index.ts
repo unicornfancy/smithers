@@ -86,7 +86,6 @@ export type {
   ActivityKind,
   ActivityActor,
   ProjectMatch,
-  Ping,
   PartnerProfile,
   PartnerTeamMember,
   CallRecordingRef,
@@ -102,7 +101,6 @@ export type {
 export type {
   ProjectActivityQuery,
   ProjectActivityRefs,
-  PingsQuery,
   ActivitySourceFilter,
   MatticspaceGroupMember,
   MatticspaceGroupRoster,

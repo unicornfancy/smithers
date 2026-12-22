@@ -167,40 +167,12 @@ export interface ProjectMatch {
    */
   in_vault?: boolean;
   /**
-   * Linear project UUID, when matched_by === "linear_project". Used by
-   * /today to resolve Linear pings to their vault project (looking up
+   * Linear project UUID, when matched_by === "linear_project". Used to
+   * resolve a Linear match to its vault project (looking up
    * by `linear_project_id` in vault frontmatter) so the link target
    * reflects the Smithers slug rather than Linear's identifier.
    */
   linear_project_id?: string;
-}
-
-/**
- * An inbound message awaiting a response — what the /today dashboard's
- * "Pings to Action" card shows. A subset of ActivityEvent with stricter
- * filters: only kinds that imply someone is waiting on us.
- */
-export interface Ping {
-  id: string;
-  source: "slack" | "p2" | "zendesk" | "linear" | "github";
-  timestamp: string;
-  from: ActivityActor;
-  excerpt: string;
-  url?: string;
-  /** Slack thread id or P2 comment thread id, when applicable. */
-  thread_id?: string;
-  /**
-   * Provider-specific notification type. Linear sets this to its raw
-   * notification type (`issueMention`, `issueCommentMention`,
-   * `issueAssignedToYou`, etc); GitHub sets it for mention-class pings.
-   * Optional — older mappers don't fill it. Consumed by /today's
-   * Mentions card to filter to just @-mentions.
-   */
-  notification_type?: string;
-  /** When matched to a project, the workbench can pre-assemble Phase 6 context. */
-  project_match?: ProjectMatch;
-  /** True when the ping is from a mock transport. */
-  is_mock?: boolean;
 }
 
 /**

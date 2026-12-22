@@ -2299,57 +2299,6 @@ export async function pinContextAction(
   }
 }
 
-/**
- * Remove a pinned context item by ref. Returns `not-found` when the ref
- * doesn't match anything.
- */
-export async function unpinContextAction(
-  slug: string,
-  ref: string,
-): Promise<{ ok: true; total: number } | { ok: false; reason: string }> {
-  if (!slug) return { ok: false, reason: "slug is required" };
-  if (!ref.trim()) return { ok: false, reason: "ref is required" };
-
-  const vault = await getVault();
-  const project = await vault.readProject(slug).catch(() => null);
-  if (!project) return { ok: false, reason: "Project not found" };
-  if (!project.hive_mind_partner_slug) {
-    return { ok: false, reason: "not-configured" };
-  }
-  const hmPartner = project.hive_mind_partner_slug;
-  const hmProject = project.hive_mind_project_slug ?? project.slug;
-
-  const existing = await vault
-    .getHiveMindPinnedContext(hmPartner, hmProject)
-    .catch(() => null);
-  const existingRows: HiveMindPinnedContextRow[] = existing?.rows ?? [];
-  const nextRows = existingRows.filter((r) => r.ref !== ref);
-  if (nextRows.length === existingRows.length) {
-    return { ok: false, reason: "not-found" };
-  }
-  const today = new Date().toISOString().slice(0, 10);
-  const content = serializeHiveMindPinnedContext({
-    partnerSlug: hmPartner,
-    projectSlug: hmProject,
-    projectTitle: project.name,
-    rows: nextRows,
-    updated: today,
-  });
-
-  try {
-    const mcp = await getMcpClient();
-    await mcp.hiveMind.writeProjectFile(hmPartner, hmProject, "pinned-context.md", content);
-    await mcp.hiveMind.commit(`pinned-context: unpin for ${hmPartner}/${hmProject}`);
-    revalidatePath(`/projects/${slug}`);
-    return { ok: true, total: nextRows.length };
-  } catch (err) {
-    return {
-      ok: false,
-      reason: err instanceof Error ? err.message : "Failed to unpin",
-    };
-  }
-}
-
 // --- internals ---
 
 /**

@@ -13,7 +13,6 @@ const client = createMcpClient({
   mockFathom: true,
   mockHiveMind: true,
   mockLinear: !process.env["LINEAR_API_KEY"],
-  selfEmail: "katie.mccanna@a8c.com",
   hiveMindServerPath: hmPath,
 });
 

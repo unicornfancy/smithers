@@ -55,14 +55,6 @@ import {
   type SaveCallNotesInput,
 } from "./call-notes";
 import {
-  applyDailySectionEdit,
-  dailyNotePath,
-  listDailyNotes,
-  readDailyNote,
-  readTodayNote,
-  upsertDailySection,
-} from "./daily-notes";
-import {
   archiveDraft,
   createDraftFromAi,
   ensureDraftId,
@@ -287,13 +279,11 @@ export {
   appendDecisionsToProject,
   appendFollowUp,
   appendProjectTask,
-  applyDailySectionEdit,
   cloneProjectForNewPhase,
   createProject,
   createProjectScratchpad,
   deleteProjectTask,
   editProjectTaskText,
-  dailyNotePath,
   filterFollowUpsForProject,
   addAgendaItem,
   agendaExists,
@@ -315,17 +305,14 @@ export {
   listRecentCallSlices,
   readCallNotesChatByRecordingId,
   readCallNotesTranscriptByRecordingId,
-  listDailyNotes,
   listDrafts,
   listFollowUps,
   listProjects,
   parseProjectTasks,
-  readDailyNote,
   readDraft,
   readProject,
   readProjectDetail,
   readStyleGuide,
-  readTodayNote,
   readVaultStatus,
   readWorkingWith,
   refreshProjectZendeskMetadata,
@@ -342,7 +329,6 @@ export {
   normalizeTeam,
   updateProjectFrontmatter,
   toggleProjectTask,
-  upsertDailySection,
   ensureDraftId,
   ensureProjectId,
   saveCallNotes,
@@ -401,15 +387,6 @@ export interface Vault {
   listDrafts: () => ReturnType<typeof listDrafts>;
   readDraft: (id: string) => ReturnType<typeof readDraft>;
   listFollowUps: () => ReturnType<typeof listFollowUps>;
-  listDailyNotes: () => ReturnType<typeof listDailyNotes>;
-  readDailyNote: (date: string) => ReturnType<typeof readDailyNote>;
-  readTodayNote: () => ReturnType<typeof readTodayNote>;
-  dailyNotePath: (date: string) => string;
-  upsertDailySection: (
-    date: string,
-    sectionId: string,
-    bodyMarkdown: string,
-  ) => ReturnType<typeof upsertDailySection>;
   listCallNotes: () => ReturnType<typeof listCallNotes>;
   listRecentCallSlices: (
     range: Parameters<typeof listRecentCallSlices>[1],
@@ -626,12 +603,6 @@ export function createVault(options: VaultOptions): Vault {
     listDrafts: () => listDrafts(resolved),
     readDraft: (id) => readDraft(resolved, id),
     listFollowUps: () => listFollowUps(resolved),
-    listDailyNotes: () => listDailyNotes(resolved),
-    readDailyNote: (date) => readDailyNote(resolved, date),
-    readTodayNote: () => readTodayNote(resolved),
-    dailyNotePath: (date) => dailyNotePath(resolved, date),
-    upsertDailySection: (date, sectionId, body) =>
-      upsertDailySection(resolved, date, sectionId, body),
     listCallNotes: () => listCallNotes(resolved),
     listRecentCallSlices: (range) => listRecentCallSlices(resolved, range),
     listCallNotesForProject: (projectSlug) =>

@@ -38,12 +38,6 @@ for (const f of followUps.active.slice(0, 3)) {
   console.log(`  - [${f.status}] ${f.project} :: ${f.task.slice(0, 60)}`);
 }
 
-const daily = await vault.listDailyNotes();
-console.log(`[vault] daily notes: ${daily.length} (latest: ${daily.at(-1)?.date ?? "none"})`);
-
-const today = await vault.readTodayNote();
-console.log(`[vault] today: ${today ? `${today.body.length} bytes @ ${today.modified_at}` : "(none)"}`);
-
 const styleGuide = await vault.readStyleGuide();
 console.log(`[vault] style guide: ${styleGuide ? styleGuide.filename : "(none)"}`);
 

@@ -206,22 +206,6 @@ export async function getQaRun(runId: string): Promise<QaRunRow | null> {
   return row ? rowToQaRun(row) : null;
 }
 
-export async function getActiveQaRun(
-  projectSlug: string,
-): Promise<QaRunRow | null> {
-  const db = await getDb();
-  const row = db
-    .prepare(
-      `SELECT * FROM qa_runs
-       WHERE project_slug = ?
-         AND status IN ('queued', 'running')
-       ORDER BY started_at DESC
-       LIMIT 1`,
-    )
-    .get(projectSlug) as Record<string, unknown> | undefined;
-  return row ? rowToQaRun(row) : null;
-}
-
 /**
  * Pending + running runs for a project, oldest first — feeds the UI's
  * "in progress" panel so the user can see what's queued behind the

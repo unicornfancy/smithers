@@ -310,14 +310,6 @@ export interface FollowUp {
   source_ref?: string;
 }
 
-export interface DailyNote {
-  date: string;
-  absolute_path: string;
-  relative_path: string;
-  body: string;
-  modified_at: string;
-}
-
 export interface VaultStatus {
   /** Whether the configured vault path exists. */
   exists: boolean;

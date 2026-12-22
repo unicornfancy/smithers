@@ -4,13 +4,12 @@
 // slack, zendesk, p2). Same project + same UTC day → same events, so the UI
 // is stable across reloads while still feeling alive day to day.
 
-import type { ActivityEvent, Ping } from "../types";
+import type { ActivityEvent } from "../types";
 import { createRng, dailySeed, pickN } from "../seed";
 import type {
   ActivitySourceFilter,
   ContextA8CClient,
   MatticspaceGroupRoster,
-  PingsQuery,
   ProjectActivityQuery,
 } from "./types";
 import { extractTicketId } from "./zendesk-refs";
@@ -82,11 +81,6 @@ const GITHUB_ISSUE_TITLES = [
   "Accessibility: focus ring missing on donate CTA",
   "Mobile layout breaks below 375px",
   "Update footer copyright year",
-];
-
-const GITHUB_MENTION_EXCERPTS = [
-  "@unicornfancy can you review the deploy checklist before we cut the release?",
-  "@unicornfancy — the footer is still showing the old logo on staging, can you confirm?",
 ];
 
 export class MockContextA8CTransport implements ContextA8CClient {
@@ -270,52 +264,6 @@ export class MockContextA8CTransport implements ContextA8CClient {
       };
     });
     return { ok: true, tickets };
-  }
-
-  async listPings(query: PingsQuery): Promise<SourceResult<Ping[]>> {
-    const cacheKey = `mock:context_a8c:pings:${query.limit ?? 25}:${query.since ?? "*"}:${(query.sources ?? []).join(",")}`;
-    return runIsolated(
-      { cache: this.cache, health: this.health },
-      {
-        source: "context_a8c.slack",
-        cacheKey,
-        ttl: this.opts.ttl.pings,
-        fetcher: async () => this.generatePings(query),
-      },
-    );
-  }
-
-  async listGithubMentionPings(
-    repos: string[],
-    _handle: string,
-  ): Promise<Ping[]> {
-    if (repos.length === 0) return [];
-    const rng = createRng(dailySeed("github-pings:global"));
-    const now = Date.now();
-    const out: Ping[] = [];
-    // 1–2 mock GitHub mention pings
-    const count = 1 + Math.floor(rng() * 2);
-    for (let i = 0; i < count && i < repos.length; i += 1) {
-      const repo = repos[i]!;
-      const minutesAgo = 45 + Math.floor(rng() * 5 * 60);
-      const excerpt = GITHUB_MENTION_EXCERPTS[i % GITHUB_MENTION_EXCERPTS.length]!;
-      const issueNum = 20 + Math.floor(rng() * 80);
-      out.push({
-        id: `mock:github:${repo}:issue:${issueNum}:mention`,
-        source: "github",
-        timestamp: new Date(now - minutesAgo * 60_000).toISOString(),
-        from: {
-          name: "github-user",
-          handle: "github-user",
-          is_external: true,
-        },
-        excerpt,
-        url: `https://github.com/${repo}/issues/${issueNum}`,
-        project_match: undefined,
-        is_mock: true,
-      });
-    }
-    return out;
   }
 
   private generateActivity(query: ProjectActivityQuery): ActivityEvent[] {
@@ -562,86 +510,6 @@ export class MockContextA8CTransport implements ContextA8CClient {
     return events.slice(0, limit);
   }
 
-  private generatePings(query: PingsQuery): Ping[] {
-    const rng = createRng(dailySeed("pings:global"));
-    const limit = query.limit ?? 25;
-    const now = Date.now();
-    const allow = (s: "slack" | "p2" | "zendesk") =>
-      !query.sources || query.sources.length === 0 || query.sources.includes(s);
-
-    const partners = Object.keys(EXTERNAL_PEOPLE_BY_PARTNER).filter(
-      (p) => p !== "default",
-    );
-    const seedPartners =
-      partners.length > 0 ? partners : ["climatefirst-foundation"];
-
-    const out: Ping[] = [];
-    const samples = [
-      {
-        source: "slack" as const,
-        slug: "climatefirst-foundation-phase-2",
-        excerpt:
-          "Looping back — were you able to get a draft of the launch announcement together?",
-      },
-      {
-        source: "p2" as const,
-        slug: "opensource-initiative-q4",
-        excerpt:
-          "Heads up: I left a comment on the Phase 2 plan with some open questions before Friday",
-      },
-      {
-        source: "zendesk" as const,
-        slug: "climatefirst-foundation-phase-2",
-        excerpt:
-          "Following up on the donation receipts — is there an update I can share with our finance team?",
-      },
-      {
-        source: "slack" as const,
-        slug: "annual-newsletter",
-        excerpt:
-          "When you have a sec, can we sync on the next newsletter date? It's been a while.",
-      },
-    ];
-
-    for (const sample of samples) {
-      if (!allow(sample.source)) continue;
-      const minutesAgo = 30 + Math.floor(rng() * 8 * 60);
-      const partnerKey =
-        seedPartners[Math.floor(rng() * seedPartners.length)] ?? "default";
-      const externals =
-        EXTERNAL_PEOPLE_BY_PARTNER[partnerKey] ??
-        EXTERNAL_PEOPLE_BY_PARTNER.default!;
-      const actor = pickN(rng, externals, 1)[0]!;
-      out.push({
-        id: `ping:${sample.source}:${sample.slug}:${minutesAgo}`,
-        source: sample.source,
-        timestamp: new Date(now - minutesAgo * 60_000).toISOString(),
-        from: {
-          name: actor.name,
-          handle: actor.handle,
-          is_external: true,
-        },
-        excerpt: sample.excerpt,
-        project_match: {
-          project_slug: sample.slug,
-          matched_by:
-            sample.source === "slack"
-              ? "slack_channel"
-              : sample.source === "p2"
-                ? "p2_url"
-                : "zendesk_ticket",
-        },
-        is_mock: true,
-      });
-    }
-
-    out.sort(
-      (a, b) =>
-        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
-    );
-    return out.slice(0, limit);
-  }
-
   async resolveSlackUrl(
     _url: string,
   ): Promise<{
@@ -660,29 +528,6 @@ export class MockContextA8CTransport implements ContextA8CClient {
     body: string;
   } | null> {
     return null;
-  }
-
-  async checkZendeskTicketActioned(
-    _ticketRef: string,
-    _sinceTs: string,
-  ): Promise<boolean> {
-    return false;
-  }
-
-  async checkGithubIssueActioned(
-    _url: string,
-    _sinceTs: string,
-    _login: string,
-  ): Promise<boolean> {
-    return false;
-  }
-
-  async checkSlackActioned(
-    _url: string,
-    _sinceTs: string,
-    _slackHandle: string,
-  ): Promise<boolean> {
-    return false;
   }
 
   async listMatticspaceGroupMembers(

@@ -254,7 +254,4 @@ export class MockLinearTransport implements LinearClient {
     return null;
   }
 
-  async checkIssueActioned(_url: string, _sinceTs: string): Promise<boolean> {
-    return false;
-  }
 }

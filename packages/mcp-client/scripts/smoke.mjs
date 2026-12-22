@@ -50,19 +50,6 @@ if (activity1.ok) {
 }
 console.log("");
 
-const pings = await client.contextA8C.listPings({ limit: 5 });
-console.log(
-  `pings: ok=${pings.ok} count=${pings.ok ? pings.data.length : 0}`,
-);
-if (pings.ok) {
-  for (const p of pings.data) {
-    console.log(
-      `  ${p.timestamp} ${p.source.padEnd(7)} ${p.from.name}: ${p.excerpt.slice(0, 60)}…`,
-    );
-  }
-}
-console.log("");
-
 const partner = await client.hiveMind.getPartner({
   partner_slug: "climatefirst-foundation",
 });

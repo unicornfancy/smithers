@@ -1,5 +1,7 @@
 # Phase 6 — Context Assembly
 
+> Written for Smithers 1.x. The morning briefing and ping monitor jobs it mentions were removed in 2.0; see [Working with an agent](AGENT-WORKFLOW.md) for how projects are kept current now.
+
 > _Pings arrive with everything you need to act on them already gathered._
 
 This is the core architectural commitment of Smithers, not a feature shipped late. Every inbound surface (Slack mention, P2 reply, Zendesk escalation, Fathom transcript with action items) is rendered alongside the relevant project context: P2 thread, GitHub issue, Linear design, recent Slack messages in that channel, partner Hive Mind profile, open follow-ups.

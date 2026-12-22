@@ -3,9 +3,6 @@
  * `@automattic/mcp-context-a8c` MCP server via stdio.
  *
  * Coverage today:
- * - listPings → Linear inbox (assignments, comments, mentions). Linear is
- *   the highest-signal "someone needs you" feed in this MCP and maps
- *   cleanly to the Ping shape. Slack DMs / mentions land in a follow-up.
  * - listProjectActivity → fans out across linear/issues, github/commits,
  *   github/pull-requests, and slack/messages based on which refs the
  *   project's frontmatter declares. Each source is independently
@@ -18,7 +15,7 @@ import type { SwrCache } from "../cache";
 import type { HealthRegistry } from "../health";
 import { runIsolated } from "../isolation";
 import { StdioMcpClient } from "../stdio-mcp";
-import type { ActivityEvent, Ping, SourceResult } from "../types";
+import type { ActivityEvent, SourceResult } from "../types";
 import type {
   ActivitySourceFilter,
   ContextA8CClient,
@@ -31,7 +28,6 @@ import type {
   P2PostAuthor,
   P2PostFetchQuery,
   P2PostSearchHit,
-  PingsQuery,
   ProjectActivityQuery,
 } from "./types";
 import { extractTicketId, zendeskTicketUrl } from "./zendesk-refs";
@@ -50,37 +46,6 @@ export interface ZendeskTicketSummary {
   url: string;
 }
 
-interface LinearInboxNotification {
-  id?: string;
-  type?: string;
-  /** Free-form summary string the upstream provides for the inbox row. */
-  message?: string;
-  /** Some payload variants; defensive — context-a8c may evolve the shape. */
-  title?: string;
-  excerpt?: string;
-  body?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  url?: string;
-  issue?: {
-    identifier?: string;
-    title?: string;
-    url?: string;
-    project?: { name?: string; slug?: string; id?: string };
-  };
-  actor?: {
-    name?: string;
-    displayName?: string;
-    email?: string;
-  };
-}
-
-interface LinearInboxResult {
-  count?: number;
-  notifications?: LinearInboxNotification[];
-}
-
-const PING_TTL = { freshMs: 5 * 60 * 1000 } as const;
 const ACTIVITY_TTL = { freshMs: 5 * 60 * 1000 } as const;
 const MATTICSPACE_ROSTER_TTL = { freshMs: 60 * 60 * 1000 } as const;
 
@@ -251,34 +216,6 @@ export class RealContextA8CTransport implements ContextA8CClient {
       args: ["-y", "@automattic/mcp-context-a8c"],
       authGate: "context-a8c",
     });
-  }
-
-  async listPings(query: PingsQuery): Promise<SourceResult<Ping[]>> {
-    const cacheKey = `real:context_a8c:pings:linear:${query.limit ?? 25}`;
-    return runIsolated(
-      { cache: this.cache, health: this.health },
-      {
-        source: "context_a8c.linear",
-        cacheKey,
-        ttl: PING_TTL,
-        fetcher: async () => {
-          const limit = Math.min(query.limit ?? 25, 100);
-          const result = await this.mcp.callJsonTool<LinearInboxResult>(
-            "context-a8c-execute-tool",
-            {
-              provider: "linear",
-              tool: "inbox",
-              params: { limit },
-            },
-          );
-          return mapLinearInboxToPings(
-            asArray(result?.notifications),
-            this.opts.internalEmailDomains,
-            this.opts.selfEmail,
-          );
-        },
-      },
-    );
   }
 
   async listProjectActivity(
@@ -803,62 +740,6 @@ export class RealContextA8CTransport implements ContextA8CClient {
     );
   }
 
-  async listGithubMentionPings(
-    repos: string[],
-    handle: string,
-  ): Promise<Ping[]> {
-    const token = process.env.GITHUB_TOKEN;
-    if (!token) return [];
-
-    const results = await Promise.allSettled(
-      repos.map(async (repo) => {
-        const [owner, name] = normalizeGithubRepo(repo);
-        if (!owner || !name) return [] as Ping[];
-        const url = `https://api.github.com/repos/${owner}/${name}/issues?state=open&mentions=${handle}&per_page=10`;
-        const res = await fetch(url, {
-          headers: {
-            Authorization: `token ${token}`,
-            Accept: "application/vnd.github.v3+json",
-          },
-        });
-        if (!res.ok) return [] as Ping[];
-        const raw = (await res.json()) as GithubIssue[];
-        const issues = Array.isArray(raw)
-          ? raw.filter((i) => !i.pull_request)
-          : [];
-        return issues
-          .map((issue): Ping | null => {
-            if (!issue.number || !issue.updated_at) return null;
-            const excerpt = issue.body
-              ? issue.body.slice(0, 200)
-              : (issue.title ?? "");
-            return {
-              id: `github:${repo}:issue:${issue.number}:mention`,
-              source: "github",
-              timestamp: issue.updated_at,
-              from: {
-                name: issue.user?.login ?? "github",
-                handle: issue.user?.login,
-                is_external: true,
-              },
-              excerpt,
-              url: issue.html_url,
-              notification_type: "mention",
-              project_match: undefined,
-              is_mock: false,
-            };
-          })
-          .filter((p): p is Ping => p !== null);
-      }),
-    );
-
-    const out: Ping[] = [];
-    for (const r of results) {
-      if (r.status === "fulfilled") out.push(...r.value);
-    }
-    return out;
-  }
-
   async getLinearProjectMetadata(refs: {
     project_id?: string;
     project_slug?: string;
@@ -1353,88 +1234,6 @@ export class RealContextA8CTransport implements ContextA8CClient {
     }
   }
 
-  async checkZendeskTicketActioned(
-    ticketRef: string,
-    sinceTs: string,
-  ): Promise<boolean> {
-    const events = await this.fetchZendeskTicketActivity(ticketRef);
-    return events.some(
-      (e) => e.actor && !e.actor.is_external && e.timestamp > sinceTs,
-    );
-  }
-
-  async checkSlackActioned(
-    url: string,
-    sinceTs: string,
-    slackHandle: string,
-  ): Promise<boolean> {
-    if (!url || !slackHandle.trim()) return false;
-    if (!/^https?:\/\/[^/]*\.slack\.com\//i.test(url)) return false;
-    const target = slackHandle.trim().toLowerCase().replace(/^@/, "");
-    const sinceMs = Date.parse(sinceTs);
-    if (Number.isNaN(sinceMs)) return false;
-    try {
-      const result = await this.mcp.callJsonTool<SlackGetResult>(
-        "context-a8c-execute-tool",
-        { provider: "slack", tool: "get", params: { url } },
-      );
-      const messages = Array.isArray(result?.messages)
-        ? result!.messages
-        : result?.message
-          ? [result.message]
-          : null;
-      if (!messages) return false;
-      return messages.some((m) => slackMessageMatches(m, target, sinceMs));
-    } catch {
-      return false;
-    }
-  }
-
-  async checkGithubIssueActioned(
-    url: string,
-    sinceTs: string,
-    login: string,
-  ): Promise<boolean> {
-    const parsed = parseGithubIssueUrl(url);
-    if (!parsed || !login.trim()) return false;
-    const targetLogin = login.toLowerCase();
-    try {
-      const commentsRaw = await this.mcp.callJsonTool<GithubReadEnvelope>(
-        "context-a8c-execute-tool",
-        {
-          provider: "github",
-          tool: parsed.kind === "pull" ? "pull-request" : "issue",
-          params:
-            parsed.kind === "pull"
-              ? {
-                  owner: parsed.owner,
-                  repo: parsed.repo,
-                  pullNumber: parsed.number,
-                  method: "get_comments",
-                }
-              : {
-                  owner: parsed.owner,
-                  repo: parsed.repo,
-                  issue_number: parsed.number,
-                  method: "get_comments",
-                },
-        },
-      );
-      const comments: GithubComment[] = Array.isArray(commentsRaw?.result)
-        ? commentsRaw!.result
-        : Array.isArray(commentsRaw)
-          ? (commentsRaw as GithubComment[])
-          : [];
-      return comments.some(
-        (c) =>
-          c.user?.login?.toLowerCase() === targetLogin &&
-          (c.created_at ?? "") > sinceTs,
-      );
-    } catch {
-      return false;
-    }
-  }
-
   async listMatticspaceGroupMembers(
     groupSlug: string,
     opts: { includeSubteams?: boolean } = {},
@@ -1867,20 +1666,6 @@ interface SlackMessage {
   thread_ts?: string;
 }
 
-function slackMessageMatches(
-  m: SlackMessage,
-  target: string,
-  sinceMs: number,
-): boolean {
-  const author = (m.user_name ?? m.username ?? m.user ?? "")
-    .toLowerCase()
-    .replace(/^@/, "");
-  if (!author || author !== target) return false;
-  if (!m.ts) return false;
-  const messageMs = Number.parseFloat(m.ts) * 1000;
-  if (!Number.isFinite(messageMs)) return false;
-  return messageMs > sinceMs;
-}
 interface GithubIssueOrPr {
   number?: number;
   title?: string;
@@ -1959,162 +1744,6 @@ type ContextA8CSourceId =
   | "context_a8c.zendesk"
   | "context_a8c.p2"
   | "context_a8c.wpcom";
-
-/**
- * Translate a Linear inbox notification into a Ping. Inbox items don't
- * always carry every field, so we degrade gracefully — blank actor,
- * generic excerpt — rather than dropping the row.
- */
-export function mapLinearInboxToPings(
-  notifications: LinearInboxNotification[],
-  internalDomains: readonly string[],
-  selfEmail: string = "",
-): Ping[] {
-  const self = selfEmail.trim().toLowerCase();
-  const seen = new Set<string>();
-  const out: Ping[] = [];
-  for (let i = 0; i < notifications.length; i++) {
-    const n = notifications[i]!;
-    // Drop "you posted X" / "you changed status" / "you commented" type
-    // notifications — Linear surfaces these in the inbox even though
-    // they don't represent inbound work waiting on the user.
-    if (self && n.actor?.email?.toLowerCase() === self) continue;
-    // Drop notification types that are pure broadcasts — no link to
-    // act on, no waiting reply, just noise in the panel.
-    if (NOISE_LINEAR_NOTIFICATION_TYPES.has(n.type ?? "")) continue;
-    const ping = mapOne(n, i, internalDomains);
-    if (!ping) continue;
-    // Belt-and-suspenders: even with the more-unique fallback id we
-    // build below, two notifications occasionally arrive with truly
-    // identical metadata (assignment + comment on the same issue at
-    // the same timestamp). Drop later duplicates so React's key
-    // invariant holds.
-    if (seen.has(ping.id)) continue;
-    seen.add(ping.id);
-    out.push(ping);
-  }
-  return out;
-}
-
-function mapOne(
-  n: LinearInboxNotification,
-  index: number,
-  internalDomains: readonly string[],
-): Ping | null {
-  // Linear notification IDs are sometimes absent on inbox rows. Build
-  // a fallback that combines type + issue identifier + timestamp so
-  // two different notifications about the same issue (e.g. assignment
-  // + new comment) get distinct keys. Index is a final tiebreaker.
-  const id = n.id ?? buildLinearInboxFallbackId(n, index);
-  const timestamp = n.createdAt ?? n.updatedAt ?? new Date().toISOString();
-  const actor = n.actor ?? {};
-  const actorName =
-    actor.displayName ?? actor.name ?? "Linear notification";
-  const isExternal = isExternalEmail(actor.email, internalDomains);
-
-  // Linear notifications wrap an issue most of the time; fall back to
-  // the notification's own message field when not.
-  const issueTitle = n.issue?.title ?? "";
-  const baseExcerpt =
-    n.excerpt ?? n.message ?? n.body ?? n.title ?? issueTitle;
-  const excerpt = formatExcerpt(n.type, issueTitle, baseExcerpt);
-
-  return {
-    id,
-    source: "linear",
-    timestamp,
-    from: {
-      name: actorName,
-      handle: actor.email,
-      is_external: isExternal,
-    },
-    excerpt,
-    url: n.url ?? n.issue?.url,
-    notification_type: n.type ?? undefined,
-    project_match: buildLinearProjectMatch(n.issue?.project),
-    is_mock: false,
-  };
-}
-
-/**
- * Linear notification types that don't represent inbound work — they're
- * informational broadcasts with no action expected. Keep this list
- * tight: only types that are *purely* noise. When in doubt, prefer to
- * leave the notification in (the user can dismiss individual rows).
- */
-const NOISE_LINEAR_NOTIFICATION_TYPES = new Set<string>([
-  // "User X posted an update on Project Y" — no link to act on, no
-  // mention, just a follower broadcast.
-  "projectUpdateCreated",
-]);
-
-function buildLinearProjectMatch(
-  project: { name?: string; slug?: string; id?: string } | undefined,
-): import("../types").ProjectMatch | undefined {
-  if (!project || (!project.slug && !project.id && !project.name)) return undefined;
-  // We don't know the vault slug at transport time — leave in_vault=false
-  // and stash project name + Linear UUID so /today can resolve to a
-  // vault project (or render the name as a non-link label when there
-  // isn't one yet).
-  return {
-    project_slug: project.slug ?? project.id ?? project.name ?? "",
-    matched_by: "linear_project",
-    display_label: project.name,
-    in_vault: false,
-    linear_project_id: project.id,
-  };
-}
-
-/**
- * Compose a stable-but-unique id for a Linear inbox notification when
- * the upstream didn't give us one. Type + issue + timestamp covers
- * the common collision (multi-event same-issue), index is the final
- * tiebreaker for the rare case where everything else matches.
- */
-function buildLinearInboxFallbackId(
-  n: LinearInboxNotification,
-  index: number,
-): string {
-  const parts: string[] = ["linear-inbox"];
-  if (n.type) parts.push(n.type);
-  if (n.issue?.identifier) parts.push(n.issue.identifier);
-  if (n.createdAt) parts.push(n.createdAt);
-  else if (n.updatedAt) parts.push(n.updatedAt);
-  parts.push(String(index));
-  return parts.join(":");
-}
-
-function formatExcerpt(
-  type: string | undefined,
-  issueTitle: string,
-  fallback: string,
-): string {
-  if (!type) return fallback || "Linear notification";
-  const prefix = humanizeNotificationType(type);
-  if (issueTitle) return `${prefix}: ${issueTitle}`;
-  return prefix;
-}
-
-function humanizeNotificationType(t: string): string {
-  switch (t) {
-    case "issueAssignedToYou":
-    case "issueAssigned":
-      return "Assigned to you";
-    case "issueNewComment":
-    case "issueCommentMention":
-      return "New comment";
-    case "issueMention":
-      return "You were mentioned";
-    case "issueStatusChanged":
-      return "Status changed";
-    case "issueDue":
-      return "Due soon";
-    case "projectUpdateMention":
-      return "Project update mentions you";
-    default:
-      return t.replace(/([A-Z])/g, " $1").trim();
-  }
-}
 
 function isExternalEmail(
   email: string | undefined,

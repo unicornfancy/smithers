@@ -63,35 +63,3 @@ async function tryLoad(
   return { label, body: trimmed, role };
 }
 
-/**
- * Render a JobContextRefs object as a markdown block ready to drop
- * into an agent system prompt. Skips missing slices silently. Used
- * by agent system-prompt builders so each one can pick the same
- * rendering without duplicating the template.
- */
-export function renderJobContextBlock(refs: JobContextRefs): string {
-  const sections: string[] = [];
-  const role = pickRole(refs);
-  if (role) {
-    sections.push(`# Your role\n\nYou are assisting a ${role}. Apply that lens to every interpretation below — focus on what applies to that role and de-prioritize what doesn't.`);
-  }
-  if (refs.job_context) sections.push(asSection(refs.job_context));
-  if (refs.team_charter) sections.push(asSection(refs.team_charter));
-  if (refs.strategic_priorities) sections.push(asSection(refs.strategic_priorities));
-  if (refs.operating_rhythm) sections.push(asSection(refs.operating_rhythm));
-  return sections.join("\n\n");
-}
-
-function asSection(doc: JobContextDoc): string {
-  return `# ${doc.label}\n\n${doc.body}`;
-}
-
-function pickRole(refs: JobContextRefs): string | null {
-  return (
-    refs.job_context?.role ??
-    refs.team_charter?.role ??
-    refs.strategic_priorities?.role ??
-    refs.operating_rhythm?.role ??
-    null
-  );
-}

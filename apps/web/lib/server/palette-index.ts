@@ -78,10 +78,6 @@ const STATIC_PAGES: Array<{ href: string; label: string; description: string }> 
 let cached: { generated_at: number; index: PaletteIndex } | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
-export function invalidatePaletteIndex(): void {
-  cached = null;
-}
-
 export async function getPaletteIndex(opts?: { force?: boolean }): Promise<PaletteIndex> {
   const now = Date.now();
   if (!opts?.force && cached && now - cached.generated_at < CACHE_TTL_MS) {

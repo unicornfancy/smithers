@@ -34,7 +34,6 @@ export type {
   ZendeskTicketSummary,
 } from "./types";
 export type {
-  PingsQuery,
   ProjectActivityQuery,
   ProjectActivityRefs,
   ActivitySourceFilter,

@@ -105,10 +105,10 @@ function migrationV1(db: DB): void {
 }
 
 function migrationV2(db: DB): void {
-  // Cache for LLM agent outputs. Keys look like "top-3:2026-04-29" or
-  // "realistic-shape:2026-04-29". Payload is the full JSON-serialized
-  // agent response. Cleared explicitly on pin/demote (handled in
-  // server actions); also expires by wall-clock at end-of-day.
+  // Retired in 2.0: this cached the old Today dashboard's agent output.
+  // Nothing reads or writes it now. The table is still created so the
+  // schema history stays the same for every install, and so an older
+  // version of the app can still open this database.
   db.exec(`
     CREATE TABLE IF NOT EXISTS llm_cache (
       cache_key TEXT PRIMARY KEY,
@@ -123,10 +123,8 @@ function migrationV2(db: DB): void {
 }
 
 function migrationV3(db: DB): void {
-  // Per-ping "did Katie already reply" verdict cache. Populated by an
-  // explicit Refresh action on /today's Pings panel — not on every page
-  // load — so the per-source MCP fanout cost is paid on demand only.
-  // `actioned=true` greys the ping out in the UI.
+  // Retired in 2.0 with the Pings panel. Nothing reads or writes it now;
+  // kept for the same reason as llm_cache above.
   db.exec(`
     CREATE TABLE IF NOT EXISTS ping_actioned (
       ping_id TEXT PRIMARY KEY,

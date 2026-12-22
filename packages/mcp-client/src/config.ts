@@ -40,13 +40,6 @@ export interface McpClientOptions {
    */
   internalEmailDomains?: string[];
   /**
-   * The user's primary work email. When set, the Linear inbox ping
-   * mapper drops notifications where the actor email matches — Linear
-   * sends "you posted X" / "you changed status" notifications which
-   * shouldn't surface as inbound pings.
-   */
-  selfEmail?: string;
-  /**
    * Absolute path to the built Hive Mind MCP server entry point
    * (`<hive-mind-repo>/mcp/server/dist/index.js`). When set, the real
    * transport spawns `node <path>` instead of trying to invoke a
@@ -60,8 +53,6 @@ export interface McpClientOptions {
 export interface DefaultTtls {
   /** Live activity feeds (Slack/GitHub/Linear/Zendesk/P2). */
   activity: SwrTtl;
-  /** Inbound pings awaiting reply. */
-  pings: SwrTtl;
   /** Hive Mind partner profile. */
   partnerProfile: SwrTtl;
   /** Fathom recording lists. */
@@ -77,7 +68,6 @@ export interface ResolvedMcpClientOptions {
   mockLinear: boolean;
   mockGoogleDrive: boolean;
   internalEmailDomains: string[];
-  selfEmail: string;
   hiveMindServerPath: string | null;
   googleDriveOAuthPath: string | null;
   googleDriveCredsPath: string | null;
@@ -86,7 +76,6 @@ export interface ResolvedMcpClientOptions {
 
 const DEFAULT_TTLS: DefaultTtls = {
   activity: { freshMs: 60_000, staleMs: 10 * 60_000 },
-  pings: { freshMs: 30_000, staleMs: 5 * 60_000 },
   partnerProfile: { freshMs: 5 * 60_000, staleMs: 60 * 60_000 },
   recordings: { freshMs: 2 * 60_000, staleMs: 30 * 60_000 },
 };
@@ -118,13 +107,11 @@ export function resolveMcpClientOptions(
       opts.internalEmailDomains?.length
         ? opts.internalEmailDomains
         : ["automattic.com"],
-    selfEmail: opts.selfEmail?.trim().toLowerCase() ?? "",
     hiveMindServerPath: opts.hiveMindServerPath ?? null,
     googleDriveOAuthPath: opts.googleDriveOAuthPath?.trim() || null,
     googleDriveCredsPath: opts.googleDriveCredsPath?.trim() || null,
     ttl: {
       activity: { ...DEFAULT_TTLS.activity, ...(opts.ttl?.activity ?? {}) },
-      pings: { ...DEFAULT_TTLS.pings, ...(opts.ttl?.pings ?? {}) },
       partnerProfile: {
         ...DEFAULT_TTLS.partnerProfile,
         ...(opts.ttl?.partnerProfile ?? {}),

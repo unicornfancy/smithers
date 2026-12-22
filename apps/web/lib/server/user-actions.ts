@@ -99,22 +99,6 @@ function sqliteTimestamp(d: Date): string {
   return d.toISOString().replace("T", " ").slice(0, 19);
 }
 
-/** Has this entity been subject to this action? */
-export async function hasAction(
-  entityType: EntityType,
-  entityId: string,
-  action: ActionKind,
-): Promise<boolean> {
-  const db = await getDb();
-  const row = db
-    .prepare<[EntityType, string, ActionKind], { count: number }>(
-      `SELECT COUNT(*) AS count FROM user_actions
-       WHERE entity_type = ? AND entity_id = ? AND action = ?`,
-    )
-    .get(entityType, entityId, action);
-  return (row?.count ?? 0) > 0;
-}
-
 /**
  * Read every recorded user action, newest first. Used by /settings'
  * Activity Log to give the user an audit trail + undo affordance.

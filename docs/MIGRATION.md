@@ -1,5 +1,7 @@
 # Migration — from notes-folder + cron to Smithers
 
+> Written for Smithers 1.x. The morning briefing and ping monitor jobs it mentions were removed in 2.0; see [Working with an agent](AGENT-WORKFLOW.md) for how projects are kept current now.
+
 If you're coming from a setup like the one Smithers grew out of (an Obsidian vault under `~/Documents/A8C Claude/` with a `Scripts/` folder of cron + launchd jobs invoking `claude` CLI), this is the path to migrate without breaking anything.
 
 ## Principle

@@ -19,7 +19,6 @@ import {
   writeFileAtomic,
 } from "./fs";
 import { vaultPaths } from "./paths";
-import { slugify } from "./slug";
 
 export interface CallNoteRef {
   absolute_path: string;
@@ -706,17 +705,3 @@ function renderChatSection(messages: ChatMessage[]): string {
   return lines.join("\n");
 }
 
-/**
- * Slug helper kept inside this module so callers can derive the same
- * filename basis if they want to render hyperlinks elsewhere.
- */
-export function callNotesFilenameBase(
-  date: string,
-  title: string,
-  recordingId: string,
-): string {
-  const cleanTitle = sanitizeTitleForFilename(title);
-  return cleanTitle
-    ? `${date} - ${slugify(cleanTitle)}`
-    : `${date} - ${recordingId}`;
-}

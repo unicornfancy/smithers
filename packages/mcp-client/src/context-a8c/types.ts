@@ -1,6 +1,6 @@
 // Public types for the ContextA8C client.
 
-import type { ActivityEvent, Ping, SourceResult } from "../types";
+import type { ActivityEvent, SourceResult } from "../types";
 
 /**
  * Per-project activity query. The mock transport reads the linked refs from
@@ -46,15 +46,6 @@ export interface ProjectActivityRefs {
    * gap that forced the original removal.
    */
   p2_url?: string;
-}
-
-export interface PingsQuery {
-  /** Cap on the number of pings returned. Defaults to 25. */
-  limit?: number;
-  /** ISO timestamp; only pings at-or-after this point. */
-  since?: string;
-  /** Restrict to specific source kinds. */
-  sources?: ("slack" | "p2" | "zendesk")[];
 }
 
 export interface ZendeskTicketSummary {
@@ -114,8 +105,6 @@ export interface ContextA8CClient {
   listProjectActivity(
     query: ProjectActivityQuery,
   ): Promise<SourceResult<ActivityEvent[]>>;
-
-  listPings(query: PingsQuery): Promise<SourceResult<Ping[]>>;
 
   /**
    * Fetch a Matticspace group's full roster via the matticspace
@@ -204,16 +193,6 @@ export interface ContextA8CClient {
   }): Promise<LinearProjectMetadata | null>;
 
   /**
-   * Search GitHub issues across a list of repos for mentions of the
-   * given handle. Used by the /today page to surface GitHub pings.
-   * Degrades gracefully when GITHUB_TOKEN is absent — returns [].
-   */
-  listGithubMentionPings(
-    repos: string[],
-    handle: string,
-  ): Promise<Ping[]>;
-
-  /**
    * Resolve a Slack URL (message or thread) into a flattened text block
    * for use as extra context in a draft agent. Returns null when the
    * URL doesn't parse or the upstream call fails. The returned `body`
@@ -236,42 +215,6 @@ export interface ContextA8CClient {
     label: string;
     body: string;
   } | null>;
-
-  /**
-   * Check whether the user has replied on a Zendesk ticket since the
-   * given timestamp. "Replied" = any internal (non-external) comment
-   * exists with `created_at > sinceTs`. Used by /today's "Pings to
-   * action" panel to grey out already-actioned tickets. Returns false
-   * on any failure (degrades silently).
-   */
-  checkZendeskTicketActioned(
-    ticketRef: string,
-    sinceTs: string,
-  ): Promise<boolean>;
-
-  /**
-   * Check whether `login` has commented on a GitHub issue / PR since
-   * the given timestamp. Used by /today's "Pings to action" panel to
-   * grey out issues the user has already replied to. Returns false on
-   * parse / fetch failure.
-   */
-  checkGithubIssueActioned(
-    url: string,
-    sinceTs: string,
-    login: string,
-  ): Promise<boolean>;
-
-  /**
-   * Check whether `slackHandle` has posted in a Slack thread / channel
-   * since the given timestamp. Matches against the `user`, `username`,
-   * and `user_name` fields the slack/get tool returns. Returns false on
-   * parse / fetch failure.
-   */
-  checkSlackActioned(
-    url: string,
-    sinceTs: string,
-    slackHandle: string,
-  ): Promise<boolean>;
 
   /**
    * Fetch posts from an A8C P2 via the wpcom `posts-text` tool. Targets

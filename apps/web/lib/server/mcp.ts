@@ -64,7 +64,6 @@ export async function getMcpClient(): Promise<McpClient> {
     mockLinear: !process.env["LINEAR_API_KEY"],
     mockGoogleDrive: !driveReady,
     internalEmailDomains: cfg.identity.internal_email_domains,
-    selfEmail: cfg.identity.email,
     hiveMindServerPath: hiveMindServerReady ? hiveMindServerPath : undefined,
     googleDriveOAuthPath: driveReady ? driveOAuthPath : undefined,
     googleDriveCredsPath: driveReady ? driveCredsPath : undefined,
