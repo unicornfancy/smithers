@@ -20,6 +20,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  CALL_TYPE_HINTS,
+  CALL_TYPE_OPTIONS,
+  type CallType,
+} from "@/lib/call-types";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -60,6 +65,11 @@ export function AddExternalCallDialog({
   const [projectSlug, setProjectSlug] = React.useState(fixedProjectSlug ?? "");
   const [source, setSource] = React.useState("");
   const [sourceUrl, setSourceUrl] = React.useState("");
+  const [agenda, setAgenda] = React.useState("");
+  // Until the user picks a type, it follows the project: partner call
+  // when a project is selected, team call when not.
+  const [typeChoice, setTypeChoice] = React.useState<CallType | null>(null);
+  const callType: CallType = typeChoice ?? (projectSlug ? "partner" : "team");
   const [pending, setPending] = React.useState(false);
 
   function reset() {
@@ -69,6 +79,8 @@ export function AddExternalCallDialog({
     setProjectSlug(fixedProjectSlug ?? "");
     setSource("");
     setSourceUrl("");
+    setAgenda("");
+    setTypeChoice(null);
     setMode("paste");
   }
 
@@ -97,6 +109,8 @@ export function AddExternalCallDialog({
         project_slug: projectSlug || undefined,
         source: source.trim() || undefined,
         source_url: sourceUrl.trim() || undefined,
+        call_type: callType,
+        agenda: callType === "team" ? agenda.trim() || undefined : undefined,
       });
       if (!res.ok) {
         toast.error(res.message ?? res.reason);
@@ -127,11 +141,11 @@ export function AddExternalCallDialog({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Add external call</DialogTitle>
+            <DialogTitle>Add a call</DialogTitle>
             <DialogDescription>
-              Import a transcript that didn&apos;t come from your own
-              Fathom/Granola — e.g. a covering TAM sent you their Granola
-              recap. Runs through the same AI analysis pipeline.
+              Paste or upload a transcript from any notetaker. Smithers
+              analyses it and saves the notes; leave the project empty
+              for a team call.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-3">
@@ -211,7 +225,7 @@ export function AddExternalCallDialog({
                   disabled={pending}
                   className={inputCls}
                 >
-                  <option value="">— team / orphan (no project) —</option>
+                  <option value="">— no project —</option>
                   {projects.map((p) => (
                     <option key={p.slug} value={p.slug}>
                       {p.name}
@@ -228,6 +242,37 @@ export function AddExternalCallDialog({
                 .
               </p>
             )}
+
+            <Field label="Call type" hint={CALL_TYPE_HINTS[callType]}>
+              <select
+                value={callType}
+                onChange={(e) => setTypeChoice(e.target.value as CallType)}
+                disabled={pending}
+                className={inputCls}
+              >
+                {CALL_TYPE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            {callType === "team" ? (
+              <Field
+                label="Agenda"
+                hint="optional · team calls: notes follow its items and order"
+              >
+                <textarea
+                  value={agenda}
+                  onChange={(e) => setAgenda(e.target.value)}
+                  placeholder="Paste the agenda posted for the call…"
+                  rows={4}
+                  disabled={pending}
+                  className={cn(inputCls, "leading-relaxed")}
+                />
+              </Field>
+            ) : null}
 
             <div className="grid gap-3 sm:grid-cols-2">
               <Field

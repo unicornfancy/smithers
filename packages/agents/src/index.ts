@@ -68,6 +68,7 @@ export {
   type CallFollowUp,
   type CallDecision,
   type CallKeyQuote,
+  type CallTopic,
 } from "./agents/analyze-call-transcript";
 
 export {

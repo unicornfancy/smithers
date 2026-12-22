@@ -15,6 +15,7 @@ import { getMcpClient } from "@/lib/server/mcp";
 import { loadStyleReference } from "@/lib/server/style";
 import { getTranscriptionAdapter } from "@/lib/server/transcription";
 import { getVault } from "@/lib/server/vault";
+import type { CallType } from "@smithers/vault";
 
 /**
  * Append a search term to a project's `fathom_search_terms`. Used by the
@@ -130,6 +131,7 @@ export async function analyzeTeamCallAction(input: {
       },
       style,
       systemPromptOverride,
+      kind: "team",
     });
     const saved = await vault.saveCallNotes({
       recording: {
@@ -157,6 +159,12 @@ export async function analyzeTeamCallAction(input: {
           speaker: q.speaker,
           text: q.text,
         })),
+        ...(result.output.topics?.length
+          ? { topics: result.output.topics }
+          : {}),
+        ...(result.output.attendees?.length
+          ? { attendees: result.output.attendees }
+          : {}),
       },
     });
     revalidatePath("/calls");
@@ -197,6 +205,18 @@ export async function processExternalCallAction(input: {
   source?: string;
   /** Optional URL pointing back at the original transcript (Granola share, Otter doc, etc). */
   source_url?: string;
+  /**
+   * Agenda posted for the call. Team calls only (ignored when a project
+   * is set); the notes' topic breakdown follows it. Stored with the note
+   * so Reprocess reuses it.
+   */
+  agenda?: string;
+  /**
+   * Note format: "partner" (commitments), "scoping" (what the project
+   * covers) or "team" (topic breakdown). Defaults to partner when a
+   * project is set and team when not.
+   */
+  call_type?: CallType;
   /** When true, bypass the same-transcript cache and re-run the agent. Used by Reprocess. */
   force?: boolean;
 }): Promise<
@@ -225,6 +245,11 @@ export async function processExternalCallAction(input: {
   // file instead of accumulating duplicates.
   const hash = createHash("sha256").update(transcript).digest("hex").slice(0, 10);
   const recordingId = `external-${hash}`;
+  // No explicit type: a call with no project is an internal team call.
+  const callType: CallType =
+    input.call_type ?? (input.project_slug?.trim() ? "partner" : "team");
+  const isTeam = callType === "team";
+  const agenda = isTeam ? input.agenda?.trim() || undefined : undefined;
 
   const vault = await getVault();
 
@@ -232,7 +257,13 @@ export async function processExternalCallAction(input: {
   // Force=true bypasses (Reprocess sends force; ordinary imports don't).
   if (!input.force) {
     const existing = await vault.findCallNotesByRecordingId(recordingId).catch(() => null);
-    if (existing) {
+    // A new or changed agenda means the saved notes are stale: re-run.
+    // So does asking for a different note format than the saved one.
+    const sameType =
+      !input.call_type ||
+      input.call_type ===
+        (existing?.call_type ?? (existing?.project_slug ? "partner" : "team"));
+    if (existing && sameType && (!agenda || agenda === existing.agenda)) {
       return {
         ok: true,
         cached: true,
@@ -263,6 +294,8 @@ export async function processExternalCallAction(input: {
       },
       style,
       systemPromptOverride,
+      kind: callType,
+      agenda,
     });
 
     const saved = await vault.saveCallNotes({
@@ -292,7 +325,15 @@ export async function processExternalCallAction(input: {
           speaker: q.speaker,
           text: q.text,
         })),
+        ...(result.output.topics?.length
+          ? { topics: result.output.topics }
+          : {}),
+        ...(result.output.attendees?.length
+          ? { attendees: result.output.attendees }
+          : {}),
       },
+      agenda,
+      call_type: callType,
       // Persist the transcript inline so Reprocess can re-run the
       // agent without forcing the user to re-paste. Fathom flow
       // doesn't pass a transcript (it re-fetches from the API).
@@ -331,6 +372,13 @@ export async function processExternalCallAction(input: {
  */
 export async function reprocessExternalCallAction(input: {
   recording_id: string;
+  /**
+   * Agenda to structure team-call notes around. Omit to reuse the one
+   * saved with the note; pass an empty string to drop it.
+   */
+  agenda?: string;
+  /** Note format to use. Omit to keep the one the note was saved with. */
+  call_type?: CallType;
 }): Promise<
   | {
       ok: true;
@@ -376,6 +424,8 @@ export async function reprocessExternalCallAction(input: {
     recorded_at: existing.recorded_at,
     project_slug: existing.project_slug || undefined,
     source_url: existing.fathom_url || undefined,
+    agenda: input.agenda ?? existing.agenda,
+    call_type: input.call_type ?? existing.call_type,
     force: true,
   });
   if (!res.ok) {
@@ -402,6 +452,8 @@ function coerceSavedAnalysis(
     follow_ups: Array<{ task: string; rationale: string; follow_up_by?: string }>;
     decisions: Array<{ text: string; context?: string }>;
     key_quotes: Array<{ speaker: string; text: string }>;
+    topics?: Array<{ title: string; points: string[] }>;
+    attendees?: string[];
   },
 ): AnalyzeCallTranscriptOutput {
   const validOwners = new Set(["user", "partner", "team", "unknown"]);
@@ -416,5 +468,7 @@ function coerceSavedAnalysis(
     follow_ups: saved.follow_ups,
     decisions: saved.decisions,
     key_quotes: saved.key_quotes,
+    ...(saved.topics?.length ? { topics: saved.topics } : {}),
+    ...(saved.attendees?.length ? { attendees: saved.attendees } : {}),
   };
 }

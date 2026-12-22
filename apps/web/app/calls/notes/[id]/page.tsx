@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Inbox,
   MessageSquare,
+  MessagesSquare,
   Quote,
   ShieldCheck,
 } from "lucide-react";
@@ -13,6 +14,7 @@ import {
 import { AppHeader } from "@/components/app-header";
 import { Markdown } from "@/components/markdown";
 import { PageShell } from "@/components/page-shell";
+import { resolveCallType } from "@/lib/call-types";
 import { ReprocessExternalCallButton } from "@/components/reprocess-external-call-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -91,7 +93,11 @@ export default async function CallNotesDetailPage({
               </Link>
             </Button>
             {isExternal && transcript ? (
-              <ReprocessExternalCallButton recordingId={recordingId} />
+              <ReprocessExternalCallButton
+                recordingId={recordingId}
+                callType={resolveCallType(note)}
+                agenda={note.agenda}
+              />
             ) : null}
             {note.fathom_url ? (
               <Button variant="outline" size="sm" asChild>
@@ -117,6 +123,43 @@ export default async function CallNotesDetailPage({
             </CardHeader>
             <CardContent>
               <Markdown source={a.summary} />
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {a.attendees && a.attendees.length > 0 ? (
+          <p className="text-muted-foreground text-sm">
+            <span className="text-foreground font-medium">Attendees:</span>{" "}
+            {a.attendees.join(", ")}
+          </p>
+        ) : null}
+
+        {a.topics && a.topics.length > 0 ? (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MessagesSquare className="text-muted-foreground size-4" />
+                {note.call_type === "scoping" ? "Scope" : "Discussion"}
+                <span className="text-muted-foreground text-xs font-normal">
+                  · {a.topics.length}{" "}
+                  {note.call_type === "scoping" ? "section" : "topic"}
+                  {a.topics.length === 1 ? "" : "s"}
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {a.topics.map((t, i) => (
+                <div key={i}>
+                  <h3 className="text-sm font-medium">{t.title}</h3>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    {t.points.map((p, j) => (
+                      <li key={j} className="text-sm leading-snug">
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </CardContent>
           </Card>
         ) : null}

@@ -757,8 +757,32 @@ export function ProcessCallDialog({ projectSlug, recording, p2Url }: Props) {
                   </Button>
                 }
               >
-                <p className="text-sm leading-relaxed">{data.summary}</p>
+                <p className="whitespace-pre-line text-sm leading-relaxed">
+                  {data.summary}
+                </p>
               </Section>
+
+              {data.topics && data.topics.length > 0 ? (
+                <Section
+                  icon={<MessageSquare className="size-3.5" />}
+                  title={`Discussion · ${data.topics.length}`}
+                >
+                  <div className="flex flex-col gap-3">
+                    {data.topics.map((t, i) => (
+                      <div key={i}>
+                        <p className="text-sm font-medium">{t.title}</p>
+                        <ul className="mt-1 list-disc space-y-1 pl-5">
+                          {t.points.map((pt, j) => (
+                            <li key={j} className="text-sm leading-snug">
+                              {pt}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </Section>
+              ) : null}
 
               {data.action_items.length > 0 ? (
                 <Section

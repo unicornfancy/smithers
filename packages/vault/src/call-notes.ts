@@ -15,6 +15,7 @@ import { parseMarkdown, serializeMarkdown } from "./frontmatter";
 import {
   fileMtime,
   listMarkdownFiles,
+  readFrontmatterSync,
   tryReadFile,
   writeFileAtomic,
 } from "./fs";
@@ -52,6 +53,13 @@ export async function listCallNotes(
  * (no @smithers/agents dependency in vault) — callers convert at the
  * boundary.
  */
+/** Note format a call is analysed with. */
+export type CallType = "partner" | "team" | "scoping";
+
+function coerceCallType(v: unknown): CallType | undefined {
+  return v === "partner" || v === "team" || v === "scoping" ? v : undefined;
+}
+
 export interface SavedCallAnalysis {
   summary: string;
   action_items: Array<{ text: string; owner: string }>;
@@ -62,6 +70,10 @@ export interface SavedCallAnalysis {
   }>;
   decisions: Array<{ text: string; context?: string }>;
   key_quotes: Array<{ speaker: string; text: string }>;
+  /** Per-topic discussion notes. Team calls only; absent on partner calls. */
+  topics?: Array<{ title: string; points: string[] }>;
+  /** First names of the people on the call. Team calls only. */
+  attendees?: string[];
 }
 
 export interface SavedCallNote {
@@ -80,6 +92,10 @@ export interface SavedCallNote {
   analyzed_at: string;
   /** Parsed analysis payload (round-trippable). */
   analysis: SavedCallAnalysis;
+  /** Agenda the notes were structured around, when one was supplied. */
+  agenda?: string;
+  /** Which note format the call was analysed with. Absent on older notes. */
+  call_type?: CallType;
 }
 
 export interface SaveCallNotesInput {
@@ -92,6 +108,13 @@ export interface SaveCallNotesInput {
     url?: string | null;
   };
   analysis: SavedCallAnalysis;
+  /**
+   * Agenda posted for the call. Kept in frontmatter only (not the body) so
+   * Reprocess can reuse it without it colliding with body section parsing.
+   */
+  agenda?: string;
+  /** Which note format the call was analysed with. Absent on older notes. */
+  call_type?: CallType;
   /**
    * Raw transcript. When provided, stored verbatim in the transcript
    * store outside the vault (see `call-transcripts.ts`), never in the
@@ -151,12 +174,20 @@ export async function saveCallNotes(
   if (input.recording.url) {
     frontmatter["fathom_url"] = input.recording.url;
   }
+  const agenda = input.agenda?.trim() || undefined;
+  if (input.call_type) {
+    frontmatter["call_type"] = input.call_type;
+  }
+  if (agenda) {
+    frontmatter["agenda"] = agenda;
+  }
 
   const body = renderCallNotesBody(
     title,
     dateOnly,
     input.analysis,
     input.recording.url,
+    input.call_type,
   );
   // The transcript goes to its own store before the notes are written,
   // so a failed write never leaves notes that claim a transcript.
@@ -175,6 +206,8 @@ export async function saveCallNotes(
     fathom_url: input.recording.url ?? undefined,
     analyzed_at: analyzedAt,
     analysis: input.analysis,
+    ...(agenda ? { agenda } : {}),
+    ...(input.call_type ? { call_type: input.call_type } : {}),
   };
 }
 
@@ -218,6 +251,8 @@ export interface RecentCallSlice {
   summary?: string;
   /** Persisted Fathom URL, when the file was saved with one. */
   fathom_url?: string;
+  /** Note format, when saved with one. Only set by `listSavedCallNotes`. */
+  call_type?: CallType;
 }
 
 export async function listRecentCallSlices(
@@ -296,6 +331,46 @@ export async function listCallNotesForProject(
   return out;
 }
 
+/**
+ * Every saved call note that carries Smithers frontmatter (a
+ * `recording_id` and `recorded_at`), newest first. Frontmatter only —
+ * the body, and any transcript in it, is not returned. Project-less
+ * notes (team calls) come back with an empty `project_slug`.
+ */
+export async function listSavedCallNotes(
+  opts: ResolvedVaultOptions,
+): Promise<RecentCallSlice[]> {
+  const paths = vaultPaths(opts);
+  const files = await listMarkdownFiles(paths.callNotes);
+  const out: RecentCallSlice[] = [];
+  for (const f of files) {
+    const abs = join(paths.callNotes, f);
+    const raw = readFrontmatterSync(abs);
+    if (raw === null) continue;
+    const { data } = parseMarkdown(raw);
+    const recordingId =
+      typeof data["recording_id"] === "string" ? data["recording_id"] : "";
+    const recordedAt =
+      typeof data["recorded_at"] === "string" ? data["recorded_at"] : null;
+    if (!recordingId || !recordedAt) continue;
+    const analysis = data["analysis"] as { summary?: string } | undefined;
+    out.push({
+      recording_id: recordingId,
+      project_slug:
+        typeof data["project_slug"] === "string" ? data["project_slug"] : "",
+      recorded_at: recordedAt,
+      title: typeof data["title"] === "string" ? data["title"] : f,
+      summary:
+        typeof analysis?.summary === "string" ? analysis.summary : undefined,
+      call_type: coerceCallType(data["call_type"]),
+      fathom_url:
+        typeof data["fathom_url"] === "string" ? data["fathom_url"] : undefined,
+    });
+  }
+  out.sort((a, b) => b.recorded_at.localeCompare(a.recorded_at));
+  return out;
+}
+
 export interface OrphanCallNote {
   /** YYYY-MM-DD parsed from a leading filename date, or the file mtime as fallback. */
   recorded_at: string;
@@ -329,8 +404,8 @@ export async function listOrphanCallNotes(
   for (const f of files) {
     if (f.startsWith("_team/")) continue;
     const abs = join(paths.callNotes, f);
-    const raw = await tryReadFile(abs);
-    if (!raw) continue;
+    const raw = readFrontmatterSync(abs);
+    if (raw === null) continue;
     const { data } = parseMarkdown(raw);
     // A file with a real Smithers-style project_slug already routes through
     // listCallNotesForProject; skip it here so we don't double-count.
@@ -399,6 +474,16 @@ function parseSavedFrontmatter(
         .map((it) => coerceQuote(it))
         .filter((it): it is { speaker: string; text: string } => it !== null)
     : [];
+  const attendees = Array.isArray(a["attendees"])
+    ? (a["attendees"] as unknown[]).filter(
+        (n): n is string => typeof n === "string" && n.trim().length > 0,
+      )
+    : [];
+  const topics = Array.isArray(a["topics"])
+    ? (a["topics"] as unknown[])
+        .map((it) => coerceTopic(it))
+        .filter((it): it is { title: string; points: string[] } => it !== null)
+    : [];
 
   return {
     absolute_path: abs,
@@ -409,8 +494,32 @@ function parseSavedFrontmatter(
     title,
     fathom_url,
     analyzed_at,
-    analysis: { summary, action_items, follow_ups, decisions, key_quotes },
+    ...(coerceCallType(data["call_type"])
+      ? { call_type: coerceCallType(data["call_type"]) }
+      : {}),
+    ...(typeof data["agenda"] === "string" && data["agenda"].trim()
+      ? { agenda: data["agenda"].trim() }
+      : {}),
+    analysis: {
+      summary,
+      action_items,
+      follow_ups,
+      decisions,
+      key_quotes,
+      ...(topics.length > 0 ? { topics } : {}),
+      ...(attendees.length > 0 ? { attendees } : {}),
+    },
   };
+}
+
+function coerceTopic(it: unknown): { title: string; points: string[] } | null {
+  if (!it || typeof it !== "object") return null;
+  const o = it as Record<string, unknown>;
+  const title = typeof o["title"] === "string" ? o["title"] : null;
+  const points = Array.isArray(o["points"])
+    ? (o["points"] as unknown[]).filter((p): p is string => typeof p === "string")
+    : [];
+  return title && points.length > 0 ? { title, points } : null;
 }
 
 function coerceActionItem(it: unknown): { text: string; owner: string } | null {
@@ -494,6 +603,7 @@ function renderCallNotesBody(
   date: string,
   a: SavedCallAnalysis,
   url: string | null | undefined,
+  callType?: CallType,
 ): string {
   const lines: string[] = [];
   lines.push(`# ${title} — ${date}`);
@@ -502,8 +612,20 @@ function renderCallNotesBody(
     lines.push(`[Open in Fathom](${url})`);
   }
 
+  if (a.attendees && a.attendees.length > 0) {
+    lines.push("", "## Attendees", "", a.attendees.join(", "));
+  }
   if (a.summary) {
     lines.push("", "## Summary", "", a.summary);
+  }
+  if (a.topics && a.topics.length > 0) {
+    lines.push("", callType === "scoping" ? "## Scope" : "## Discussion");
+    for (const t of a.topics) {
+      lines.push("", `### ${t.title}`, "");
+      for (const p of t.points) {
+        lines.push(`- ${p}`);
+      }
+    }
   }
   if (a.action_items.length > 0) {
     lines.push("", "## Action items", "");

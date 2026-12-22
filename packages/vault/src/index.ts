@@ -43,6 +43,7 @@ import {
   listCallNotesForProject,
   listOrphanCallNotes,
   listRecentCallSlices,
+  listSavedCallNotes,
   readCallNotesChatByRecordingId,
   readCallNotesTranscriptByRecordingId,
   saveCallNotes,
@@ -50,6 +51,7 @@ import {
   type ChatMessage,
   type OrphanCallNote,
   type RecentCallSlice,
+  type CallType,
   type SavedCallAnalysis,
   type SavedCallNote,
   type SaveCallNotesInput,
@@ -236,6 +238,7 @@ export type {
   AppendChatToCallNotesResult,
   ChatMessage,
   OrphanCallNote,
+  CallType,
   SavedCallAnalysis,
   SavedCallNote,
   SaveCallNotesInput,
@@ -303,6 +306,7 @@ export {
   listCallNotesForProject,
   listOrphanCallNotes,
   listRecentCallSlices,
+  listSavedCallNotes,
   readCallNotesChatByRecordingId,
   readCallNotesTranscriptByRecordingId,
   listDrafts,
@@ -395,6 +399,7 @@ export interface Vault {
     projectSlug: string,
   ) => ReturnType<typeof listCallNotesForProject>;
   listOrphanCallNotes: () => ReturnType<typeof listOrphanCallNotes>;
+  listSavedCallNotes: () => ReturnType<typeof listSavedCallNotes>;
   listAgendas: () => ReturnType<typeof listAgendas>;
   readAgenda: (filename: string) => ReturnType<typeof readAgenda>;
   agendaExists: (filename: string) => ReturnType<typeof agendaExists>;
@@ -608,6 +613,7 @@ export function createVault(options: VaultOptions): Vault {
     listCallNotesForProject: (projectSlug) =>
       listCallNotesForProject(resolved, projectSlug),
     listOrphanCallNotes: () => listOrphanCallNotes(resolved),
+    listSavedCallNotes: () => listSavedCallNotes(resolved),
     listAgendas: () => listAgendas(resolved),
     readAgenda: (filename) => readAgenda(resolved, filename),
     agendaExists: (filename) => agendaExists(resolved, filename),
