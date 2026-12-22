@@ -225,6 +225,8 @@ A few seams that are designed to be modified by users:
   through every wizard step with expected output.
 - **When something breaks** — [`TROUBLESHOOTING.md`](../TROUBLESHOOTING.md)
   has the diagnostic commands.
+- **Working with an agent** — [`docs/AGENT-WORKFLOW.md`](AGENT-WORKFLOW.md)
+  covers the `smithers` command, the skills and the Today approval loop.
 - **Architecture** — [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) is the
   technical layout if you want to modify or extend it.
 - **How Smithers consumes Hive Mind** —
@@ -233,16 +235,24 @@ A few seams that are designed to be modified by users:
   [`docs/TRANSCRIPTION-ADAPTERS.md`](TRANSCRIPTION-ADAPTERS.md) for
   transcription providers, [`docs/SKILLS.md`](SKILLS.md) for HM skills.
 
-## Release status — 1.0
+## Release status — 2.0
 
-Smithers 1.0 is the first version intended for use by other Team51 TAMs beyond Katie, who built and dogfooded it against her own daily Launch TAM work for several months.
+Smithers 2.0 turns the app from a dashboard you check into a workbench an agent keeps up to date for you. See [`docs/AGENT-WORKFLOW.md`](AGENT-WORKFLOW.md) for how that works.
 
-What's in 1.0:
+What's in 2.0:
 
-- The daily flow surfaces above (`/today`, project workbenches, drafts, weekly updates, digest, agendas, follow-ups, AFK, calls, QA).
-- Every AI affordance listed in the "AI affordances" section, all draft-and-review (nothing auto-posts).
-- ContextA8C, Hive Mind, Fathom / Granola, and Google Drive MCPs wired with mock-mode fallback so the UI works while you set things up.
-- In-app **Restart dev server** and **Update Smithers** buttons in `/settings → Diagnostics`, so you don't have to drop to a terminal for routine maintenance.
+- `/projects` is the home page, and the sidebar lists your projects with a count of what is waiting on you.
+- `/today` is the "Needs you" list: entries agents prepared, each with a proposal to approve, change or skip.
+- Project pages lead with the agent's "what's open" summary and show the Linear milestones as steps, with open items under each.
+- The `smithers` command and ten skills an agent uses to refresh projects, prepare proposals, draft the weekly update and carry out approvals.
+- Call transcripts are kept outside the vault, and agents read call notes without them.
+- Everything from 1.x that is not listed as removed below: project workbenches, drafts, weekly updates, digest, agendas, follow-ups, AFK, calls and QA.
+
+Removed in 2.0:
+
+- The old Today dashboard: top three, pings to action, deadlines, mentions, stalls, schedule and the morning briefing.
+- The briefing and ping monitor background jobs. If you installed their `launchd` jobs, unload and delete them.
+- "For you today" and the Milestones section on project pages, replaced by the summary and steps.
 
 Known scope cuts (deliberately deferred past 1.0):
 

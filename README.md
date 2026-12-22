@@ -21,6 +21,7 @@ You don't need to be technical to use it day-to-day. You do need to spend ~30 mi
 
 - **Per-project workbenches** — one page per partner / team / personal project, with live activity feed, open items, follow-ups, agendas, AI-drafted messages, processed calls, QA reports, and Drive activity all in one place.
 - **`/today` checkpoint** — your daily landing page: the "Needs you" entries agents have prepared across your projects, each with a proposal you can Approve, send back with changes, or skip for today.
+- **Agent-driven upkeep** — a coding agent such as Claude Code keeps each project's "what's open" summary current, fills in Today, and carries out what you approve, using the `smithers` command and the skills in `.claude/skills/`. See [Working with an agent](docs/AGENT-WORKFLOW.md).
 - **AI-assisted drafting** — draft Zendesk replies, P2 updates, weekly partner check-ins, call recaps, brief documents, and SITREPs (paste-ready P2 comments for project status updates) in your own voice. Nothing sends until you click Send.
 - **AFK handoff post** (`/afk`) — pick a date range and a coverage TAM, get a single markdown post covering every active project for paste into team P2.
 - **Personal Digest** (`/digest`) — a weekly highlight tracker with an AI suggestion engine that mines your week for accomplishments worth remembering.

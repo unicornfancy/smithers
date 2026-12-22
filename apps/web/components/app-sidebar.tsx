@@ -8,6 +8,7 @@ import {
 } from "@/lib/server/needs-you";
 import { ensureWeeklyUpdateReminder } from "@/lib/server/weekly-reminder";
 import { getVault } from "@/lib/server/vault";
+import rootPackage from "../../../package.json";
 
 const QUIET_STATUSES = new Set(["archived", "launched", "cold"]);
 
@@ -53,5 +54,5 @@ export async function AppSidebar() {
   } catch {
     // Fall through with empty counts.
   }
-  return <AppSidebarNav counts={counts} projects={projects} version="1.6.0" />;
+  return <AppSidebarNav counts={counts} projects={projects} version={rootPackage.version} />;
 }
