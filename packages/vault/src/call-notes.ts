@@ -2,7 +2,13 @@
 // into `Call Notes/` by the vault watcher's downstream pipeline.
 
 import { mkdir } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
+
+import {
+  readStoredTranscript,
+  splitInlineTranscript,
+  writeStoredTranscript,
+} from "./call-transcripts";
 
 import type { ResolvedVaultOptions } from "./config";
 import { parseMarkdown, serializeMarkdown } from "./frontmatter";
@@ -88,11 +94,11 @@ export interface SaveCallNotesInput {
   };
   analysis: SavedCallAnalysis;
   /**
-   * Raw transcript body. When provided, written as a `## Transcript`
-   * section at the bottom of the saved file. Required for external
-   * imports (no upstream API to re-fetch from when reprocessing);
-   * omitted by Fathom processing (Smithers re-fetches from Fathom
-   * on demand). Stored verbatim in the body — frontmatter stays clean.
+   * Raw transcript. When provided, stored verbatim in the transcript
+   * store outside the vault (see `call-transcripts.ts`), never in the
+   * notes file. Required for external imports (no upstream API to
+   * re-fetch from when reprocessing); omitted by Fathom processing
+   * (Smithers re-fetches from Fathom on demand).
    */
   transcript?: string;
 }
@@ -152,8 +158,12 @@ export async function saveCallNotes(
     dateOnly,
     input.analysis,
     input.recording.url,
-    input.transcript,
   );
+  // The transcript goes to its own store before the notes are written,
+  // so a failed write never leaves notes that claim a transcript.
+  if (input.transcript && input.transcript.trim()) {
+    await writeStoredTranscript(opts, basename(targetPath), input.transcript);
+  }
   await writeFileAtomic(targetPath, serializeMarkdown(frontmatter, body));
 
   return {
@@ -485,7 +495,6 @@ function renderCallNotesBody(
   date: string,
   a: SavedCallAnalysis,
   url: string | null | undefined,
-  transcript: string | undefined,
 ): string {
   const lines: string[] = [];
   lines.push(`# ${title} — ${date}`);
@@ -531,22 +540,19 @@ function renderCallNotesBody(
       lines.push("");
     }
   }
-  if (transcript && transcript.trim()) {
-    lines.push("", "## Transcript", "");
-    lines.push(transcript.trim());
-  }
   lines.push("");
   return lines.join("\n");
 }
 
 /**
- * Read back the verbatim transcript stashed in a saved call-notes
- * file's `## Transcript` section. Returns null when no transcript
- * was stored (Fathom processing flow doesn't persist them — those
- * re-fetch from the upstream API on reprocess).
+ * Read back the verbatim transcript saved for a call, from the
+ * transcript store. Returns null when none was stored (Fathom
+ * processing doesn't persist them; those re-fetch from the upstream
+ * API on reprocess).
  *
- * Match is `^## Transcript$` then capture until the next H2 (`## `)
- * or EOF; tolerates whitespace and trailing blank lines.
+ * Notes files written before the store existed held the transcript in
+ * a `## Transcript` section; that is still read as a fallback until
+ * `moveInlineTranscripts` has moved it out.
  */
 export async function readCallNotesTranscriptByRecordingId(
   opts: ResolvedVaultOptions,
@@ -555,14 +561,15 @@ export async function readCallNotesTranscriptByRecordingId(
   if (!recordingId) return null;
   const existing = await findCallNotesByRecordingId(opts, recordingId);
   if (!existing) return null;
+  const stored = await readStoredTranscript(
+    opts,
+    basename(existing.absolute_path),
+  );
+  if (stored) return stored;
   const raw = await tryReadFile(existing.absolute_path);
   if (!raw) return null;
-  const { content } = parseMarkdown(raw);
-  const match = /\n##\s+Transcript\s*\n([\s\S]*?)(?=\n##\s+|\s*$)/i.exec(
-    `\n${content}`,
-  );
-  const captured = match?.[1]?.trim();
-  return captured && captured.length > 0 ? captured : null;
+  const inline = splitInlineTranscript(raw)?.transcript;
+  return inline && inline.length > 0 ? inline : null;
 }
 
 /** Invisible sentinels around the ## Chat body. Assistant replies
