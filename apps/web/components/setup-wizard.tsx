@@ -294,7 +294,7 @@ const IDENTITY_FIELDS: { key: IdentityKey; label: string; hint: string; placehol
   {
     key: "email",
     label: "Email",
-    hint: "Used to filter your own activity out of Pings to Action.",
+    hint: "Used to recognise your own activity, such as your Zendesk replies in weekly updates.",
     placeholder: "you@automattic.com",
   },
   {
@@ -353,9 +353,9 @@ export function IdentitySection({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <p className="text-muted-foreground text-xs">
-          These power the Pings to Action filters on /today — your own
-          comments, replies, and authored notifications get hidden so the
-          feed shows only things that need your attention.
+          These tell Smithers which activity is yours, so weekly updates
+          and project activity credit your own replies and comments
+          correctly.
         </p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {IDENTITY_FIELDS.map((field) => (

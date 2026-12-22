@@ -64,7 +64,6 @@ Smithers' SQLite cache lives at `~/.smithers/state.db`. Vault markdown is the so
 sqlite3 ~/.smithers/state.db ".tables"              # what's in there?
 sqlite3 ~/.smithers/state.db "SELECT value FROM meta WHERE key='schema_version'"
 sqlite3 ~/.smithers/state.db "SELECT * FROM user_actions ORDER BY created_at DESC LIMIT 20"
-sqlite3 ~/.smithers/state.db "SELECT * FROM ping_actioned ORDER BY checked_at DESC LIMIT 20"
 ```
 
 Nuclear reset (loses dismiss/pin/actioned history; UI prefs in localStorage survive):

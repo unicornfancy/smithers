@@ -14,10 +14,8 @@ export interface SmithersConfig {
   identity: {
     name: string;
     /**
-     * The user's primary work email. Used to filter self-authored
-     * notifications out of Pings to Action — e.g. Linear inbox sends
-     * "you posted an update" / "you changed status" notifications
-     * which shouldn't surface as inbound pings.
+     * The user's primary work email. Used to recognise the user's own
+     * activity, such as their Zendesk replies in weekly updates.
      */
     email?: string;
     github_handle?: string;

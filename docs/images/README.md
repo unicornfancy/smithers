@@ -62,7 +62,7 @@ The OAuth popup that appears on first ContextA8C / Fathom call. Capture it on th
 ## Section 8 — Restart and check `/today`
 
 ### `08-today-fresh.png` (high priority)
-The `/today` dashboard right after first load, with at least the header, Top 3 for today card (empty-state text), Pings to action panel, and Recent calls visible. This is the "you made it" payoff screenshot.
+The `/today` page right after first load, showing the "Nothing is waiting on you" card. This is the "you made it" payoff screenshot.
 
 ### `08-projects-onboard.png` (recommended)
 The `/projects/onboard` page showing the join table of Linear projects + Hive Mind partners + scratchpads. Most readers haven't seen it yet — visual orientation.

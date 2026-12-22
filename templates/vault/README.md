@@ -10,7 +10,7 @@ templates/vault/
 ├── Style Guide.md                  # Fallback voice doc when no my-voice/ is set
 ├── Working With You.md             # Personal handoff doc
 ├── Daily Notes/
-│   └── _template.md                # Shape the briefing job writes daily notes in
+│   └── _template.md                # Starting shape for a daily note
 ├── Weekly Updates/
 │   └── _template.md                # Shape of YYYY-WNN.md weekly update files
 ├── Call Notes/
